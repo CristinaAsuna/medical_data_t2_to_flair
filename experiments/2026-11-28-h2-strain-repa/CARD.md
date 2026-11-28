@@ -1,6 +1,6 @@
 # 2026-11-28-h2-strain-repa
 
-类型：ablation　状态：queued（2026-11-28 用户批准开 H2 卡片；做法选 S_train 表征对齐）
+类型：ablation　状态：running（2026-11-28 用户批准开 H2 卡片；做法选 S_train 表征对齐）
 
 ## 问题
 在 F1 上加病灶感知的表征对齐（冻结的 S_train 编码真实 FLAIR，生成器中间特征经 MLP 投影后与之对齐，REPA 式），同样 50k 步，main_val 上漏检率（H2 主终点）相对 F1@50k 降多少，假阳性体积是否非劣（+10%）？

@@ -13,7 +13,7 @@
 
 ## 当前唯一问题
 
-H2：F1 加 S_train 病灶感知表征对齐后，漏检率（主终点）与假阳性体积（+10% 非劣效）怎么变？→ 卡片：experiments/2026-11-28-h2-strain-repa/CARD.md（queued）
+H2：F1 加 S_train 病灶感知表征对齐后，漏检率（主终点）与假阳性体积（+10% 非劣效）怎么变？→ 卡片：experiments/2026-11-28-h2-strain-repa/CARD.md（running）
 
 ## 排队（最多 5 项）
 
@@ -27,7 +27,7 @@ H2：F1 加 S_train 病灶感知表征对齐后，漏检率（主终点）与假
 
 - 四张初始卡片（F1、UNet-L1、pix2pix、SelfRDB）均已核对结案为 `done`，`trunk-v1` 已锁定。
 - 已生成四项实验的 `tools/project.py audit` 清单，待用户确认后按需清理冗余产物。
-- F0 消融（4369469）与 F1 σ=0 诊断（4371904，假阳 3685 / LPIPS 0.109，不再做 σ 扫描）均已结案为 `done`；`main_test` 继续冻结，H2 改用 S_train 表征对齐（用户 2026-11-28 选定），卡片与代码已提交，待用户填预测后提交运行。
+- F0 消融（4369469）与 F1 σ=0 诊断（4371904）均已结案为 `done`；H2（S_train REPA）1k 步 smoke `4372303` 通过（1.34 it/s，align 0.041，MSE 同步 F1），正式 50k 作业 `4372417` 已在 `bme_a10080g`（`bme_gpu24`）开跑（run_id `2026-11-28-h2-strain-repa-20261128-224025-cluster`，含本地 SwanLab 监控，预计 11-29 09:40 完成）；`main_test` 继续冻结。
 - 论文已更新为 v1（paper/main.tex）：填入五个模型的 main_val 结果与配对比较，H1 作阴性结果，贡献收窄为评测协议与 H2。
 
 ## 搁置的想法
