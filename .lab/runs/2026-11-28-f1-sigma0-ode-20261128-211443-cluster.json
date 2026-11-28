@@ -10,8 +10,9 @@
   "command": "sbatch -p bme_a10080g --gres=gpu:NVIDIAA10080GBPCIe:1 -t 00:30:00 -J f1-sig0 tools/jobs/gpu.sbatch infer+eval+compare",
   "commit": "54ecd38356d653af03fc9c336736f7f5ce55c027",
   "started": "2026-11-28T21:14:49",
-  "ended": null,
-  "status": "running",
+  "ended": "2026-11-28T21:56:07",
+  "status": "done",
   "job": null,
-  "note": null
+  "note": null,
+  "outputs": "cluster:/public_bme2/bme-cuizhm/maxquan/Projects/medical_data_t2_to_flair/runs/2026-11-24-trunk-bridge-fm/model ; samples cluster:/public_bme2/bme-cuizhm/maxquan/Projects/medical_data_t2_to_flair/runs/_cache/samples/9f37251e16f8 ; s_eval cluster:/public_bme2/bme-cuizhm/maxquan/Projects/medical_data_t2_to_flair/runs/2026-11-24-trunk-bridge-fm/s_eval ; job 4371904"
 }
