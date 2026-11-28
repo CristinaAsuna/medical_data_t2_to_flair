@@ -1,9 +1,10 @@
-"""Figures and generated tables for paper/main.tex. Inputs are small JSON files in paper/data/ only.
+"""Figures and generated tables for paper/main.tex. Inputs are result.json files of the experiments and small JSON files in paper/data/.
 
     python paper/figures/make_figures.py
 
 Writes paper/figures/*.pdf and paper/tables/*.tex. Numbers come from:
-  data/identity_main_val.json  baseline + per-subject metrics of the single eval entry on main_val (smoke job 4362831)
+  experiments/<id>/result.json  model, identity and real-FLAIR metrics and paired comparisons on main_val (final S_eval)
+  data/f1_step50k_main_val.json F1@50k evaluation (trunk step50k.pt; copy of cluster scratch/eval/f1_step50k_result.json)
   data/literature.json         published T2->FLAIR results with their protocols (verified against the sources listed)
 """
 import json
@@ -16,6 +17,9 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 
 PAPER = Path(__file__).resolve().parents[1]
+ROOT = PAPER.parent
+EXPS = {"f1_80k": "2026-11-24-trunk-bridge-fm", "unet_l1": "2026-11-26-baseline-unet-l1", "pix2pix": "2026-11-26-baseline-pix2pix",
+        "selfrdb": "2026-11-27-baseline-selfrdb", "f0": "2026-11-28-f0-noise-start"}
 FIG, TAB, DATA = PAPER / "figures", PAPER / "tables", PAPER / "data"
 plt.rcParams.update({"font.size": 8, "axes.spines.top": False, "axes.spines.right": False,
                      "pdf.fonttype": 42, "savefig.bbox": "tight"})
@@ -26,33 +30,123 @@ def ms(stat, digits, scale=1.0):
     return "%.*f$\\pm$%.*f" % (digits, stat["mean"] * scale, digits, stat["std"] * scale)
 
 
-def ours_table(d):
-    idt, up = d["baseline"]["identity_t2"], d["baseline"]["upper_bound_real_flair"]
-    p = "\\prelim"
-    head = ("\\resizebox{\\textwidth}{!}{%\n\\begin{tabular}{lcccc|cccccc}\n\\toprule\n"
-            "& \\multicolumn{4}{c|}{Image quality (brain mask; LPIPS full slice)} & \\multicolumn{6}{c}{Lesion level ($S_{\\mathrm{eval}}$)} \\\\\n"
-            "Method & PSNR$\\uparrow$ & SSIM$\\uparrow$ & MAE$\\downarrow$ & LPIPS$\\downarrow$ & Dice$\\uparrow$ & HD95$\\downarrow$ & "
-            "FP vol.\\ ($10^3$)$\\downarrow$ & Miss$\\downarrow$ & SLR$\\uparrow$ & EFA$\\downarrow$ \\\\\n\\midrule\n")
-    rows = ["Identity (T2) & %s & %s & %s & %s & %s%s & %.1f%s & %.1f%s & %.2f%s & %.2f%s & %.2f%s \\\\" % (
-        ms(idt["psnr"], 2), ms(idt["ssim"], 3), ms(idt["mae"], 3), ms(idt["lpips"], 3),
-        ms(idt["dice"], 2), p, idt["hd95"]["mean"], p, idt["fp_volume"]["mean"] / 1e3, p, idt["miss_rate"]["mean"], p,
-        idt["small_lesion_recall"]["pooled"], p, idt["empty_slice_false_alarm"]["pooled"], p),
-        "Real FLAIR (reference) & -- & -- & -- & -- & %s%s & %.1f%s & %.1f%s & %.2f%s & %.2f%s & %.2f%s \\\\" % (
-        ms(up["dice"], 2), p, up["hd95"]["mean"], p, up["fp_volume"]["mean"] / 1e3, p, up["miss_rate"]["mean"], p,
-        up["small_lesion_recall"]["pooled"], p, up["empty_slice_false_alarm"]["pooled"], p),
-        "\\midrule"]
-    for name in ["UNet-$\\ell_1$", "pix2pix", "SelfRDB (retrained)", "F0 (noise start)", "F1 (ours, trunk)",
-                 "F1 + lesion weight", "F1 + seg.\\ consistency"]:
-        rows.append(name + " & " + " & ".join(["\\pend"] * 10) + " \\\\")
-    foot = ("\\bottomrule\n\\end{tabular}\n}\n\n\\vspace{2pt}\n{\\footnotesize HD95 in voxels; FP vol.: voxels of $P$ farther than 5 voxels "
-            "from the tumor; SLR: small-lesion recall (%d GT lesions $<$1000 voxels, pooled); EFA: false-alarm rate on %d "
-            "tumor-free slices (pooled).}\n") % (idt["small_lesion_recall"]["n_lesions"], idt["empty_slice_false_alarm"]["n_slices"])
+def load_results():
+    """Model metrics on main_val from each experiment's result.json (F1@50k from the trunk's step50k evaluation)."""
+    res = {key: json.loads((ROOT / "experiments" / exp / "result.json").read_text()) for key, exp in EXPS.items()}
+    res["f1_50k"] = json.loads((DATA / "f1_step50k_main_val.json").read_text())
+    for key, d in res.items():
+        assert d["eval_set"] == "main_val" and d["checkpoints"]["s_eval"] == "last", key
+    return res
+
+
+IMG = [("psnr", 2, 1.0), ("ssim", 3, 1.0), ("mae", 3, 1.0), ("lpips", 3, 1.0)]
+
+
+def lesion_cells(m):
+    return ["%s" % ms(m["dice"], 3), "%.1f" % m["hd95"]["mean"], "%.2f" % (m["fp_volume"]["mean"] / 1e3),
+            "%.2f" % m["fp_lesions"]["mean"], "%.3f" % m["miss_rate"]["mean"], "%.2f" % m["missed_lesions"]["mean"],
+            "%.2f" % m["small_lesion_recall"]["pooled"], "%.3f" % m["empty_slice_false_alarm"]["pooled"]]
+
+
+def ours_table(res):
+    trunk = res["f1_80k"]
+    idt, up = trunk["baseline"]["identity_t2"], trunk["baseline"]["upper_bound_real_flair"]
+    head = ("\\resizebox{\\textwidth}{!}{%\n\\begin{tabular}{lccccc|cccccccc}\n\\toprule\n"
+            "& & \\multicolumn{4}{c|}{Image quality (brain mask; LPIPS full slice)} & \\multicolumn{8}{c}{Lesion level ($S_{\\mathrm{eval}}$)} \\\\\n"
+            "Method & NFE & PSNR$\\uparrow$ & SSIM$\\uparrow$ & MAE$\\downarrow$ & LPIPS$\\downarrow$ & Dice$\\uparrow$ & HD95$\\downarrow$ & "
+            "FP vol.\\ ($10^3$)$\\downarrow$ & Inv.$\\downarrow$ & Miss$\\downarrow$ & Missed$\\downarrow$ & SLR$\\uparrow$ & EFA$\\downarrow$ \\\\\n\\midrule\n")
+    rows = ["Identity (T2) & 0 & " + " & ".join(ms(idt[k], d) for k, d, _ in IMG) + " & " + " & ".join(lesion_cells(idt)) + " \\\\",
+            "Real FLAIR (reference) & -- & -- & -- & -- & -- & " + " & ".join(lesion_cells(up)) + " \\\\", "\\midrule"]
+    names = [("unet_l1", "UNet-$\\ell_1$", "1"), ("pix2pix", "pix2pix", "1"), ("selfrdb", "SelfRDB (retrained)", "20"),
+             ("f0", "F0 (noise start)", "50"), ("f1_50k", "F1 (T2 start)", "50"), ("f1_80k", "F1, 80k steps (trunk)", "50")]
+    for key, name, nfe in names:
+        m = res[key]["metrics"]["model"]
+        if key == "f1_80k":
+            rows.append("\\midrule")
+        rows.append("%s & %s & " % (name, nfe) + " & ".join(ms(m[k], d) for k, d, _ in IMG) + " & " + " & ".join(lesion_cells(m)) + " \\\\")
+    for name in ["F1 + lesion weight", "F1 + seg.\\ consistency"]:
+        rows.append(name + " & 50 & " + " & ".join(["\\pend"] * 12) + " \\\\")
+    foot = ("\\bottomrule\n\\end{tabular}\n}\n\n\\vspace{2pt}\n{\\footnotesize All generators 50k updates and evaluated at their last step, "
+            "except the trunk row (80k). NFE: network evaluations per slice at inference. HD95 in voxels; FP vol.: voxels of $P$ farther "
+            "than 5 voxels from the tumor; Inv.: invented lesions per subject; Miss: miss rate; Missed: missed GT lesions per subject; "
+            "SLR: small-lesion recall (%d GT lesions $<$1000 voxels, pooled); EFA: false-alarm rate on %d tumor-free slices (pooled). "
+            "Lesion columns other than Dice: mean over subjects (s.d.\\ in the result files).}\n") % (
+        idt["small_lesion_recall"]["n_lesions"], idt["empty_slice_false_alarm"]["n_slices"])
     (TAB / "ours.tex").write_text(head + "\n".join(rows) + "\n" + foot)
     (TAB / "identity_psnr_inline.tex").write_text("%.1f\\unskip" % idt["psnr"]["mean"])
 
 
-def identity_figure(d):
-    ident, real = d["per_subject"]["identity"], d["per_subject"]["real_flair"]
+# Paired comparisons, oriented as F1@50k minus the other method. (experiment, comparison name, sign)
+PAIRS = [("f0", "f1_50k_vs_f0", 1, "F0 (noise start)"), ("unet_l1", "f1_50k_vs_unet_l1", 1, "UNet-$\\ell_1$"),
+         ("pix2pix", "pix2pix_vs_f1_50k", -1, "pix2pix"), ("selfrdb", "selfrdb_vs_f1_50k", -1, "SelfRDB")]
+PAIR_METRICS = [("psnr", "PSNR (dB)", "%+.2f", 1.0), ("lpips", "LPIPS", "%+.4f", 1.0), ("dice", "Dice", "%+.3f", 1.0),
+                ("fp_volume", "FP vol.\\ ($10^3$)", "%+.2f", 1e-3), ("fp_lesions", "Inv.", "%+.2f", 1.0),
+                ("miss_rate", "Miss", "%+.3f", 1.0)]
+
+
+def paired(res):
+    out = []
+    for key, name, sign, label in PAIRS:
+        c = res[key]["comparisons"][name]
+        rows = {}
+        for m, _, _, scale in PAIR_METRICS:
+            x = c["metrics"][m]
+            lo, hi = sorted(sign * v * scale for v in x["ci95"])
+            rows[m] = dict(diff=sign * x["diff"] * scale, lo=lo, hi=hi, p=x["p"])
+        out.append((label, c, rows))
+    return out
+
+
+def fmt_p(p):
+    if p < 1e-3:
+        e = int(np.floor(np.log10(p)))
+        return "$%.0f{\\times}10^{%d}$" % (p / 10 ** e, e)
+    return "%.3f" % p
+
+
+def signed(fmt, v):
+    return (fmt % v).replace("-", "$-$").replace("+", "$+$")
+
+
+def paired_table(res):
+    lines = ["\\begin{tabular}{l" + "c" * len(PAIR_METRICS) + "}", "\\toprule",
+             "F1@50k $-$ & " + " & ".join(lbl for _, lbl, _, _ in PAIR_METRICS) + " \\\\", "\\midrule"]
+    for label, c, rows in paired(res):
+        diffs = [signed(fmt, rows[m]["diff"]) for m, _, fmt, _ in PAIR_METRICS]
+        cis = ["{\\scriptsize[%s, %s]}" % (signed(fmt, rows[m]["lo"]), signed(fmt, rows[m]["hi"])) for m, _, fmt, _ in PAIR_METRICS]
+        ps = ["{\\scriptsize $p$=%s}" % fmt_p(rows[m]["p"]) for m, _, _, _ in PAIR_METRICS]
+        lines += ["%s & %s \\\\" % (label, " & ".join(diffs)), " & %s \\\\" % " & ".join(cis), " & %s \\\\" % " & ".join(ps)]
+        lines.append("\\midrule")
+    lines[-1] = "\\bottomrule"
+    lines.append("\\end{tabular}")
+    (TAB / "paired.tex").write_text("\n".join(lines) + "\n")
+
+
+def paired_figure(res):
+    data = paired(res)
+    sel = [m for m in PAIR_METRICS if m[0] in ("psnr", "lpips", "dice", "fp_volume")]
+    fig, axes = plt.subplots(1, len(sel), figsize=(7.0, 1.7), sharey=True)
+    for ax, (m, lbl, _, _) in zip(axes, sel):
+        for y, (label, _, rows) in enumerate(data):
+            r = rows[m]
+            col = ACCENT if label.startswith("F0") else INK
+            ax.hlines(y, r["lo"], r["hi"], color=col, lw=1.2)
+            ax.scatter(r["diff"], y, color=col, s=14, zorder=3)
+        ax.axvline(0, color=MUTED, lw=0.8, ls="--")
+        if m == "psnr":
+            ax.axvline(-0.5, color="#dc2626", lw=0.8, ls=":")
+        ax.set_title(lbl.replace("\\ ", " ").replace("$10^3$", "10$^3$"), fontsize=8)
+        ax.set_yticks(range(len(data)), [d[0].replace("$\\ell_1$", "L1") for d in data])
+        ax.invert_yaxis() if ax is axes[0] else None
+    axes[0].set_xlabel("F1@50k $-$ method", fontsize=7)
+    fig.tight_layout()
+    fig.savefig(FIG / "paired_f1_50k.pdf")
+    plt.close(fig)
+
+
+def identity_figure(res):
+    ps = res["f1_80k"]["per_subject"]
+    ident, real = ps["identity"], ps["real_flair"]
     fig, axes = plt.subplots(1, 3, figsize=(7.0, 2.1), gridspec_kw={"width_ratios": [1, 1, 1.4]})
     rng = np.random.default_rng(0)
     for ax, key, label in [(axes[0], "psnr", "PSNR (dB)"), (axes[1], "ssim", "SSIM")]:
@@ -73,7 +167,7 @@ def identity_figure(d):
     ax.set_xticks([0, 1], ["identity (T2)", "real FLAIR"])
     ax.set_xlim(-0.4, 1.4)
     ax.set_ylim(0, 1)
-    ax.set_ylabel("$S_{\\mathrm{eval}}$ Dice (preliminary)")
+    ax.set_ylabel("$S_{\\mathrm{eval}}$ Dice")
     ax.set_title("per-subject Dice, n=%d" % len(pairs), fontsize=8)
     fig.tight_layout()
     fig.savefig(FIG / "identity_baseline.pdf")
@@ -131,9 +225,11 @@ def literature(lit):
 
 def main():
     TAB.mkdir(exist_ok=True)
-    d = json.loads((DATA / "identity_main_val.json").read_text())
-    ours_table(d)
-    identity_figure(d)
+    res = load_results()
+    ours_table(res)
+    paired_table(res)
+    paired_figure(res)
+    identity_figure(res)
     if (DATA / "literature.json").exists():
         literature(json.loads((DATA / "literature.json").read_text()))
     print("wrote", sorted(p.name for p in FIG.glob("*.pdf")), sorted(p.name for p in TAB.glob("*.tex")))

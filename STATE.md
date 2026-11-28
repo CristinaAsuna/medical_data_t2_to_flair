@@ -28,6 +28,7 @@
 - 四张初始卡片（F1、UNet-L1、pix2pix、SelfRDB）均已核对结案为 `done`，`trunk-v1` 已锁定。
 - 已生成四项实验的 `tools/project.py audit` 清单，待用户确认后按需清理冗余产物。
 - F0 消融（4369469）已核对结案为 `done`（H1 不成立：F1−F0 假阳性体积 +315.8，F0 Dice 0.8284 / LPIPS 0.0737）；`main_test` 继续冻结，待开 H2（病灶加权 α=5）卡片。
+- 论文已更新为 v1（paper/main.tex）：填入五个模型的 main_val 结果与配对比较，H1 作阴性结果，贡献收窄为评测协议与 H2。
 
 ## 搁置的想法
 

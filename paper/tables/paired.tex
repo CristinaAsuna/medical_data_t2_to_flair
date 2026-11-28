@@ -1,0 +1,21 @@
+\begin{tabular}{lcccccc}
+\toprule
+F1@50k $-$ & PSNR (dB) & LPIPS & Dice & FP vol.\ ($10^3$) & Inv. & Miss \\
+\midrule
+F0 (noise start) & $-$0.12 & $+$0.0085 & $-$0.009 & $+$0.32 & $+$0.70 & $+$0.003 \\
+ & {\scriptsize[$-$0.39, $+$0.14]} & {\scriptsize[$+$0.0060, $+$0.0113]} & {\scriptsize[$-$0.027, $+$0.007]} & {\scriptsize[$-$0.33, $+$1.08]} & {\scriptsize[$-$0.30, $+$2.23]} & {\scriptsize[$-$0.018, $+$0.023]} \\
+ & {\scriptsize $p$=0.271} & {\scriptsize $p$=$7{\times}10^{-7}$} & {\scriptsize $p$=0.100} & {\scriptsize $p$=0.045} & {\scriptsize $p$=0.560} & {\scriptsize $p$=0.543} \\
+\midrule
+UNet-$\ell_1$ & $-$0.46 & $-$0.0205 & $-$0.006 & $-$0.03 & $+$0.77 & $+$0.009 \\
+ & {\scriptsize[$-$0.81, $-$0.08]} & {\scriptsize[$-$0.0259, $-$0.0149]} & {\scriptsize[$-$0.022, $+$0.010]} & {\scriptsize[$-$0.69, $+$0.76]} & {\scriptsize[$-$0.17, $+$2.10]} & {\scriptsize[$-$0.012, $+$0.029]} \\
+ & {\scriptsize $p$=0.006} & {\scriptsize $p$=$1{\times}10^{-7}$} & {\scriptsize $p$=0.289} & {\scriptsize $p$=0.970} & {\scriptsize $p$=0.259} & {\scriptsize $p$=0.253} \\
+\midrule
+pix2pix & $+$1.28 & $-$0.0391 & $+$0.039 & $-$0.07 & $+$0.27 & $-$0.037 \\
+ & {\scriptsize[$+$0.84, $+$1.68]} & {\scriptsize[$-$0.0441, $-$0.0341]} & {\scriptsize[$+$0.007, $+$0.076]} & {\scriptsize[$-$0.85, $+$0.84]} & {\scriptsize[$-$0.93, $+$1.80]} & {\scriptsize[$-$0.083, $+$0.004]} \\
+ & {\scriptsize $p$=$2{\times}10^{-5}$} & {\scriptsize $p$=$2{\times}10^{-9}$} & {\scriptsize $p$=$9{\times}10^{-6}$} & {\scriptsize $p$=0.033} & {\scriptsize $p$=0.950} & {\scriptsize $p$=0.047} \\
+\midrule
+SelfRDB & $+$1.67 & $-$0.0356 & $+$0.038 & $-$1.97 & $-$2.87 & $-$0.022 \\
+ & {\scriptsize[$+$1.06, $+$2.24]} & {\scriptsize[$-$0.0420, $-$0.0290]} & {\scriptsize[$+$0.009, $+$0.064]} & {\scriptsize[$-$3.86, $-$0.68]} & {\scriptsize[$-$4.23, $-$1.37]} & {\scriptsize[$-$0.057, $+$0.019]} \\
+ & {\scriptsize $p$=$2{\times}10^{-5}$} & {\scriptsize $p$=$2{\times}10^{-9}$} & {\scriptsize $p$=$7{\times}10^{-5}$} & {\scriptsize $p$=$1{\times}10^{-4}$} & {\scriptsize $p$=$3{\times}10^{-4}$} & {\scriptsize $p$=0.058} \\
+\bottomrule
+\end{tabular}
