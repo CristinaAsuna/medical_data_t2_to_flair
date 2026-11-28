@@ -1,0 +1,17 @@
+{
+  "run_id": "2026-11-28-f1-sigma0-ode-20261128-211443-cluster",
+  "exp": "2026-11-28-f1-sigma0-ode",
+  "repo": "medical_data_t2_to_flair",
+  "project": ".",
+  "machine": "cluster",
+  "host": "bme_login2",
+  "run_dir": "/public_bme2/bme-cuizhm/maxquan/Projects/medical_data_t2_to_flair/runs/2026-11-28-f1-sigma0-ode/2026-11-28-f1-sigma0-ode-20261128-211443-cluster",
+  "code_dir": "/public_bme2/bme-cuizhm/maxquan/Projects/medical_data_t2_to_flair/runs/2026-11-28-f1-sigma0-ode/2026-11-28-f1-sigma0-ode-20261128-211443-cluster/code",
+  "command": "sbatch -p bme_a10080g --gres=gpu:NVIDIAA10080GBPCIe:1 -t 00:30:00 -J f1-sig0 tools/jobs/gpu.sbatch infer+eval+compare",
+  "commit": "54ecd38356d653af03fc9c336736f7f5ce55c027",
+  "started": "2026-11-28T21:14:49",
+  "ended": null,
+  "status": "running",
+  "job": null,
+  "note": null
+}
