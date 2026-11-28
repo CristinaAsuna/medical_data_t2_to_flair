@@ -1,0 +1,17 @@
+{
+  "run_id": "2026-11-28-h2-strain-repa-20261128-224025-cluster",
+  "exp": "2026-11-28-h2-strain-repa",
+  "repo": "medical_data_t2_to_flair",
+  "project": ".",
+  "machine": "cluster",
+  "host": "bme_login2",
+  "run_dir": "/public_bme2/bme-cuizhm/maxquan/Projects/medical_data_t2_to_flair/runs/2026-11-28-h2-strain-repa/2026-11-28-h2-strain-repa-20261128-224025-cluster",
+  "code_dir": "/public_bme2/bme-cuizhm/maxquan/Projects/medical_data_t2_to_flair/runs/2026-11-28-h2-strain-repa/2026-11-28-h2-strain-repa-20261128-224025-cluster/code",
+  "command": "sbatch -p bme_a10080g --gres=gpu:NVIDIAA10080GBPCIe:1 -t 24:00:00 -J h2-repa tools/jobs/gpu.sbatch train+infer+eval+compare+holm+figures",
+  "commit": "6942c7a3a1c1ac67ca6b6e222a336701321166da",
+  "started": "2026-11-28T22:40:31",
+  "ended": null,
+  "status": "running",
+  "job": null,
+  "note": null
+}
