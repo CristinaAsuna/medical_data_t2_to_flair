@@ -1,0 +1,8 @@
+# H2（卡片 experiments/2026-11-28-h2-strain-repa）：F1 加病灶感知表征对齐，只加这一处，其余同 configs/trunk.yaml。
+exp: 2026-11-28-h2-strain-repa
+train:
+  repa:
+    teacher: s_train        # 共享的 S_train（BasicUNet，seed 1，last.pt，冻结）读真实 FLAIR；绝不用 S_eval
+    teacher_level: 3        # BasicUNet down_3：24×24×128
+    gen_level: 3            # 生成器 down_blocks[3] 输出：24×24×512
+    weight: 0.5             # λ，REPA 默认值

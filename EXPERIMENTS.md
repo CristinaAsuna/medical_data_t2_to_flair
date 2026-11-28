@@ -10,3 +10,4 @@
 | 2026-11-27-baseline-selfrdb | ablation | SelfRDB 相对 F1 及两条基线的病灶与图像指标 | 决定如何报告外部桥模型的病灶 Dice | done | Dice 0.7815，比 F1@50k 低 0.0377（p=7e-5） | [卡片](experiments/2026-11-27-baseline-selfrdb/CARD.md) |
 | 2026-11-28-f0-noise-start | ablation | 同网络同 50k 步只把起点换成噪声，F1@50k 相对 F0 的假阳性体积（H1） | H1 成立则保留贡献 2；否则删去，F0 作阴性结果 | done | H1不成立：F1−F0 假阳 +316（p=0.045），F0 LPIPS 0.0737 | [卡片](experiments/2026-11-28-f0-noise-start/CARD.md) |
 | 2026-11-28-f1-sigma0-ode | ablation | F1@50k 推理改 σ=0 确定性 ODE 的假阳性体积与 LPIPS | 决定是否补小 σ 训练或直接进 H2 | done | 假阳暴涨至 3685（+2455），LPIPS 0.109，直接进 H2 | [卡片](experiments/2026-11-28-f1-sigma0-ode/CARD.md) |
+| 2026-11-28-h2-strain-repa | ablation | F1 加 S_train 表征对齐后漏检率（H2）相对 F1@50k 降多少，假阳性体积是否非劣 | H2 成立则开 UNet-L1 对照；否则改用病灶加权检验 H2 | queued | 待运行 | [卡片](experiments/2026-11-28-h2-strain-repa/CARD.md) |

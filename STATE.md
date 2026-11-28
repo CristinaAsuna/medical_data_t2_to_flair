@@ -13,13 +13,13 @@
 
 ## 当前唯一问题
 
-待开下一张卡片（H2）：加入病灶加权（α=5）后，漏检率（H2 主终点）与假阳性体积（+10% 非劣效）怎么变？
+H2：F1 加 S_train 病灶感知表征对齐后，漏检率（主终点）与假阳性体积（+10% 非劣效）怎么变？→ 卡片：experiments/2026-11-28-h2-strain-repa/CARD.md（queued）
 
 ## 排队（最多 5 项）
 
-1. ablation：F1 + 病灶加权（α=5，检验 H2）
-2. ablation：F1 + 分割一致性（冻结 S_train，t>0.5，检验 H1/H2）
-3. 按 UNet-L1 卡片的决定，病灶感知改动也要加在 UNet-L1 上做对照（各一张卡片）
+1. 若 H2（对齐）成立：UNet-L1 + 对齐对照卡片（UNet-L1 卡片的规则）；不成立：F1 + 病灶加权（α=5）再检验 H2
+2. 方法候选：从回归结果出发的桥（UNet-L1 输出作起点，目标是病灶准确度与清晰度兼得）
+3. analysis：评测器有效性检查（真实 FLAIR 人为退化，看 S_eval 指标是否按预期变化）
 
 数据与环境：BraTS 2021 tar 与 LPIPS AlexNet 权重已在 cluster 共享目录登记（MACHINES.md）；`main` 预处理完成（300/30/100，最大肿瘤裁剪损失 0）；SelfRDB 独立环境在 `cluster:/public_bme2/bme-cuizhm/maxquan/envs/selfrdb`。
 
@@ -27,7 +27,7 @@
 
 - 四张初始卡片（F1、UNet-L1、pix2pix、SelfRDB）均已核对结案为 `done`，`trunk-v1` 已锁定。
 - 已生成四项实验的 `tools/project.py audit` 清单，待用户确认后按需清理冗余产物。
-- F0 消融（4369469）与 F1 σ=0 诊断（4371904，假阳 3685 / LPIPS 0.109，不再做 σ 扫描）均已结案为 `done`；`main_test` 继续冻结，待开 H2（病灶加权 α=5）卡片。
+- F0 消融（4369469）与 F1 σ=0 诊断（4371904，假阳 3685 / LPIPS 0.109，不再做 σ 扫描）均已结案为 `done`；`main_test` 继续冻结，H2 改用 S_train 表征对齐（用户 2026-11-28 选定），卡片与代码已提交，待用户填预测后提交运行。
 - 论文已更新为 v1（paper/main.tex）：填入五个模型的 main_val 结果与配对比较，H1 作阴性结果，贡献收窄为评测协议与 H2。
 
 ## 搁置的想法

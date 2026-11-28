@@ -65,7 +65,7 @@ def test_end_to_end(tmp_path):
     assert any(json.loads(line).get("event") == "val" for line in log)
 
 
-@pytest.mark.parametrize("method", ["regression", "pix2pix", "noise_fm"])
+@pytest.mark.parametrize("method", ["regression", "pix2pix", "noise_fm", "repa"])
 def test_baseline_end_to_end(tmp_path, method):
     """Baselines and F0 share the trunk pipeline: train (and resume) -> infer -> evaluate."""
     pytest.importorskip("diffusers")
@@ -80,8 +80,9 @@ def test_baseline_end_to_end(tmp_path, method):
             arrays, _ = prep.process_arrays(*synthetic_volume(size=80, depth=12, seed=50 + 10 * n + j), crop=64)
             np.savez_compressed(processed / (subject + ".npz"), **arrays)
     env = dict(os.environ, PYTHONPATH=str(ROOT / "src"), PROJECT_RUNS_ROOT=str(tmp_path / "runs"))
-    steps = "3" if method == "noise_fm" else "1"  # F0 integrates several Euler steps
-    sets = ["exp=%s" % exp, "method.name=%s" % method, "infer.steps=%s" % steps, "data.processed=%s" % processed,
+    steps = "3" if method in ("noise_fm", "repa") else "1"  # F0 and F1 integrate several steps
+    name = "bridge" if method == "repa" else method
+    sets = ["exp=%s" % exp, "method.name=%s" % name, "infer.steps=%s" % steps, "data.processed=%s" % processed,
             "data.splits=%s" % (tmp_path / "smoke"), "data.crop=64", "model.base_channels=16",
             "model.channel_mult=[1,2,2,4]", "model.layers_per_block=1", "model.attn_head_dim=8", "train.steps=4",
             "train.batch_size=4", "train.num_workers=0", "train.log_every=2", "train.val_every=2",
@@ -89,6 +90,9 @@ def test_baseline_end_to_end(tmp_path, method):
             "seg.batch_size=4", "seg.val_every=2", "seg.s_eval.arch=tiny", "eval.lpips=false"]
     if method == "pix2pix":
         sets += ["train.lr=2e-4", "train.betas=[0.5,0.999]"]
+    if method == "repa":  # H2: S_train (tiny in smoke) must exist before the generator trains against it
+        sets += ["seg.s_train.arch=tiny", "train.repa.teacher=s_train", "train.repa.weight=0.5"]
+        run("train_seg", "--role", "s_train", "--set", *sets, "--smoke", env=env)
     common = ["--set", *sets, "--smoke"]
     run("train", *common, env=env)
     common = ["--set", *sets, "train.steps=6", "--smoke"]
@@ -102,3 +106,5 @@ def test_baseline_end_to_end(tmp_path, method):
     log = [json.loads(line) for line in (ROOT / "scratch" / "smoke" / exp / "model" / "log.jsonl").read_text().splitlines()]
     if method == "pix2pix":
         assert any("g_adv" in e for e in log if e.get("event") == "train")
+    if method == "repa":
+        assert any("align" in e for e in log if e.get("event") == "train")

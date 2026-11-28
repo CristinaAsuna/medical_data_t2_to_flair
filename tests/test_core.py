@@ -109,6 +109,28 @@ def test_noise_fm_path_and_sampler():
     assert abs(seen.var().item() - 0.4 ** 2) < 0.01
 
 
+def test_repa_alignment_trains_projector_and_generator_only():
+    pytest.importorskip("diffusers")
+    from t2flair.models import Generator, build_segmenter
+    from t2flair.repa import Aligner
+    cfg_model = {"base_channels": 16, "channel_mult": [1, 2, 2, 4], "layers_per_block": 1, "attn_levels": [3],
+                 "attn_head_dim": 8}
+    model = Generator(cfg_model, sample_size=32)
+    teacher = build_segmenter("tiny")
+    aligner = Aligner(model, teacher, {"teacher": "s_train", "gen_level": 3, "weight": 0.5}, cfg_model,
+                      torch.device("cpu"), 32)
+    x = torch.randn(2, 1, 32, 32)
+    out = model(x, torch.rand(2), torch.randn(2, 3, 32, 32))
+    align = aligner.loss(x)
+    assert 0.0 <= align.item() <= 2.0  # 1 - cosine similarity
+    (((out - x) ** 2).mean() + aligner.weight * align).backward()
+    assert all(p.grad is None for p in teacher.parameters())
+    assert any(p.grad is not None and p.grad.abs().sum() > 0 for p in aligner.projector.parameters())
+    assert model.net.down_blocks[3].resnets[0].conv1.weight.grad.abs().sum() > 0
+    with pytest.raises(ValueError):
+        Aligner(model, teacher, {"teacher": "s_eval"}, cfg_model, torch.device("cpu"), 32)
+
+
 def test_image_metrics():
     gt = np.random.default_rng(0).uniform(-1, 1, (3, 32, 32))
     mask = np.ones_like(gt, dtype=bool)
