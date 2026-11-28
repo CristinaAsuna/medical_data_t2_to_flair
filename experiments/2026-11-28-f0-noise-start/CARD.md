@@ -1,6 +1,6 @@
 # 2026-11-28-f0-noise-start
 
-类型：ablation　状态：running（2026-11-28 用户批准开卡，指定终点预测）
+类型：ablation　状态：done（2026-11-28 批准并核对完成）
 
 ## 问题
 同一网络、同样 50k 步，只把起点从 T2 换成高斯噪声（F0），在 main_val 上 F1@50k 相对 F0 的假阳性体积（H1 主终点）差多少，PSNR 是否非劣（−0.5 dB）？
@@ -32,4 +32,6 @@ F0 对 UNet-L1、pix2pix 的比较及其余指标均为探索性。
 result.json；figures/val_samples.png；figures/train_curve.png；runs/<id>/model/{checkpoints/{last,best}.pt,swanlog/}；main_val 推理缓存（50 步，seed 0）。
 
 ## 结果
-【运行后填写：数字、与主干的差、结论、这个实验不能说明什么】
+作业 4369469 在 main_val 30 例完成（50k 步，总耗时 10.76h，1.9G，含本地 swanlog）。F0 为 PSNR 19.062 dB、SSIM 0.6270、LPIPS 0.0737、Dice 0.8284、假阳性体积 914.0、编造病灶 1.133、漏检率 0.2112。
+主比较 F1@50k−F0@50k：假阳性体积差 +315.8（95% CI [−330.7, +1079.5]，p=0.0455），PSNR 差 −0.123 dB（单侧下界 −0.342 > −0.5 非劣效通过）；LPIPS F0 优 0.0085（p=6.9e-7），SSIM F1 优 0.0268（p=1.3e-7）。点估计 ≥0 触发推翻条件，H1 不成立：删去贡献 2，F0 作阴性对照，聚焦评测协议与 H2。
+局限：本对比同时混入起点（T2 vs 噪声）与采样随机性（F1 σ=0.5 SDE vs F0 确定性 Euler ODE），不外推到 σ→0 的确定性桥；结果限于 main_val 与 S_eval 协议。
