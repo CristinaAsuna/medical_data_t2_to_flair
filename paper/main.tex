@@ -11,6 +11,7 @@
 \usepackage{array}
 \usepackage{graphicx}
 \usepackage{booktabs}
+\usepackage{makecell}
 \usepackage{multirow}
 \usepackage{xcolor}
 \usepackage{tikz}
@@ -94,7 +95,7 @@ and, as a fallback, a lesion-weighted loss, testing H2: lesion-aware signals red
 Conditional GANs with an $\ell_1$ term, pix2pix~\cite{isola2017pix2pix} and pGAN~\cite{dar2019pgan}, established paired
 multi-contrast MRI synthesis; ResViT~\cite{dalmaz2022resvit} added transformer bottlenecks. Adversarial training gives
 sharp images and is often suspected of inventing texture where the source is ambiguous, which would be precisely the lesion
-failure mode; under our protocol pix2pix does not invent measurably more lesions than regression or F1 (Section~\ref{sec:results}).
+failure mode; under our protocol pix2pix does not invent measurably more lesions than regression or F1 (Section~\ref{sec:compare}).
 
 \subsection{Conditional diffusion from noise}
 Denoising diffusion models~\cite{ho2020ddpm,dhariwal2021adm} conditioned on the source contrast start from Gaussian noise and
@@ -135,38 +136,54 @@ lesion-level error types rather than a single Dice.
 \begin{figure*}[t]
 \centering
 \begin{tikzpicture}[
-  font=\footnotesize, >={Stealth[length=2mm]},
-  box/.style={draw, rounded corners=2pt, align=center, minimum height=8mm, inner sep=3pt},
-  img/.style={draw, fill=gray!15, minimum width=12mm, minimum height=12mm, align=center},
-  net/.style={box, fill=blue!8},
-  seg/.style={box, fill=orange!12},
-  met/.style={box, fill=green!8}]
-% generation
-\node[img] (t2) {T2\\ $y$};
-\node[img, right=24mm of t2] (xt) {$x_t$};
-\node[img, right=24mm of xt] (fl) {FLAIR\\ $\hat x$};
-\draw[->, thick] (t2) -- node[above, align=center]{$t{=}0$: start at\\ source (F1)} (xt);
-\draw[->, thick] (xt) -- node[above, align=center]{bridge SDE,\\ $K$ steps} (fl);
-\node[net, below=6mm of xt] (unet) {UNet $f_\theta(x_t, t, c)$\\ predicts $x$};
-\node[img, left=10mm of unet, minimum width=10mm] (cond) {$c$: T2\\ $z{-}1,z,z{+}1$};
-\draw[->] (cond) -- (unet);
-\draw[->] (unet) -- (xt);
-\node[box, above=4mm of xt, dashed, text width=40mm] (f0) {F0 control: start at Gaussian noise, same $f_\theta$ and $c$};
-% evaluation
-\node[seg, right=14mm of fl] (seval) {frozen $\Seval$\\ (SegResNet, real FLAIR)};
-\draw[->] (fl) -- (seval);
-\node[met, right=10mm of seval, text width=34mm] (m) {vs.\ GT mask $G$: Dice, HD95,\\ FP volume, miss rate,\\ small-lesion recall,\\ empty-slice false alarms};
-\draw[->] (seval) -- node[above]{$P$} (m);
-\node[box, below=6mm of seval, text width=40mm] (refs) {same $\Seval$ on identity (T2) and on real FLAIR (reference)};
-\draw[->, dashed] (refs) -- (seval);
-\node[met, below=6mm of fl, text width=22mm] (img) {PSNR/SSIM/MAE in brain mask; LPIPS};
-\draw[->] (fl) -- (img);
+  font=\footnotesize, >={Stealth[length=1.6mm,width=1.4mm]}, line width=0.5pt,
+  thumb/.style={inner sep=0pt, draw=black!70, line width=0.4pt},
+  op/.style={draw=black!70, rounded corners=1.5pt, align=center, inner sep=3pt, fill=black!4, minimum height=7mm},
+  lbl/.style={font=\scriptsize, align=center, text=black!80},
+  flow/.style={->, draw=black!80},
+  aux/.style={->, draw=black!45, dashed}]
+\def\tw{1.5cm}
+% ---------------- (a) synthesis
+\node[thumb] (y) {\includegraphics[width=\tw]{figures/overview/t2.png}};
+\node[lbl, below=1pt of y] {T2 slice $y$ ($t{=}0$)};
+\node[thumb, right=1.55cm of y] (xt) {\includegraphics[width=\tw]{figures/overview/xt.png}};
+\node[lbl, below=1pt of xt] {$x_t$ on the bridge};
+\node[thumb, right=1.55cm of xt] (xh) {\includegraphics[width=\tw]{figures/overview/f1.png}};
+\node[lbl, below=1pt of xh] {synthetic FLAIR $\hat x$};
+\draw[flow] (y) -- node[above, lbl]{start at\\source} (xt);
+\draw[flow] (xt) -- node[above, lbl]{$K{=}50$ bridge\\steps, Eq.~\eqref{eq:sampler}} (xh);
+\node[op, below=8mm of xt] (net) {UNet $f_\theta(x_t,t,c)\rightarrow\hat x$};
+\node[lbl, left=3mm of net, anchor=east] (c) {condition $c$:\\T2 slices $z{-}1, z, z{+}1$};
+\draw[aux] (c) -- (net);
+\draw[aux] (net) -- (xt);
+\node[thumb, above=4.5mm of xt, opacity=0.9] (eps) {\includegraphics[width=0.75cm]{figures/overview/noise.png}};
+\node[lbl, right=2pt of eps, anchor=west, text=black!60] {F0 control: start at $\varepsilon\sim\mathcal N(0,I)$};
+\draw[aux] (eps) -- (xt);
+\node[font=\small\bfseries, anchor=north west] at ($(y.north west)+(-0.45,0.95)$) {(a) Synthesis};
+% ---------------- (b) lesion-level evaluation
+\node[op, right=1.25cm of xh] (seval) {frozen $\Seval$\\(trained on real\\FLAIR only)};
+\draw[flow] (xh) -- (seval);
+\node[thumb, right=1.0cm of seval] (seg) {\includegraphics[width=\tw]{figures/overview/seg.png}};
+\node[lbl, below=1pt of seg] {mask $P$ vs.\ tumor $G$};
+\draw[flow] (seval) -- (seg);
+\node[align=left, right=3mm of seg, font=\scriptsize, text width=2.55cm] (m) {%
+  \textbf{Lesion errors}\\[1pt]
+  Dice, HD95\\
+  FP volume $|P\setminus \mathrm{dil}(G)|$\\
+  invented lesions\\
+  miss rate, missed lesions\\[2pt]
+  \textbf{Image quality}\\[1pt]
+  PSNR, SSIM, LPIPS};
+\node[lbl, below=7.5mm of seval, text width=3.6cm] (ref) {same $\Seval$ applied to identity (T2)\\and real FLAIR as reference points};
+\draw[aux] (ref) -- (seval);
+\node[font=\small\bfseries, anchor=north west] at ($(seval.north west)+(-0.2,1.55)$) {(b) Lesion-level evaluation};
+\draw[black!25, line width=0.4pt] ($(xh.east)!0.45!(seval.west)+(0,1.7)$) -- ($(xh.east)!0.45!(seval.west)+(0,-1.95)$);
 \end{tikzpicture}
-\caption{Overview. \emph{Left}: F1 transports the source T2 slice $y$ to FLAIR along a Brownian bridge; a UNet conditioned
-on three adjacent T2 slices $c$ predicts the clean target $x$ from $x_t$. F0 uses the same network but starts from noise.
-\emph{Right}: lesion-level evaluation. A frozen segmenter $\Seval$, trained only on real training FLAIR and never used in
-training the generator, segments the synthetic volume; its errors against the ground-truth mask are compared with those of the same segmenter on the
-identity input and on real FLAIR.}
+\caption{Overview. (a) F1 transports the source T2 slice $y$ to FLAIR along a Brownian bridge; at every step a UNet,
+conditioned on three adjacent T2 slices, predicts the clean target from $x_t$. The F0 control uses the same network but starts
+from Gaussian noise. (b) A frozen segmenter $\Seval$, trained on real training FLAIR and never used to train a generator,
+segments the synthetic volume; its errors against the tumor label are compared with those of the same segmenter on the
+identity input and on real FLAIR. Thumbnails: main\_val case (a) of Fig.~\ref{fig:qual}; $x_t$ is the training interpolant at $t=0.5$.}
 \label{fig:overview}
 \end{figure*}
 
@@ -199,7 +216,7 @@ with $\Delta=t_{k+1}-t_k$ and $z\sim\mathcal N(0,I)$; the last step returns $\ha
 marginal of~\eqref{eq:sampler} at every $t_k$ equals that of~\eqref{eq:interp}, which we check in a unit test. We use
 $\sigma=0.5$ and $K=50$ for evaluation. Because the trajectory starts at the observed T2, large regions that only need a
 contrast change (CSF, background) never pass through noise; we hypothesized that this leaves less room for invented
-structure than starting from noise (H1). Our controlled comparison does not support this (Section~\ref{sec:results}).
+structure than starting from noise (H1). Our controlled comparison does not support this (Section~\ref{sec:ablation}).
 
 \emph{Relation to bridge diffusion.} With endpoint prediction and the stochastic sampler~\eqref{eq:sampler}, F1 is closely
 related to BBDM~\cite{li2023bbdm} and I$^2$SB~\cite{liu2023i2sb}; \eqref{eq:interp} is a stochastic
@@ -325,29 +342,30 @@ difference is exploratory. With 30 subjects and one seed, only large paired effe
 \label{sec:compare}
 \begin{table*}[t]
 \centering
-\caption{Comparison on main\_val (30 subjects, one seed, 50k updates for all generators except the 80k trunk row);
-mean $\pm$ s.d.\ over subjects, single evaluation entry, fully trained $\Seval$.}
+\caption{Comparison with existing methods on main\_val (30 subjects). Mean over subjects, with s.d.\ where shown.
+\textbf{Bold}: best, \underline{underlined}: second best among the 50k-update generators. NFE: network evaluations per slice;
+FP vol.: $\Seval$ voxels farther than 5 voxels from the tumor; Inv.: invented lesions per subject; Miss: miss rate.}
 \label{tab:ours}
 \footnotesize
-\setlength{\tabcolsep}{3pt}
+\setlength{\tabcolsep}{4.5pt}
 \input{tables/ours}
 \end{table*}
 
 \begin{table}[t]
 \centering
-\caption{Paired per-subject differences, F1@50k minus each baseline on main\_val: mean, 95\% bootstrap CI and two-sided
-Wilcoxon $p$ (uncorrected). Positive favours F1 for PSNR and Dice and favours the baseline for LPIPS, FP volume, invented lesions (Inv.) and miss rate.}
+\caption{Paired differences, baseline minus F1 at equal budget (50k), on main\_val: mean over 30 subjects and 95\% bootstrap CI.
+$^{\dagger}$Two-sided Wilcoxon $p<0.05$, uncorrected.}
 \label{tab:paired}
 \footnotesize
-\setlength{\tabcolsep}{2pt}
-\resizebox{\columnwidth}{!}{\input{tables/paired}}
+\setlength{\tabcolsep}{5pt}
+\input{tables/paired}
 \end{table}
 
 Table~\ref{tab:ours} gives absolute results and Table~\ref{tab:paired} the paired differences at equal budget.
 
 \emph{F1 is close to the evaluator's ceiling on real images.} F1 trained to 80k steps reaches 19.13~dB, 7.23~dB above
 identity, and a lesion Dice of 0.829 against 0.838 for the same evaluator on real FLAIR; its false-positive volume (1.13k
-voxels), miss rate and empty-slice false-alarm rate are close to those of real FLAIR. The criterion fixed before training
+voxels), miss rate and empty-slice false-alarm rate (1.9\% vs.\ 1.3\% of the 1161 tumor-free slices) are close to those of real FLAIR. The criterion fixed before training
 ($\geq3$~dB over identity, real-FLAIR Dice $\geq0.80$) is met.
 
 \emph{Image metrics rank the methods differently.} UNet-$\ell_1$ has the highest PSNR and SSIM: F1@50k is $0.46$~dB lower
@@ -364,20 +382,21 @@ endpoint (more invented lesions than both) is not met. It is, however, worse tha
 
 \emph{The retrained bridge invents more structure.} SelfRDB reaches a lesion Dice of 0.782, $0.038$ below F1@50k (CI
 $[-0.064,-0.009]$, $p=7\times10^{-5}$, its pre-registered endpoint), with 2.6 times the false-positive volume, 4.7 invented
-lesions per subject and almost twice the empty-slice false-alarm rate. Under an equal number of updates its training saw 16
+lesions per subject and almost twice the empty-slice false-alarm rate (3.9\% vs.\ 2.1\%). Under an equal number of updates its training saw 16
 times fewer slices than F1 (batch 4) and used single-slice input, so this is a budget-matched comparison rather than an
 estimate of SelfRDB's converged performance.
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\columnwidth]{figures/identity_baseline.pdf}
-\caption{Reference points on main\_val. \emph{Left}: brain-mask PSNR and SSIM of the identity baseline (T2 used as
-FLAIR). \emph{Right}: $\Seval$ Dice of the identity input and of real FLAIR, paired by subject.}
-\label{fig:identity}
+\includegraphics[width=\columnwidth]{figures/persubject_lesion.pdf}
+\caption{Per-subject lesion Dice and false-positive volume on main\_val (dots: subjects; bars: means; dashed: mean of real
+FLAIR). Generators at 50k updates; subjects without false positives are drawn at 1 voxel. False-positive volume is
+heavy-tailed, so a few subjects dominate its mean.}
+\label{fig:persubject}
 \end{figure}
 
-\emph{Dice alone would accept a copy of T2.} Identity reaches a Dice of 0.457 (Fig.~\ref{fig:identity}), but with 31k voxels
-of false positives, 5.9 invented lesions per subject and alarms on a quarter of the tumor-free slices, against 1.1k voxels and
+\emph{Dice alone would accept a copy of T2.} Identity reaches a Dice of 0.457 (Fig.~\ref{fig:persubject}), but with 31k voxels
+of false positives, 5.9 invented lesions per subject and alarms on 24.5\% of the tumor-free slices, against 1.1k voxels and
 1.3\% for real FLAIR, plausibly because T2 hyperintensity is not specific to tumor (CSF). False-positive volume, invented lesions
 and empty-slice alarms expose such a generator, which is why they are part of the protocol. The identity PSNR of
 \input{tables/identity_psnr_inline}~dB also shows how strict brain-mask PSNR on per-volume normalized intensities is; it is not
@@ -390,10 +409,11 @@ comparable with the 19--31~dB of Table~\ref{tab:lit}.
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/qualitative.pdf}
-\caption{Synthetic FLAIR on three main\_val subjects chosen by a fixed rule on F1@50k: (a) median Dice, slice with the
-largest tumor; (b) largest false-positive volume, slice with the most invented voxels; (c) largest miss rate, slice with the
-most missed tumor voxels. Cyan: ground-truth tumor; yellow: $\Seval$ segmentation of the image shown. Numbers: subject-level
-Dice and FP volume (voxels). Second row of each case: absolute error to real FLAIR (0 to 0.5). Selection: paper/data/qualitative\_selection.json.}
+\caption{Qualitative comparison on three main\_val subjects selected by a fixed rule on F1 (50k): (a) median Dice, slice
+with the largest tumor; (b) largest false-positive volume, slice with the most invented voxels; (c) largest miss rate, slice
+with the most missed tumor voxels. All generators at 50k updates; the same slice is shown for every method. Upper rows: images
+with a magnified region; numbers give the subject-level Dice / false-positive volume ($10^3$ voxels). Lower rows: absolute error
+to real FLAIR in $[0,1]$ intensity units.}
 \label{fig:qual}
 \end{figure*}}{%
 \begin{figure*}[t]
@@ -431,12 +451,12 @@ which is the failure image-level evaluation cannot see and the lesion-level prot
 \label{sec:ablation}
 \begin{table*}[t]
 \centering
-\caption{Ablations of F1 on main\_val at the same 50k budget. First row: absolute values of F1@50k. Other rows: variant minus
-F1@50k, with 95\% bootstrap CI and two-sided Wilcoxon $p$ (uncorrected). Test: the hypothesis whose pre-registered
-endpoint the row carries (diag.: diagnostic). $^{*}$Defective implementation (near-constant teacher features, see text).}
+\caption{Ablation of F1 on main\_val at equal budget (50k). First row: absolute values of F1. Rows (a)--(e): variant minus F1,
+mean over 30 subjects and 95\% bootstrap CI; $^{\dagger}$two-sided Wilcoxon $p<0.05$, uncorrected. Test: hypothesis whose
+pre-registered endpoint the row carries. $^{*}$Defective teacher features (Section~\ref{sec:h2}).}
 \label{tab:ablation}
 \footnotesize
-\setlength{\tabcolsep}{4pt}
+\setlength{\tabcolsep}{3.6pt}
 \input{tables/ablation}
 \end{table*}
 

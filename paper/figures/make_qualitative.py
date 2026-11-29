@@ -1,9 +1,13 @@
-"""Qualitative comparison and failure cases on main_val, rendered from cached predictions (nothing is regenerated).
+"""Qualitative comparison and failure cases on main_val from cached predictions (nothing is regenerated), plus the image
+thumbnails of the overview figure.
 
-Runs on the cluster, where the processed data, the sample caches and S_eval live:
-    source tools/env.sh && python paper/figures/make_qualitative.py
-
-Writes paper/figures/qualitative.pdf and paper/data/qualitative_selection.json.
+Two steps:
+  cluster (data, sample caches and S_eval live there; CPU is enough):
+      source tools/env.sh && python paper/figures/make_qualitative.py --extract
+      -> scratch/qualitative_slices.npz (selected slices, S_eval masks) and paper/data/qualitative_selection.json
+  anywhere (only numpy + matplotlib):
+      python paper/figures/make_qualitative.py [--slices scratch/qualitative_slices.npz]
+      -> paper/figures/qualitative.pdf and paper/figures/overview/*.png
 
 Selection rule (fixed in this file before rendering; uses only F1@50k per-subject metrics on main_val):
   (a) representative: the subject with the lower-median F1@50k Dice; slice with the largest GT tumor area;
@@ -13,53 +17,30 @@ Selection rule (fixed in this file before rendering; uses only F1@50k per-subjec
       F1@50k S_eval mask misses.
 A subject already used by an earlier case is skipped in favour of the next one in the same ranking.
 """
+import argparse
 import json
 import re
+import sys
 from pathlib import Path
 
-import matplotlib
-
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
-import numpy as np  # noqa: E402
-import torch  # noqa: E402
-from scipy import ndimage  # noqa: E402
-
-from t2flair import config  # noqa: E402
-from t2flair.common import device  # noqa: E402
-from t2flair.data import load_volume, volume_inputs  # noqa: E402
-from t2flair.metrics import _ball  # noqa: E402
-from t2flair.train_seg import load_segmenter, predict_volume  # noqa: E402
+import numpy as np
 
 PAPER = Path(__file__).resolve().parents[1]
 ROOT = PAPER.parent
-F1 = "F1 (T2 start)"
+F1 = "F1 (ours)"
 METHODS = [  # (column label, result file whose "outputs" names the sample cache)
     ("UNet-$\\ell_1$", "experiments/2026-11-26-baseline-unet-l1/result.json"),
     ("pix2pix", "experiments/2026-11-26-baseline-pix2pix/result.json"),
     ("SelfRDB", "experiments/2026-11-27-baseline-selfrdb/result.json"),
-    ("F0 (noise start)", "experiments/2026-11-28-f0-noise-start/result.json"),
+    ("F0", "experiments/2026-11-28-f0-noise-start/result.json"),
     (F1, "paper/data/f1_step50k_main_val.json"),
 ]
-CASES = [("a", "representative", "dice", "median"), ("b", "invented structure", "fp_volume", "max"),
-         ("c", "lost structure", "miss_rate", "max")]
+CASES = [("a", "Representative", "dice", "median"), ("b", "Invented structure", "fp_volume", "max"),
+         ("c", "Lost structure", "miss_rate", "max")]
+SLICES = ROOT / "scratch" / "qualitative_slices.npz"
 
 
-def samples_path(result):
-    match = re.search(r"samples \S+?:(\S+)", result["outputs"])
-    return Path(match.group(1))
-
-
-def load_pred(result, subject, z):
-    with np.load(samples_path(result) / (subject + ".npz")) as f:
-        if not np.array_equal(f["z"], z):
-            raise ValueError("slice index mismatch for %s" % subject)
-        pred = f["pred"].astype(np.float32)
-    if not np.isfinite(pred).all():
-        raise ValueError("nonfinite prediction for %s" % subject)
-    return pred
-
-
+# ----------------------------------------------------------------------------------------------- extract (cluster)
 def select(rows):
     used, picks = set(), []
     for tag, name, metric, rule in CASES:
@@ -73,79 +54,219 @@ def select(rows):
     return picks
 
 
-def main():
+def extract():
+    import torch
+    from scipy import ndimage
+
+    from t2flair import config
+    from t2flair.common import device
+    from t2flair.data import load_volume, volume_inputs
+    from t2flair.metrics import _ball
+    from t2flair.train_seg import load_segmenter, predict_volume
+
+    def samples_path(result):
+        return Path(re.search(r"samples \S+?:(\S+)", result["outputs"]).group(1))
+
+    def load_pred(result, subject, z):
+        with np.load(samples_path(result) / (subject + ".npz")) as f:
+            if not np.array_equal(f["z"], z):
+                raise ValueError("slice index mismatch for %s" % subject)
+            pred = f["pred"].astype(np.float32)
+        if not np.isfinite(pred).all():
+            raise ValueError("nonfinite prediction for %s" % subject)
+        return pred
+
     cfg = config.load()
     dev = device()
     s_eval = load_segmenter(cfg, "s_eval", dev)
     thr = cfg["seg"]["threshold"]
-    fp_dilate = cfg["eval"]["fp_dilate"]
     results = {label: json.loads((ROOT / path).read_text()) for label, path in METHODS}
     per_subject = {label: {r["subject"]: r for r in res["per_subject"]["model"]} for label, res in results.items()}
-    picks = select(results[F1]["per_subject"]["model"])
-
-    cases = []
-    for tag, name, metric, rule, subject in picks:
+    seg = lambda img: predict_volume(s_eval, torch.from_numpy(np.ascontiguousarray(img[None, None])).float(), dev, thr)[0]
+    arrays, selection = {}, []
+    for tag, name, metric, rule, subject in select(results[F1]["per_subject"]["model"]):
         inp = volume_inputs(load_volume(cfg["data"]["processed"], subject))
         z = inp["z"]
         g = inp["tumor"][:, 0].numpy() > 0
         preds = {label: load_pred(res, subject, z) for label, res in results.items()}
         p_f1 = predict_volume(s_eval, torch.from_numpy(preds[F1])[:, None], dev, thr)
-        near = ndimage.binary_dilation(g, structure=_ball(fp_dilate))
-        if metric == "dice":
-            score = g.reshape(len(z), -1).sum(1)
-        elif metric == "fp_volume":
-            score = (p_f1 & ~near).reshape(len(z), -1).sum(1)
-        else:
-            score = (g & ~p_f1).reshape(len(z), -1).sum(1)
+        near = ndimage.binary_dilation(g, structure=_ball(cfg["eval"]["fp_dilate"]))
+        score = {"dice": g, "fp_volume": p_f1 & ~near, "miss_rate": g & ~p_f1}[metric].reshape(len(z), -1).sum(1)
         k = int(score.argmax())
-        t2, real = inp["source"][k, 0].numpy(), inp["target"][k, 0].numpy()
-        masks = {label: predict_volume(s_eval, torch.from_numpy(p[k:k + 1])[:, None], dev, thr)[0]
-                 for label, p in preds.items()}
-        masks["real"] = predict_volume(s_eval, inp["target"][k:k + 1], dev, thr)[0]
-        cases.append(dict(tag=tag, name=name, rule="%s F1@50k %s" % (rule, metric), subject=subject, z=int(z[k]),
-                          t2=t2, real=real, gt=g[k], near=near[k], preds={l: p[k] for l, p in preds.items()},
-                          masks=masks, metrics={l: {m: per_subject[l][subject][m] for m in
-                                                    ("dice", "fp_volume", "miss_rate", "fp_lesions", "psnr")}
-                                                for l in per_subject}))
+        real = inp["target"][k, 0].numpy()
+        arrays.update({f"{tag}/t2": inp["source"][k, 0].numpy(), f"{tag}/real": real, f"{tag}/gt": g[k],
+                       f"{tag}/near": near[k], f"{tag}/brain": inp["brain"][k, 0].numpy() > 0, f"{tag}/real_seg": seg(real)})
+        for i, (label, _) in enumerate(METHODS):
+            arrays[f"{tag}/pred{i}"] = preds[label][k]
+            arrays[f"{tag}/seg{i}"] = seg(preds[label][k])
+        selection.append({"tag": tag, "name": name, "rule": "%s F1@50k %s" % (rule, metric), "subject": subject,
+                          "z": int(z[k]), "metrics": {l: {m: per_subject[l][subject][m] for m in
+                                                          ("dice", "fp_volume", "miss_rate", "fp_lesions", "psnr")}
+                                                      for l in per_subject}})
+    SLICES.parent.mkdir(exist_ok=True)
+    np.savez_compressed(SLICES, **{k: (v.astype(np.float16) if v.dtype.kind == "f" else v) for k, v in arrays.items()})
+    (PAPER / "data" / "qualitative_selection.json").write_text(json.dumps(selection, indent=1) + "\n")
+    print("wrote", SLICES, [(s["tag"], s["subject"], s["z"]) for s in selection])
 
-    plt.rcParams.update({"font.size": 6.5, "pdf.fonttype": 42})
-    cols = ["T2 (input)", "FLAIR (real)"] + [label for label, _ in METHODS]
-    fig, axes = plt.subplots(2 * len(cases), len(cols), figsize=(7.16, 2.05 * len(cases)),
-                             gridspec_kw={"hspace": 0.06, "wspace": 0.03})
-    for i, case in enumerate(cases):
-        top, bot = axes[2 * i], axes[2 * i + 1]
-        images = [case["t2"], case["real"]] + [case["preds"][l] for l, _ in METHODS]
-        masks = [None, case["masks"]["real"]] + [case["masks"][l] for l, _ in METHODS]
-        for j, (ax, img, mask) in enumerate(zip(top, images, masks)):
-            ax.imshow(img.T, cmap="gray", origin="lower", vmin=-1, vmax=1)
-            ax.contour(case["gt"].T, levels=[0.5], colors="#22d3ee", linewidths=0.5, origin="lower")
-            if mask is not None and mask.any():
-                ax.contour(mask.T, levels=[0.5], colors="#facc15", linewidths=0.5, origin="lower")
-            if i == 0:
-                ax.set_title(cols[j], fontsize=6.5)
-            if j >= 2:
-                m = case["metrics"][cols[j]]
-                ax.text(0.02, 0.02, "Dice %.2f  FP %.1fk" % (m["dice"], m["fp_volume"] / 1e3), color="w",
-                        fontsize=5, transform=ax.transAxes, va="bottom")
-        for j, ax in enumerate(bot):
-            if j >= 2:
-                err = np.abs(case["preds"][cols[j]] - case["real"]) / 2
-                ax.imshow(err.T, cmap="magma", origin="lower", vmin=0, vmax=0.5)
-                ax.contour(case["gt"].T, levels=[0.5], colors="#22d3ee", linewidths=0.4, origin="lower")
-        top[0].text(-0.08, 0.5, "(%s) %s" % (case["tag"], case["name"]), rotation=90, transform=top[0].transAxes,
-                    ha="right", va="center", fontsize=6.5)
-        bot[0].text(0.5, 0.5, "subject %s\nslice z=%d\n\n|error| (0 to 0.5)\nbelow each method" % (
-            case["subject"][-5:], case["z"]), transform=bot[0].transAxes, ha="center", va="center", fontsize=5.5)
-        for ax in list(top) + list(bot):
+
+# ----------------------------------------------------------------------------------------------- render (anywhere)
+def crop_box(brain, pad=6):
+    ys, xs = np.nonzero(brain)
+    cy, cx = (ys.min() + ys.max()) / 2, (xs.min() + xs.max()) / 2
+    half = max(ys.max() - ys.min(), xs.max() - xs.min()) / 2 + pad
+    y0, x0 = int(round(cy - half)), int(round(cx - half))
+    size = int(round(2 * half))
+    y0, x0 = max(0, min(y0, brain.shape[0] - size)), max(0, min(x0, brain.shape[1] - size))
+    return y0, x0, min(size, brain.shape[0], brain.shape[1])
+
+
+def roi_center(mask, fallback):
+    ys, xs = np.nonzero(mask)
+    return (int(ys.mean()), int(xs.mean())) if ys.size else fallback
+
+
+def render(path):
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import style
+    style.apply()
+    plt = style.plt
+    from matplotlib.lines import Line2D
+    from matplotlib.patches import Rectangle
+
+    d = np.load(path)
+    selection = {s["tag"]: s for s in json.loads((PAPER / "data" / "qualitative_selection.json").read_text())}
+    labels = [l for l, _ in METHODS]
+    f1i = labels.index(F1)
+    cols = ["T2 (input)"] + labels + ["FLAIR (reference)"]
+    roi_half = 22
+
+    # Layout: per case an image row and an error row; a thin spacer between cases; a legend row at the bottom.
+    n = len(CASES)
+    heights = []
+    for i in range(n):
+        heights += [1.0, 1.0] + ([0.12] if i < n - 1 else [])
+    fig = plt.figure(figsize=(style.TEXT_W, 0.95 * sum(heights) + 0.25))
+    gs = fig.add_gridspec(len(heights), len(cols), height_ratios=heights, hspace=0.04, wspace=0.03,
+                          left=0.045, right=0.995, top=0.965, bottom=0.04)
+    row = 0
+    for tag, name, _, _ in CASES:
+        g = lambda k: d[f"{tag}/{k}"].astype(np.float32) if d[f"{tag}/{k}"].dtype.kind == "f" else d[f"{tag}/{k}"]
+        gt, near, real, brain = g("gt"), g("near"), g("real"), g("brain")
+        y0, x0, size = crop_box(brain | (g("t2") > -0.99))
+        if tag == "a":
+            center = roi_center(gt, (96, 96))
+        elif tag == "b":
+            center = roi_center(g(f"seg{f1i}") & ~near, (96, 96))
+        else:
+            center = roi_center(gt & ~g(f"seg{f1i}"), roi_center(gt, (96, 96)))
+        cy = min(max(center[0], roi_half), real.shape[0] - roi_half)
+        cx = min(max(center[1], roi_half), real.shape[1] - roi_half)
+        imgs = [g("t2")] + [g(f"pred{i}") for i in range(len(labels))] + [real]
+        segs = [None] + [g(f"seg{i}") for i in range(len(labels))] + [g("real_seg")]
+        for j, (img, sg) in enumerate(zip(imgs, segs)):
+            ax = fig.add_subplot(gs[row, j])
+            view = lambda a: a[y0:y0 + size, x0:x0 + size].T
+            ax.imshow(view(img), cmap="gray", vmin=-1, vmax=1, origin="lower", interpolation="lanczos")
+            ax.contour(view(gt.astype(float)), levels=[0.5], colors=style.GT_COLOR, linewidths=0.45, origin="lower")
+            if sg is not None and sg.any():
+                ax.contour(view(sg.astype(float)), levels=[0.5], colors=style.SEG_COLOR, linewidths=0.45, origin="lower")
+            # ROI box and magnified inset (lower right), both in display (transposed, cropped) coordinates
+            bx, by = cy - roi_half - y0, cx - roi_half - x0
+            ax.add_patch(Rectangle((bx, by), 2 * roi_half, 2 * roi_half, fill=False, ec="white", lw=0.5, ls=(0, (2, 1.5))))
+            rx, ry = (cy - y0) / size, (cx - x0) / size  # ROI centre in axes fractions
+            ins = ax.inset_axes([0.0 if rx > 0.5 else 0.58, 0.0 if ry > 0.5 else 0.58, 0.42, 0.42])
+            sub = lambda a: a[cy - roi_half:cy + roi_half, cx - roi_half:cx + roi_half].T
+            ins.imshow(sub(img), cmap="gray", vmin=-1, vmax=1, origin="lower", interpolation="lanczos")
+            ins.contour(sub(gt.astype(float)), levels=[0.5], colors=style.GT_COLOR, linewidths=0.45, origin="lower")
+            if sg is not None and sub(sg).any():
+                ins.contour(sub(sg.astype(float)), levels=[0.5], colors=style.SEG_COLOR, linewidths=0.45, origin="lower")
+            for a in (ax, ins):
+                a.set_xticks([])
+                a.set_yticks([])
+            for s in ins.spines.values():
+                s.set_edgecolor("white")
+                s.set_linewidth(0.6)
+            for s in ax.spines.values():
+                s.set_visible(False)
+            if row == 0:
+                ax.set_title(cols[j], fontsize=7.5, pad=2.5, fontweight="bold" if cols[j] == F1 else "normal")
+            if 1 <= j <= len(labels):
+                m = selection[tag]["metrics"][labels[j - 1]]
+                tx = 0.97 if rx <= 0.5 and ry > 0.5 else 0.03  # keep the numbers clear of the ROI box
+                ax.text(tx, 0.97, "%.2f / %.1fk" % (m["dice"], m["fp_volume"] / 1e3), transform=ax.transAxes,
+                        ha="right" if tx > 0.5 else "left", va="top", fontsize=5.6, color="white")
+            if j == 0:
+                ax.text(-0.07, 0.0, "(%s) %s" % (tag, name), transform=ax.transAxes, rotation=90, ha="right", va="bottom",
+                        fontsize=7.5)
+        for j in range(len(cols)):
+            ax = fig.add_subplot(gs[row + 1, j])
             ax.set_xticks([])
             ax.set_yticks([])
             for s in ax.spines.values():
                 s.set_visible(False)
-    fig.savefig(PAPER / "figures" / "qualitative.pdf", bbox_inches="tight")
+            if 1 <= j <= len(labels):
+                err = np.abs(imgs[j] - real) / 2
+                im = ax.imshow(err[y0:y0 + size, x0:x0 + size].T, cmap="magma", vmin=0, vmax=0.4, origin="lower")
+                ax.contour(gt[y0:y0 + size, x0:x0 + size].T.astype(float), levels=[0.5], colors=style.GT_COLOR,
+                           linewidths=0.35, origin="lower")
+            elif j == 0:
+                ax.text(0.5, 0.5, "subject %s\nslice %d" % (selection[tag]["subject"].split("_")[-1], selection[tag]["z"]),
+                        transform=ax.transAxes, ha="center", va="center", fontsize=6.5, color=style.MUTED)
+            else:
+                cax = ax.inset_axes([0.06, 0.08, 0.08, 0.84])
+                cb = fig.colorbar(im, cax=cax)
+                cb.set_ticks([0, 0.2, 0.4])
+                cb.ax.tick_params(labelsize=6, width=0.4, length=1.5)
+                cb.outline.set_linewidth(0.4)
+                ax.text(0.62, 0.5, "absolute\nerror", transform=ax.transAxes, ha="center", va="center", fontsize=6.5,
+                        rotation=90)
+        row += 3
+    handles = [Line2D([], [], color=style.GT_COLOR, lw=1.0, label="ground-truth tumor"),
+               Line2D([], [], color=style.SEG_COLOR, lw=1.0, label="$S_{\\mathrm{eval}}$ segmentation of the image"),
+               Line2D([], [], color=style.INK, lw=0.7, ls=(0, (2, 1.5)), label="magnified region (inset)")]
+    fig.legend(handles=handles, loc="lower center", ncol=3, bbox_to_anchor=(0.52, -0.005), handlelength=1.6,
+               columnspacing=1.6, fontsize=7)
+    fig.savefig(PAPER / "figures" / "qualitative.pdf", dpi=400)
     plt.close(fig)
-    selection = [{k: c[k] for k in ("tag", "name", "rule", "subject", "z", "metrics")} for c in cases]
-    (PAPER / "data" / "qualitative_selection.json").write_text(json.dumps(selection, indent=1) + "\n")
-    print("wrote qualitative.pdf;", [(c["tag"], c["subject"], c["z"]) for c in cases])
+    overview_thumbnails(d)
+    print("wrote qualitative.pdf and overview thumbnails")
+
+
+def overview_thumbnails(d):
+    """Image thumbnails for the overview figure, all from case (a); x_t is the training interpolant at t=0.5."""
+    import matplotlib.pyplot as plt
+    out = PAPER / "figures" / "overview"
+    out.mkdir(exist_ok=True)
+    f1i = [l for l, _ in METHODS].index(F1)
+    g = lambda k: d[f"a/{k}"].astype(np.float32) if d[f"a/{k}"].dtype.kind == "f" else d[f"a/{k}"]
+    t2, real, pred, brain, gt, seg = g("t2"), g("real"), g(f"pred{f1i}"), g("brain"), g("gt"), g(f"seg{f1i}")
+    y0, x0, size = crop_box(brain | (t2 > -0.99))
+    rng = np.random.default_rng(0)
+    xt = np.clip(0.5 * t2 + 0.5 * real + 0.5 * np.sqrt(0.25) * rng.standard_normal(t2.shape), -1, 1)
+    xt[~(brain | (t2 > -0.99))] = -1 + 0.5 * np.sqrt(0.25) * rng.standard_normal(t2.shape)[~(brain | (t2 > -0.99))]
+    noise = np.clip(rng.standard_normal(t2.shape) * 0.6, -1, 1)
+    view = lambda a: a[y0:y0 + size, x0:x0 + size].T[::-1]
+    for name, img in [("t2", t2), ("xt", xt), ("f1", pred), ("real", real), ("noise", noise)]:
+        plt.imsave(out / f"{name}.png", np.clip((view(img) + 1) / 2, 0, 1), cmap="gray", vmin=0, vmax=1)
+    rgb = np.repeat(np.clip((view(pred) + 1) / 2, 0, 1)[..., None], 3, axis=2)
+    over = view(seg.astype(float)) > 0.5
+    rgb[over] = 0.55 * rgb[over] + 0.45 * np.array([1.0, 0.83, 0.0])
+    edge = view(gt.astype(float)) > 0.5
+    from scipy import ndimage as ndi  # boundary of the GT mask
+    edge = edge & ~ndi.binary_erosion(edge)
+    rgb[edge] = [0.0, 0.82, 1.0]
+    plt.imsave(out / "seg.png", rgb)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--extract", action="store_true", help="cluster step: select slices and run S_eval")
+    parser.add_argument("--slices", default=str(SLICES))
+    args = parser.parse_args()
+    if args.extract:
+        extract()
+    else:
+        render(Path(args.slices))
 
 
 if __name__ == "__main__":

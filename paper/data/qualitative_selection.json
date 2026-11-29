@@ -1,7 +1,7 @@
 [
  {
   "tag": "a",
-  "name": "representative",
+  "name": "Representative",
   "rule": "median F1@50k dice",
   "subject": "BraTS2021_01125",
   "z": 74,
@@ -27,14 +27,14 @@
     "fp_lesions": 4,
     "psnr": 17.95310560621951
    },
-   "F0 (noise start)": {
+   "F0": {
     "dice": 0.8440673250799833,
     "fp_volume": 1,
     "miss_rate": 0.2316947383374406,
     "fp_lesions": 0,
     "psnr": 20.44091334243714
    },
-   "F1 (T2 start)": {
+   "F1 (ours)": {
     "dice": 0.8526071339069418,
     "fp_volume": 19,
     "miss_rate": 0.2120044222918095,
@@ -45,7 +45,7 @@
  },
  {
   "tag": "b",
-  "name": "invented structure",
+  "name": "Invented structure",
   "rule": "max F1@50k fp_volume",
   "subject": "BraTS2021_00676",
   "z": 74,
@@ -71,14 +71,14 @@
     "fp_lesions": 20,
     "psnr": 16.02873479145251
    },
-   "F0 (noise start)": {
+   "F0": {
     "dice": 0.6585020328946436,
     "fp_volume": 15669,
     "miss_rate": 0.3674147058423266,
     "fp_lesions": 14,
     "psnr": 18.6832713195232
    },
-   "F1 (T2 start)": {
+   "F1 (ours)": {
     "dice": 0.6143810137690557,
     "fp_volume": 10858,
     "miss_rate": 0.46168397272764383,
@@ -89,7 +89,7 @@
  },
  {
   "tag": "c",
-  "name": "lost structure",
+  "name": "Lost structure",
   "rule": "max F1@50k miss_rate",
   "subject": "BraTS2021_00735",
   "z": 56,
@@ -115,14 +115,14 @@
     "fp_lesions": 9,
     "psnr": 17.66936291446719
    },
-   "F0 (noise start)": {
+   "F0": {
     "dice": 0.5810689758136757,
     "fp_volume": 19,
     "miss_rate": 0.5749663978494624,
     "fp_lesions": 0,
     "psnr": 20.896393272579807
    },
-   "F1 (T2 start)": {
+   "F1 (ours)": {
     "dice": 0.39538688905309827,
     "fp_volume": 3,
     "miss_rate": 0.7482862903225806,
