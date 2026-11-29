@@ -1,6 +1,6 @@
 # 2026-11-29-h2-repa-centered
 
-类型：ablation　状态：queued（2026-11-29 用户批准：修正对齐后再试 H2）
+类型：ablation　状态：running（正式作业 4376116，`2026-11-29-h2-repa-centered-20261129-141248-cluster`）
 
 ## 问题
 把第一版 H2（2026-11-28-h2-strain-repa）的老师特征做实例中心化后，F1+对齐在 main_val 上漏检率（H2 主终点）相对 F1@50k 降多少，假阳性体积是否非劣（+10%）？
@@ -29,6 +29,7 @@ Holm：与 `f1_50k_vs_f0` 和第一版 `repa_vs_f1_50k` 一起校正。与第一
 
 ## 计算和存储预算
 1×A100 80G（bme_a10080g），约 13 GPU 小时，存储上限 5 GB。开跑前 smoke 必须看到对齐损失前 50 步的记录 >0.3 且随后下降，否则停下（说明中心化没生效）。正式运行中超过 20 h、出现 NaN、10k 步 val_psnr 比 F1 同期（17.49）低 1 dB 以上，就停下来问。
+Smoke 4375949 已通过（第 50/1000 步 align 0.84266/0.04946，1.350 it/s，14 分 03 秒，退出码 0）。正式作业内检查 10k 步 PSNR 和非有限值，Slurm 限时 20 h。
 
 ## 要保存的产物
 result.json；figures/val_samples.png；figures/train_curve.png；runs/<id>/model/checkpoints/last.pt 和 best.pt（诊断，含投影头）；main_val 推理缓存（50 步，seed 0）。
