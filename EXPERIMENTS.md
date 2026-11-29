@@ -11,3 +11,4 @@
 | 2026-11-28-f0-noise-start | ablation | 同网络同 50k 步只把起点换成噪声，F1@50k 相对 F0 的假阳性体积（H1） | H1 成立则保留贡献 2；否则删去，F0 作阴性结果 | done | H1不成立：F1−F0 假阳 +316（p=0.045），F0 LPIPS 0.0737 | [卡片](experiments/2026-11-28-f0-noise-start/CARD.md) |
 | 2026-11-28-f1-sigma0-ode | ablation | F1@50k 推理改 σ=0 确定性 ODE 的假阳性体积与 LPIPS | 决定是否补小 σ 训练或直接进 H2 | done | 假阳暴涨至 3685（+2455），LPIPS 0.109，直接进 H2 | [卡片](experiments/2026-11-28-f1-sigma0-ode/CARD.md) |
 | 2026-11-28-h2-strain-repa | ablation | F1 加 S_train 表征对齐后漏检率（H2）相对 F1@50k 降多少，假阳性体积是否非劣 | H2 成立则开 UNet-L1 对照；否则改用病灶加权检验 H2 | running | smoke 1.34 it/s，4372417 跑 50k+评测 | [卡片](experiments/2026-11-28-h2-strain-repa/CARD.md) |
+| 2026-11-29-f0-unet-error-complementarity | analysis | F0 的修正方向能否降低 UNet-L1 在脑区及病灶的误差 | 有互补信号则设计残差生成对照，否则回到病灶加权 | queued | 待核对分析判据 | [卡片](experiments/2026-11-29-f0-unet-error-complementarity/CARD.md) |
