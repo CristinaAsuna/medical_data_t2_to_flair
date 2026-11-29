@@ -12,5 +12,5 @@
 | 2026-11-28-f1-sigma0-ode | ablation | F1@50k 推理改 σ=0 确定性 ODE 的假阳性体积与 LPIPS | 决定是否补小 σ 训练或直接进 H2 | done | 假阳暴涨至 3685（+2455），LPIPS 0.109，直接进 H2 | [卡片](experiments/2026-11-28-f1-sigma0-ode/CARD.md) |
 | 2026-11-28-h2-strain-repa | ablation | F1 加 S_train 表征对齐后漏检率（H2）相对 F1@50k 降多少，假阳性体积是否非劣 | H2 成立则开 UNet-L1 对照；否则改用病灶加权检验 H2 | running | smoke 1.34 it/s，4372417 跑 50k+评测 | [卡片](experiments/2026-11-28-h2-strain-repa/CARD.md) |
 | 2026-11-29-f0-unet-error-complementarity | analysis | F0 的修正方向能否降低 UNet-L1 在脑区及病灶的误差 | 有互补信号则设计残差生成对照，否则回到病灶加权 | running | 病灶 27/30 正向，全脑 +0.00727，通过 | [卡片](experiments/2026-11-29-f0-unet-error-complementarity/CARD.md) |
-| 2026-11-29-unet-start-bridge | ablation | 从冻结 UNet-L1 初稿起步的桥能否超过直接回归与同预算一步修正 | PSNR 优效且有额外 LPIPS 收益则复核多步，否则优先一步或原基线 | queued | 已实现，待 CPU 验证 | [卡片](experiments/2026-11-29-unet-start-bridge/CARD.md) |
-| 2026-11-29-unet-start-one-step | ablation | 共享冻结初稿与 50k 步预算，一步 MSE 修正能否改善 PSNR | 优效则作为低开销方案，否则保留原基线并按多步门槛判断 | queued | 已实现，待 CPU 验证 | [卡片](experiments/2026-11-29-unet-start-one-step/CARD.md) |
+| 2026-11-29-unet-start-bridge | ablation | 从冻结 UNet-L1 初稿起步的桥能否超过直接回归与同预算一步修正 | PSNR 优效且有额外 LPIPS 收益则复核多步，否则优先一步或原基线 | queued | CPU 合成验证通过（4374035） | [卡片](experiments/2026-11-29-unet-start-bridge/CARD.md) |
+| 2026-11-29-unet-start-one-step | ablation | 共享冻结初稿与 50k 步预算，一步 MSE 修正能否改善 PSNR | 优效则作为低开销方案，否则保留原基线并按多步门槛判断 | queued | CPU 合成验证通过（4374035） | [卡片](experiments/2026-11-29-unet-start-one-step/CARD.md) |
