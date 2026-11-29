@@ -7,11 +7,11 @@
   "host": "bme_login2",
   "run_dir": "/public_bme2/bme-cuizhm/maxquan/Projects/medical_data_t2_to_flair/runs/2026-11-29-metric-sensitivity/2026-11-29-metric-sensitivity-20261129-222507-cluster",
   "code_dir": "/public_bme2/bme-cuizhm/maxquan/Projects/medical_data_t2_to_flair/runs/2026-11-29-metric-sensitivity/2026-11-29-metric-sensitivity-20261129-222507-cluster/code",
-  "command": "sbatch -p bme_a10080g --gres=gpu:NVIDIAA10080GBPCIe:1 -t 3:00:00 -J t2f-sens tools/jobs/gpu.sbatch \"evaluate --exp configs/exp/2026-11-29-metric-sensitivity.yaml --split val --steps 50 --seed 0 --out experiments/2026-11-29-metric-sensitivity/result.json --run-id <run_id>\"",
+  "command": "sbatch -p bme_a10080g --gres=gpu:NVIDIAA10080GBPCIe:1 -t 3:00:00 -J t2f-sens tools/jobs/gpu.sbatch \"evaluate --exp configs/exp/2026-11-29-metric-sensitivity.yaml --split val --steps 50 --seed 0 --out experiments/2026-11-29-metric-sensitivity/result.json --run-id 2026-11-29-metric-sensitivity-20261129-222507-cluster\"",
   "commit": "7c2a276bcf36d025a3e7770d5380fe5b8966c7de",
   "started": "2026-11-29T22:25:14",
   "ended": null,
   "status": "running",
-  "job": null,
+  "job": "4379360",
   "note": null
 }
