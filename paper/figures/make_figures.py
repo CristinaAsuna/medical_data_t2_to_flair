@@ -41,66 +41,77 @@ def load_results():
 
 
 IMG = [("psnr", 2, 1.0), ("ssim", 3, 1.0), ("mae", 3, 1.0), ("lpips", 3, 1.0)]
+LES = [("dice", "%.3f", 1.0, True), ("hd95", "%.1f", 1.0, False), ("fp_volume", "%.2f", 1e-3, False),
+       ("fp_lesions", "%.2f", 1.0, False), ("miss_rate", "%.3f", 1.0, False), ("missed_lesions", "%.2f", 1.0, False),
+       ("small_lesion_recall", "%.2f", 1.0, True), ("empty_slice_false_alarm", "%.3f", 1.0, False)]
+HIGHER = {"psnr", "ssim", "dice", "small_lesion_recall"}
+COMPARE = [("unet_l1", "UNet-$\\ell_1$", "1"), ("pix2pix", "pix2pix~\\cite{isola2017pix2pix}", "1"),
+           ("selfrdb", "SelfRDB~\\cite{arslan2025selfrdb}", "20"), ("f1_50k", "F1 (ours), 50k", "50"),
+           ("f1_80k", "F1 (ours), 80k (trunk)", "50")]
 
 
-def lesion_cells(m):
-    return ["%s" % ms(m["dice"], 3), "%.1f" % m["hd95"]["mean"], "%.2f" % (m["fp_volume"]["mean"] / 1e3),
-            "%.2f" % m["fp_lesions"]["mean"], "%.3f" % m["miss_rate"]["mean"], "%.2f" % m["missed_lesions"]["mean"],
-            "%.2f" % m["small_lesion_recall"]["pooled"], "%.3f" % m["empty_slice_false_alarm"]["pooled"]]
+def value(m, key):
+    v = m[key]
+    return v["mean"] if "mean" in v else v["pooled"]
+
+
+def cell(m, key, text, best):
+    return "\\textbf{%s}" % text if best is not None and np.isclose(value(m, key), best) else text
 
 
 def ours_table(res):
+    """Table II: comparison with the reference points and the baselines (one message: who is best where)."""
     trunk = res["f1_80k"]
     idt, up = trunk["baseline"]["identity_t2"], trunk["baseline"]["upper_bound_real_flair"]
-    head = ("\\resizebox{\\textwidth}{!}{%\n\\begin{tabular}{lccccc|cccccccc}\n\\toprule\n"
-            "& & \\multicolumn{4}{c|}{Image quality (brain mask; LPIPS full slice)} & \\multicolumn{8}{c}{Lesion level ($S_{\\mathrm{eval}}$)} \\\\\n"
-            "Method & NFE & PSNR$\\uparrow$ & SSIM$\\uparrow$ & MAE$\\downarrow$ & LPIPS$\\downarrow$ & Dice$\\uparrow$ & HD95$\\downarrow$ & "
+    trained = [res[k]["metrics"]["model"] for k, _, _ in COMPARE]
+    best = {k: (max if k in HIGHER else min)(value(m, k) for m in trained) for k, *_ in IMG + LES}
+
+    def img_cells(m, b):
+        return [cell(m, k, ms(m[k], d), b and best[k]) for k, d, _ in IMG]
+
+    def les_cells(m, b):
+        out = []
+        for k, fmt, scale, _ in LES:
+            v = value(m, k)
+            txt = ms(m[k], 3) if k == "dice" else fmt % (v * scale)
+            out.append(cell(m, k, txt, b and best[k]))
+        return out
+
+    head = ("\\resizebox{\\textwidth}{!}{%\n\\begin{tabular}{lcccccccccccccc}\n\\toprule\n"
+            "& & \\multicolumn{4}{c}{Image quality} & \\multicolumn{8}{c}{Lesion level ($S_{\\mathrm{eval}}$)} \\\\\n"
+            "\\cmidrule(lr){3-6}\\cmidrule(lr){7-14}\n"
+            "Method & NFE & PSNR (dB)$\\uparrow$ & SSIM$\\uparrow$ & MAE$\\downarrow$ & LPIPS$\\downarrow$ & Dice$\\uparrow$ & HD95$\\downarrow$ & "
             "FP vol.\\ ($10^3$)$\\downarrow$ & Inv.$\\downarrow$ & Miss$\\downarrow$ & Missed$\\downarrow$ & SLR$\\uparrow$ & EFA$\\downarrow$ \\\\\n\\midrule\n")
-    rows = ["Identity (T2) & 0 & " + " & ".join(ms(idt[k], d) for k, d, _ in IMG) + " & " + " & ".join(lesion_cells(idt)) + " \\\\",
-            "Real FLAIR (reference) & -- & -- & -- & -- & -- & " + " & ".join(lesion_cells(up)) + " \\\\", "\\midrule"]
-    names = [("unet_l1", "UNet-$\\ell_1$", "1"), ("pix2pix", "pix2pix", "1"), ("selfrdb", "SelfRDB (retrained)", "20"),
-             ("f0", "F0 (noise start)", "50"), ("f1_50k", "F1 (T2 start)", "50"),
-             ("f1_sig0", "F1, $\\sigma{=}0$ sampling", "50"), ("repa_v1", "F1 + alignment v1$^{*}$", "50"),
-             ("f1_80k", "F1, 80k steps (trunk)", "50")]
-    for key, name, nfe in names:
+    rows = ["Identity (T2 as FLAIR) & 0 & " + " & ".join(img_cells(idt, False) + les_cells(idt, False)) + " \\\\",
+            "Real FLAIR (evaluator reference) & -- & -- & -- & -- & -- & " + " & ".join(les_cells(up, False)) + " \\\\",
+            "\\midrule"]
+    for key, name, nfe in COMPARE:
         m = res[key]["metrics"]["model"]
-        if key == "f1_80k":
-            rows.append("\\midrule")
-        rows.append("%s & %s & " % (name, nfe) + " & ".join(ms(m[k], d) for k, d, _ in IMG) + " & " + " & ".join(lesion_cells(m)) + " \\\\")
-    for name in ["F1 + centred alignment (H2)", "F1 + lesion weight"]:
-        rows.append(name + " & 50 & " + " & ".join(["\\pend"] * 12) + " \\\\")
-    foot = ("\\bottomrule\n\\end{tabular}\n}\n\n\\vspace{2pt}\n{\\footnotesize All generators 50k updates and evaluated at their last step, "
-            "except the trunk row (80k). NFE: network evaluations per slice at inference. HD95 in voxels; FP vol.: voxels of $P$ farther "
-            "than 5 voxels from the tumor; Inv.: invented lesions per subject; Miss: miss rate; Missed: missed GT lesions per subject; "
-            "SLR: small-lesion recall (%d GT lesions $<$1000 voxels, pooled); EFA: false-alarm rate on %d tumor-free slices (pooled). "
-            "Lesion columns other than Dice: mean over subjects (s.d.\\ in the result files). "
-            "$\\sigma{=}0$: the F1@50k weights sampled with the deterministic bridge ODE. "
-            "$^{*}$Defective implementation (near-constant teacher features), reported for completeness.}\n") % (
+        rows.append("%s & %s & " % (name, nfe) + " & ".join(img_cells(m, True) + les_cells(m, True)) + " \\\\")
+    foot = ("\\bottomrule\n\\end{tabular}\n}\n\n\\vspace{2pt}\n{\\footnotesize Bold: best among the trained generators. "
+            "NFE: network evaluations per slice. PSNR, SSIM, MAE in the brain mask; LPIPS on the full slice. HD95 in voxels; "
+            "FP vol.: voxels of $P$ farther than 5 voxels from the tumor; Inv.: invented lesions per subject; Miss: miss rate; "
+            "Missed: missed GT lesions per subject; SLR: small-lesion recall (%d GT lesions $<$1000 voxels, pooled); "
+            "EFA: false-alarm rate on %d tumor-free slices (pooled). Lesion columns other than Dice: mean over subjects.}\n") % (
         idt["small_lesion_recall"]["n_lesions"], idt["empty_slice_false_alarm"]["n_slices"])
     (TAB / "ours.tex").write_text(head + "\n".join(rows) + "\n" + foot)
     (TAB / "identity_psnr_inline.tex").write_text("%.1f\\unskip" % idt["psnr"]["mean"])
 
 
-# Paired comparisons, oriented as F1@50k minus the other method. (experiment, comparison name, sign)
-PAIRS = [("f0", "f1_50k_vs_f0", 1, "F0 (noise start)"), ("unet_l1", "f1_50k_vs_unet_l1", 1, "UNet-$\\ell_1$"),
-         ("pix2pix", "pix2pix_vs_f1_50k", -1, "pix2pix"), ("selfrdb", "selfrdb_vs_f1_50k", -1, "SelfRDB"),
-         ("f1_sig0", "f1_sig0_vs_f1_sde", -1, "F1, $\\sigma{=}0$ sampling"), ("repa_v1", "repa_vs_f1_50k", -1, "F1 + alignment v1")]
 PAIR_METRICS = [("psnr", "PSNR (dB)", "%+.2f", 1.0), ("lpips", "LPIPS", "%+.4f", 1.0), ("dice", "Dice", "%+.3f", 1.0),
                 ("fp_volume", "FP vol.\\ ($10^3$)", "%+.2f", 1e-3), ("fp_lesions", "Inv.", "%+.2f", 1.0),
                 ("miss_rate", "Miss", "%+.3f", 1.0)]
+# (experiment holding the comparison, comparison name, sign that turns it into "row minus reference", row label)
+BASELINE_PAIRS = [("unet_l1", "f1_50k_vs_unet_l1", 1, "vs.\\ UNet-$\\ell_1$"), ("pix2pix", "pix2pix_vs_f1_50k", -1, "vs.\\ pix2pix"),
+                  ("selfrdb", "selfrdb_vs_f1_50k", -1, "vs.\\ SelfRDB")]
+ABLATIONS = [("f0", "f1_50k_vs_f0", -1, "start point: T2 $\\to$ noise (F0)", "H1"),
+             ("f1_sig0", "f1_sig0_vs_f1_sde", 1, "sampler: $\\sigma{=}0.5 \\to 0$ (no retraining)", "diag."),
+             ("repa_v1", "repa_vs_f1_50k", 1, "+ alignment v1$^{*}$", "H2"),
+             (None, None, None, "+ centred alignment", "H2"), (None, None, None, "+ lesion weight ($\\alpha{=}5$)", "H2")]
 
 
-def paired(res):
-    out = []
-    for key, name, sign, label in PAIRS:
-        c = res[key]["comparisons"][name]
-        rows = {}
-        for m, _, _, scale in PAIR_METRICS:
-            x = c["metrics"][m]
-            lo, hi = sorted(sign * v * scale for v in x["ci95"])
-            rows[m] = dict(diff=sign * x["diff"] * scale, lo=lo, hi=hi, p=x["p"])
-        out.append((label, c, rows))
-    return out
+def signed(fmt, v):
+    return (fmt % v).replace("-", "$-$").replace("+", "$+$")
 
 
 def fmt_p(p):
@@ -110,44 +121,54 @@ def fmt_p(p):
     return "%.3f" % p
 
 
-def signed(fmt, v):
-    return (fmt % v).replace("-", "$-$").replace("+", "$+$")
+def diff_rows(res, key, name, sign):
+    c = res[key]["comparisons"][name]
+    out = {}
+    for m, _, _, scale in PAIR_METRICS:
+        x = c["metrics"][m]
+        lo, hi = sorted(sign * v * scale for v in x["ci95"])
+        out[m] = dict(diff=sign * x["diff"] * scale, lo=lo, hi=hi, p=x["p"])
+    return out
+
+
+def diff_block(rows):
+    diffs = [signed(fmt, rows[m]["diff"]) for m, _, fmt, _ in PAIR_METRICS]
+    cis = ["{\\scriptsize[%s, %s]}" % (signed(fmt, rows[m]["lo"]), signed(fmt, rows[m]["hi"])) for m, _, fmt, _ in PAIR_METRICS]
+    ps = ["{\\scriptsize $p$=%s}" % fmt_p(rows[m]["p"]) for m, _, _, _ in PAIR_METRICS]
+    return diffs, cis, ps
 
 
 def paired_table(res):
+    """Table III: F1@50k minus each baseline, paired over subjects."""
     lines = ["\\begin{tabular}{l" + "c" * len(PAIR_METRICS) + "}", "\\toprule",
-             "F1@50k $-$ & " + " & ".join(lbl for _, lbl, _, _ in PAIR_METRICS) + " \\\\", "\\midrule"]
-    for label, c, rows in paired(res):
-        diffs = [signed(fmt, rows[m]["diff"]) for m, _, fmt, _ in PAIR_METRICS]
-        cis = ["{\\scriptsize[%s, %s]}" % (signed(fmt, rows[m]["lo"]), signed(fmt, rows[m]["hi"])) for m, _, fmt, _ in PAIR_METRICS]
-        ps = ["{\\scriptsize $p$=%s}" % fmt_p(rows[m]["p"]) for m, _, _, _ in PAIR_METRICS]
+             "F1@50k & " + " & ".join(lbl for _, lbl, _, _ in PAIR_METRICS) + " \\\\", "\\midrule"]
+    for i, (key, name, sign, label) in enumerate(BASELINE_PAIRS):
+        diffs, cis, ps = diff_block(diff_rows(res, key, name, sign))
         lines += ["%s & %s \\\\" % (label, " & ".join(diffs)), " & %s \\\\" % " & ".join(cis), " & %s \\\\" % " & ".join(ps)]
-        lines.append("\\midrule")
-    lines[-1] = "\\bottomrule"
-    lines.append("\\end{tabular}")
+        if i < len(BASELINE_PAIRS) - 1:
+            lines.append("\\addlinespace")
+    lines += ["\\bottomrule", "\\end{tabular}"]
     (TAB / "paired.tex").write_text("\n".join(lines) + "\n")
 
 
-def paired_figure(res):
-    data = paired(res)
-    sel = [m for m in PAIR_METRICS if m[0] in ("psnr", "lpips", "dice", "fp_volume")]
-    fig, axes = plt.subplots(1, len(sel), figsize=(7.0, 2.1), sharey=True)
-    for ax, (m, lbl, _, _) in zip(axes, sel):
-        for y, (label, _, rows) in enumerate(data):
-            r = rows[m]
-            col = ACCENT if label.startswith("F0") else ("#ea580c" if "alignment" in label else INK)
-            ax.hlines(y, r["lo"], r["hi"], color=col, lw=1.2)
-            ax.scatter(r["diff"], y, color=col, s=14, zorder=3)
-        ax.axvline(0, color=MUTED, lw=0.8, ls="--")
-        if m == "psnr":
-            ax.axvline(-0.5, color="#dc2626", lw=0.8, ls=":")
-        ax.set_title(lbl.replace("\\ ", " ").replace("$10^3$", "10$^3$"), fontsize=8)
-        ax.set_yticks(range(len(data)), [d[0].replace("$\\ell_1$", "L1").replace("$\\sigma{=}0$", "$\\sigma$=0") for d in data])
-        ax.invert_yaxis() if ax is axes[0] else None
-    axes[0].set_xlabel("F1@50k $-$ method", fontsize=7)
-    fig.tight_layout()
-    fig.savefig(FIG / "paired_f1_50k.pdf")
-    plt.close(fig)
+def ablation_table(res):
+    """Table IV: each variant minus F1@50k (the reference row gives absolute values)."""
+    ref = res["f1_50k"]["metrics"]["model"]
+    lines = ["\\begin{tabular}{llc" + "c" * len(PAIR_METRICS) + "}", "\\toprule",
+             "Variant of F1@50k & Test & " + " & ".join(lbl for _, lbl, _, _ in PAIR_METRICS) + " \\\\", "\\midrule",
+             "F1@50k (reference, absolute) & -- & " + " & ".join(
+                 ("%.2f" if m == "psnr" else "%.4f" if m == "lpips" else "%.3f" if m in ("dice", "miss_rate") else "%.2f")
+                 % (ref[m]["mean"] * scale) for m, _, _, scale in PAIR_METRICS) + " \\\\", "\\midrule"]
+    for i, (key, name, sign, label, test) in enumerate(ABLATIONS):
+        if key is None:
+            lines.append("%s & %s & " % (label, test) + " & ".join(["\\pend"] * len(PAIR_METRICS)) + " \\\\")
+            continue
+        diffs, cis, ps = diff_block(diff_rows(res, key, name, sign))
+        lines += ["%s & %s & %s \\\\" % (label, test, " & ".join(diffs)), " & & %s \\\\" % " & ".join(cis),
+                  " & & %s \\\\" % " & ".join(ps), "\\addlinespace"]
+    lines += ["\\bottomrule", "\\end{tabular}"]
+    (TAB / "ablation.tex").write_text("\n".join(lines).replace("{lc", "{lc").replace("{llc" + "c" * len(PAIR_METRICS),
+                                                                                       "{ll" + "c" * len(PAIR_METRICS)) + "\n")
 
 
 def identity_figure(res):
@@ -187,7 +208,7 @@ def literature(lit):
              "\\caption{Reported BraTS T2$\\to$FLAIR results. Values are copied from each paper's table; protocols differ, so "
              "rows from different papers are \\emph{not} comparable. SSIM in \\%%. %s}" % lit.get("caption_note", ""),
              "\\label{tab:lit}", "\\footnotesize", "\\setlength{\\tabcolsep}{3pt}",
-             "\\resizebox{\\textwidth}{!}{%", "\\begin{tabular}{llccl|l}", "\\toprule",
+             "\\resizebox{\\textwidth}{!}{%", "\\begin{tabular}{llccll}", "\\toprule",
              "Source & Method & PSNR (dB) & SSIM (\\%) & Source table & Protocol of the source \\\\", "\\midrule"]
     for paper in lit["order"]:
         rows = [r for r in lit["rows"] if r["paper"] == paper]
@@ -234,7 +255,7 @@ def main():
     res = load_results()
     ours_table(res)
     paired_table(res)
-    paired_figure(res)
+    ablation_table(res)
     identity_figure(res)
     if (DATA / "literature.json").exists():
         literature(json.loads((DATA / "literature.json").read_text()))

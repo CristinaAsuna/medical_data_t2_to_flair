@@ -1,0 +1,22 @@
+\begin{tabular}{llcccccc}
+\toprule
+Variant of F1@50k & Test & PSNR (dB) & LPIPS & Dice & FP vol.\ ($10^3$) & Inv. & Miss \\
+\midrule
+F1@50k (reference, absolute) & -- & 18.94 & 0.0822 & 0.819 & 1.23 & 1.83 & 0.214 \\
+\midrule
+start point: T2 $\to$ noise (F0) & H1 & $+$0.12 & $-$0.0085 & $+$0.009 & $-$0.32 & $-$0.70 & $-$0.003 \\
+ & & {\scriptsize[$-$0.14, $+$0.39]} & {\scriptsize[$-$0.0113, $-$0.0060]} & {\scriptsize[$-$0.007, $+$0.027]} & {\scriptsize[$-$1.08, $+$0.33]} & {\scriptsize[$-$2.23, $+$0.30]} & {\scriptsize[$-$0.023, $+$0.018]} \\
+ & & {\scriptsize $p$=0.271} & {\scriptsize $p$=$7{\times}10^{-7}$} & {\scriptsize $p$=0.100} & {\scriptsize $p$=0.045} & {\scriptsize $p$=0.560} & {\scriptsize $p$=0.543} \\
+\addlinespace
+sampler: $\sigma{=}0.5 \to 0$ (no retraining) & diag. & $-$2.12 & $+$0.0270 & $-$0.002 & $+$2.46 & $+$0.63 & $-$0.065 \\
+ & & {\scriptsize[$-$3.51, $-$0.63]} & {\scriptsize[$+$0.0199, $+$0.0338]} & {\scriptsize[$-$0.017, $+$0.015]} & {\scriptsize[$+$1.26, $+$3.82]} & {\scriptsize[$+$0.13, $+$1.17]} & {\scriptsize[$-$0.091, $-$0.041]} \\
+ & & {\scriptsize $p$=0.009} & {\scriptsize $p$=$3{\times}10^{-7}$} & {\scriptsize $p$=0.746} & {\scriptsize $p$=$6{\times}10^{-8}$} & {\scriptsize $p$=0.018} & {\scriptsize $p$=$2{\times}10^{-6}$} \\
+\addlinespace
++ alignment v1$^{*}$ & H2 & $+$0.08 & $+$0.0033 & $+$0.006 & $-$0.29 & $-$0.37 & $-$0.002 \\
+ & & {\scriptsize[$-$0.08, $+$0.25]} & {\scriptsize[$+$0.0019, $+$0.0047]} & {\scriptsize[$-$0.006, $+$0.020]} & {\scriptsize[$-$1.06, $+$0.38]} & {\scriptsize[$-$1.67, $+$0.60]} & {\scriptsize[$-$0.019, $+$0.012]} \\
+ & & {\scriptsize $p$=0.516} & {\scriptsize $p$=$1{\times}10^{-4}$} & {\scriptsize $p$=0.158} & {\scriptsize $p$=0.238} & {\scriptsize $p$=0.872} & {\scriptsize $p$=0.529} \\
+\addlinespace
++ centred alignment & H2 & \pend & \pend & \pend & \pend & \pend & \pend \\
++ lesion weight ($\alpha{=}5$) & H2 & \pend & \pend & \pend & \pend & \pend & \pend \\
+\bottomrule
+\end{tabular}
