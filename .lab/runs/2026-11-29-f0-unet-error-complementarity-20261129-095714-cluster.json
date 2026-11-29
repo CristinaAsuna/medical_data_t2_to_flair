@@ -10,8 +10,9 @@
   "command": "sbatch -p bme_cpu -N 1 -n 1 -c 1 --mem=8G -t 00:08:00 -J t2f-complement -o scratch/slurm/%x-%j.out -e scratch/slurm/%x-%j.err --wrap=bash\\ -lc\\ \\'source\\ ~/.bashrc\\ \\>/dev/null\\ 2\\>\\&1\\ \\|\\|\\ true\\;\\ source\\ tools/env.sh\\ \\&\\&\\ exec\\ timeout\\ 450s\\ /public_bme2/bme-cuizhm/maxquan/envs/t2flair/bin/python\\ experiments/2026-11-29-f0-unet-error-complementarity/analyze.py\\'",
   "commit": "09dd0ae4f31d619caefc4aa961be3505ce9e4b95",
   "started": "2026-11-29T09:57:15",
-  "ended": null,
-  "status": "running",
+  "ended": "2026-11-29T09:58:42",
+  "status": "done",
   "job": "4374018",
-  "note": null
+  "note": "4374018: completed 30 aligned cases, prespecified gate passed",
+  "outputs": "cluster:/public_bme2/bme-cuizhm/maxquan/Projects/medical_data_t2_to_flair/experiments/2026-11-29-f0-unet-error-complementarity/result.json"
 }
