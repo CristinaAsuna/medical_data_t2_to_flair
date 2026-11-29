@@ -12,13 +12,15 @@ pix2pix & 1 & 17.66$\pm$2.35 & 0.552$\pm$0.062 & 0.109$\pm$0.046 & 0.121$\pm$0.0
 SelfRDB (retrained) & 20 & 17.27$\pm$2.43 & 0.601$\pm$0.074 & 0.115$\pm$0.045 & 0.118$\pm$0.028 & 0.782$\pm$0.132 & 17.4 & 3.20 & 4.70 & 0.236 & 0.27 & 0.18 & 0.039 \\
 F0 (noise start) & 50 & 19.06$\pm$2.83 & 0.627$\pm$0.076 & 0.096$\pm$0.049 & 0.074$\pm$0.017 & 0.828$\pm$0.108 & 11.5 & 0.91 & 1.13 & 0.211 & 0.33 & 0.12 & 0.016 \\
 F1 (T2 start) & 50 & 18.94$\pm$2.98 & 0.654$\pm$0.077 & 0.098$\pm$0.051 & 0.082$\pm$0.019 & 0.819$\pm$0.132 & 12.8 & 1.23 & 1.83 & 0.214 & 0.23 & 0.16 & 0.021 \\
+F1, $\sigma{=}0$ sampling & 50 & 16.82$\pm$2.78 & 0.691$\pm$0.091 & 0.128$\pm$0.062 & 0.109$\pm$0.033 & 0.818$\pm$0.108 & 15.1 & 3.68 & 2.47 & 0.149 & 0.27 & 0.20 & 0.034 \\
+F1 + alignment v1$^{*}$ & 50 & 19.02$\pm$2.89 & 0.659$\pm$0.075 & 0.097$\pm$0.050 & 0.085$\pm$0.020 & 0.826$\pm$0.122 & 11.1 & 0.93 & 1.47 & 0.211 & 0.33 & 0.08 & 0.016 \\
 \midrule
 F1, 80k steps (trunk) & 50 & 19.13$\pm$3.14 & 0.661$\pm$0.079 & 0.098$\pm$0.055 & 0.076$\pm$0.019 & 0.829$\pm$0.115 & 12.3 & 1.13 & 1.60 & 0.202 & 0.23 & 0.22 & 0.019 \\
+F1 + centred alignment (H2) & 50 & \pend & \pend & \pend & \pend & \pend & \pend & \pend & \pend & \pend & \pend & \pend & \pend \\
 F1 + lesion weight & 50 & \pend & \pend & \pend & \pend & \pend & \pend & \pend & \pend & \pend & \pend & \pend & \pend \\
-F1 + seg.\ consistency & 50 & \pend & \pend & \pend & \pend & \pend & \pend & \pend & \pend & \pend & \pend & \pend & \pend \\
 \bottomrule
 \end{tabular}
 }
 
 \vspace{2pt}
-{\footnotesize All generators 50k updates and evaluated at their last step, except the trunk row (80k). NFE: network evaluations per slice at inference. HD95 in voxels; FP vol.: voxels of $P$ farther than 5 voxels from the tumor; Inv.: invented lesions per subject; Miss: miss rate; Missed: missed GT lesions per subject; SLR: small-lesion recall (50 GT lesions $<$1000 voxels, pooled); EFA: false-alarm rate on 1161 tumor-free slices (pooled). Lesion columns other than Dice: mean over subjects (s.d.\ in the result files).}
+{\footnotesize All generators 50k updates and evaluated at their last step, except the trunk row (80k). NFE: network evaluations per slice at inference. HD95 in voxels; FP vol.: voxels of $P$ farther than 5 voxels from the tumor; Inv.: invented lesions per subject; Miss: miss rate; Missed: missed GT lesions per subject; SLR: small-lesion recall (50 GT lesions $<$1000 voxels, pooled); EFA: false-alarm rate on 1161 tumor-free slices (pooled). Lesion columns other than Dice: mean over subjects (s.d.\ in the result files). $\sigma{=}0$: the F1@50k weights sampled with the deterministic bridge ODE. $^{*}$Defective implementation (near-constant teacher features), reported for completeness.}

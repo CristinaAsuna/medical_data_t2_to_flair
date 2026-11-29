@@ -19,7 +19,8 @@ import numpy as np  # noqa: E402
 PAPER = Path(__file__).resolve().parents[1]
 ROOT = PAPER.parent
 EXPS = {"f1_80k": "2026-11-24-trunk-bridge-fm", "unet_l1": "2026-11-26-baseline-unet-l1", "pix2pix": "2026-11-26-baseline-pix2pix",
-        "selfrdb": "2026-11-27-baseline-selfrdb", "f0": "2026-11-28-f0-noise-start"}
+        "selfrdb": "2026-11-27-baseline-selfrdb", "f0": "2026-11-28-f0-noise-start",
+        "f1_sig0": "2026-11-28-f1-sigma0-ode", "repa_v1": "2026-11-28-h2-strain-repa"}
 FIG, TAB, DATA = PAPER / "figures", PAPER / "tables", PAPER / "data"
 plt.rcParams.update({"font.size": 8, "axes.spines.top": False, "axes.spines.right": False,
                      "pdf.fonttype": 42, "savefig.bbox": "tight"})
@@ -58,19 +59,23 @@ def ours_table(res):
     rows = ["Identity (T2) & 0 & " + " & ".join(ms(idt[k], d) for k, d, _ in IMG) + " & " + " & ".join(lesion_cells(idt)) + " \\\\",
             "Real FLAIR (reference) & -- & -- & -- & -- & -- & " + " & ".join(lesion_cells(up)) + " \\\\", "\\midrule"]
     names = [("unet_l1", "UNet-$\\ell_1$", "1"), ("pix2pix", "pix2pix", "1"), ("selfrdb", "SelfRDB (retrained)", "20"),
-             ("f0", "F0 (noise start)", "50"), ("f1_50k", "F1 (T2 start)", "50"), ("f1_80k", "F1, 80k steps (trunk)", "50")]
+             ("f0", "F0 (noise start)", "50"), ("f1_50k", "F1 (T2 start)", "50"),
+             ("f1_sig0", "F1, $\\sigma{=}0$ sampling", "50"), ("repa_v1", "F1 + alignment v1$^{*}$", "50"),
+             ("f1_80k", "F1, 80k steps (trunk)", "50")]
     for key, name, nfe in names:
         m = res[key]["metrics"]["model"]
         if key == "f1_80k":
             rows.append("\\midrule")
         rows.append("%s & %s & " % (name, nfe) + " & ".join(ms(m[k], d) for k, d, _ in IMG) + " & " + " & ".join(lesion_cells(m)) + " \\\\")
-    for name in ["F1 + lesion weight", "F1 + seg.\\ consistency"]:
+    for name in ["F1 + centred alignment (H2)", "F1 + lesion weight"]:
         rows.append(name + " & 50 & " + " & ".join(["\\pend"] * 12) + " \\\\")
     foot = ("\\bottomrule\n\\end{tabular}\n}\n\n\\vspace{2pt}\n{\\footnotesize All generators 50k updates and evaluated at their last step, "
             "except the trunk row (80k). NFE: network evaluations per slice at inference. HD95 in voxels; FP vol.: voxels of $P$ farther "
             "than 5 voxels from the tumor; Inv.: invented lesions per subject; Miss: miss rate; Missed: missed GT lesions per subject; "
             "SLR: small-lesion recall (%d GT lesions $<$1000 voxels, pooled); EFA: false-alarm rate on %d tumor-free slices (pooled). "
-            "Lesion columns other than Dice: mean over subjects (s.d.\\ in the result files).}\n") % (
+            "Lesion columns other than Dice: mean over subjects (s.d.\\ in the result files). "
+            "$\\sigma{=}0$: the F1@50k weights sampled with the deterministic bridge ODE. "
+            "$^{*}$Defective implementation (near-constant teacher features), reported for completeness.}\n") % (
         idt["small_lesion_recall"]["n_lesions"], idt["empty_slice_false_alarm"]["n_slices"])
     (TAB / "ours.tex").write_text(head + "\n".join(rows) + "\n" + foot)
     (TAB / "identity_psnr_inline.tex").write_text("%.1f\\unskip" % idt["psnr"]["mean"])
@@ -78,7 +83,8 @@ def ours_table(res):
 
 # Paired comparisons, oriented as F1@50k minus the other method. (experiment, comparison name, sign)
 PAIRS = [("f0", "f1_50k_vs_f0", 1, "F0 (noise start)"), ("unet_l1", "f1_50k_vs_unet_l1", 1, "UNet-$\\ell_1$"),
-         ("pix2pix", "pix2pix_vs_f1_50k", -1, "pix2pix"), ("selfrdb", "selfrdb_vs_f1_50k", -1, "SelfRDB")]
+         ("pix2pix", "pix2pix_vs_f1_50k", -1, "pix2pix"), ("selfrdb", "selfrdb_vs_f1_50k", -1, "SelfRDB"),
+         ("f1_sig0", "f1_sig0_vs_f1_sde", -1, "F1, $\\sigma{=}0$ sampling"), ("repa_v1", "repa_vs_f1_50k", -1, "F1 + alignment v1")]
 PAIR_METRICS = [("psnr", "PSNR (dB)", "%+.2f", 1.0), ("lpips", "LPIPS", "%+.4f", 1.0), ("dice", "Dice", "%+.3f", 1.0),
                 ("fp_volume", "FP vol.\\ ($10^3$)", "%+.2f", 1e-3), ("fp_lesions", "Inv.", "%+.2f", 1.0),
                 ("miss_rate", "Miss", "%+.3f", 1.0)]
@@ -125,18 +131,18 @@ def paired_table(res):
 def paired_figure(res):
     data = paired(res)
     sel = [m for m in PAIR_METRICS if m[0] in ("psnr", "lpips", "dice", "fp_volume")]
-    fig, axes = plt.subplots(1, len(sel), figsize=(7.0, 1.7), sharey=True)
+    fig, axes = plt.subplots(1, len(sel), figsize=(7.0, 2.1), sharey=True)
     for ax, (m, lbl, _, _) in zip(axes, sel):
         for y, (label, _, rows) in enumerate(data):
             r = rows[m]
-            col = ACCENT if label.startswith("F0") else INK
+            col = ACCENT if label.startswith("F0") else ("#ea580c" if "alignment" in label else INK)
             ax.hlines(y, r["lo"], r["hi"], color=col, lw=1.2)
             ax.scatter(r["diff"], y, color=col, s=14, zorder=3)
         ax.axvline(0, color=MUTED, lw=0.8, ls="--")
         if m == "psnr":
             ax.axvline(-0.5, color="#dc2626", lw=0.8, ls=":")
         ax.set_title(lbl.replace("\\ ", " ").replace("$10^3$", "10$^3$"), fontsize=8)
-        ax.set_yticks(range(len(data)), [d[0].replace("$\\ell_1$", "L1") for d in data])
+        ax.set_yticks(range(len(data)), [d[0].replace("$\\ell_1$", "L1").replace("$\\sigma{=}0$", "$\\sigma$=0") for d in data])
         ax.invert_yaxis() if ax is axes[0] else None
     axes[0].set_xlabel("F1@50k $-$ method", fontsize=7)
     fig.tight_layout()

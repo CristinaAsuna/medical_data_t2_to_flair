@@ -1,8 +1,9 @@
-% Report v1 for the T2->FLAIR course project (IEEE TMI style).
+% Report v2 for the T2->FLAIR course project (IEEE TMI style).
 % Build: tectonic -o paper/build paper/main.tex   (sources: paper/, figures and tables: paper/figures/make_figures.py)
 % Every number must trace to experiments/<id>/result.json, the preprocessing manifest, paper/data/*.json,
 % or a verified literature source (see paper/data/literature.json).
-% Status: F1, F0, UNet-L1, pix2pix, SelfRDB evaluated on main_val; lesion-aware ablations pending; main_test frozen.
+% Status: F1, F0, UNet-L1, pix2pix, SelfRDB, F1 sigma=0 sampling and alignment v1 evaluated on main_val;
+% centred alignment (H2) running; UNet-start bridge queued; main_test frozen.
 \documentclass[journal]{IEEEtran}
 \usepackage{iftex}
 \ifXeTeX\usepackage{fontspec}\setmainfont{texgyretermes}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]\else\usepackage[T1]{fontenc}\usepackage{newtxtext}\fi
@@ -26,9 +27,10 @@
 \title{Lesion-Aware Bridge Flow Matching for T2-to-FLAIR Synthesis: Measuring and Suppressing Lesion-Level Hallucination}
 
 \author{Course project team, ShanghaiTech University (Medical Big Data and AI)%
-\thanks{\textbf{Report v1 (28 Nov 2026).} F1 (trunk), the F0 control, UNet-$\ell_1$, pix2pix and a retrained SelfRDB have been
-trained and evaluated with fully trained segmenters on the 30-subject validation set. The lesion-aware ablations are not run yet
-(``pending''). No result on the held-out test set has been computed; all numbers below are validation results.}}
+\thanks{\textbf{Report v2 (29 Nov 2026).} F1 (trunk), the F0 control, UNet-$\ell_1$, pix2pix and a retrained SelfRDB have been
+trained and evaluated with fully trained segmenters on the 30-subject validation set, together with a deterministic-sampling
+diagnostic of F1 and a first, defective version of the lesion-aware alignment. The corrected alignment (H2) is running and the
+lesion-weighted loss is queued (``pending''). No result on the held-out test set has been computed; all numbers below are validation results.}}
 
 \maketitle
 
@@ -44,7 +46,8 @@ $\ell_1$ regression, pix2pix and a retrained SelfRDB, all with 50k updates. F1 r
 evaluator reaches on real FLAIR. Image-level metrics rank the methods inconsistently: regression has the highest PSNR, the
 flow models the lowest LPIPS. Our pre-registered hypothesis that starting from T2 rather than noise reduces invented lesions
 is not supported: F1 has a larger false-positive volume than F0 ($+316$ voxels, 95\% CI $[-331, 1080]$) at non-inferior PSNR. SelfRDB, retrained on the same subjects
-under a 50k-update budget, has a lower lesion Dice than F1 ($-0.038$, CI $[-0.064, -0.009]$) and 2.6 times its false-positive volume. Lesion-aware training signals are the next step.
+under a 50k-update budget, has a lower lesion Dice than F1 ($-0.038$, CI $[-0.064, -0.009]$) and 2.6 times its false-positive volume. Sampling F1 deterministically does not help: it triples the false-positive volume.
+A first lesion-aware representation alignment to a frozen segmenter was ineffective because of an implementation defect; the corrected version is under evaluation.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -81,8 +84,8 @@ paired statistics with pre-registered primary endpoints, and a frozen 100-subjec
 \item \textbf{A controlled measurement of five generators} under this protocol with equal data and update budget: regression, a conditional GAN, a
 retrained diffusion bridge (SelfRDB), and bridge flow matching started from T2 (F1) or from noise (F0). The F1/F0 pair tests
 hypothesis H1 (starting from the source reduces invented lesions at equal image quality); H1 is \emph{not} supported, and we report this as a negative result.
-\item \textbf{Lesion-aware training} (in progress): a lesion-weighted loss and a segmentation-consistency loss added to F1, testing H2:
-lesion-aware signals reduce missed lesions without increasing false positives.
+\item \textbf{Lesion-aware training} (in progress): representation alignment of F1's features to a frozen tumor segmenter
+and, as a fallback, a lesion-weighted loss, testing H2: lesion-aware signals reduce missed lesions without increasing false positives.
 \end{itemize}
 
 % ---------------------------------------------------------------------------------------------
@@ -209,12 +212,26 @@ $x_{t_{k+1}}=x_{t_k}+\tfrac{\Delta}{1-t_k}(\hat x-x_{t_k})$, returning $\hat x$ 
 path as F1. Because F1 samples with bridge noise ($\sigma=0.5$) and F0 deterministically, the comparison changes the start point
 and the sampling stochasticity together; it does not isolate the start point of a deterministic ($\sigma\to0$) bridge.
 
-\subsection{Lesion-aware training (planned ablations)}
-\emph{Lesion-weighted loss.} We replace~\eqref{eq:loss} by a per-pixel weighted error with
+\subsection{Lesion-aware training (H2)}
+\label{sec:h2}
+\emph{Representation alignment.} In the spirit of representation alignment for diffusion training, the frozen segmenter
+$\Strain$ (trained on real training FLAIR only) encodes the real target $x$; its bottleneck features
+$h=\Strain^{(3)}(x)\in\mathbb R^{24\times24\times128}$ serve as a lesion-aware teacher. The UNet features
+$g=f_\theta^{(3)}(x_t,t,c)\in\mathbb R^{24\times24\times512}$ at the same resolution are mapped by a three-layer
+$1{\times}1$-convolution MLP $\phi$ (hidden width 1024, SiLU) to 128 channels, and
+\begin{equation}
+\mathcal L_{\mathrm{align}} = 1-\tfrac{1}{|\Omega|}\textstyle\sum_{u\in\Omega}\cos\big(\phi(g)_u,\,\bar h_u\big),
+\label{eq:align}
+\end{equation}
+added to~\eqref{eq:loss} as $\mathcal L_{\mathrm{FM}}+\lambda\mathcal L_{\mathrm{align}}$ with $\lambda=0.5$ at all $t$. The teacher and $\phi$ are used only in training. In the first version $\bar h=h$; because
+$\Strain$'s features follow a LeakyReLU and are almost all positive, any two feature vectors have a high cosine and
+$\mathcal L_{\mathrm{align}}$ can be minimized by a constant direction (it fell to 0.03 within 2.5k steps). The corrected
+version centres the teacher per instance, $\bar h=h-\mathrm{mean}_{\Omega}(h)$, so that a constant output has cosine about
+zero; the defect is visible in the training loss alone, independent of validation results. $\Strain$ and $\Seval$ differ in
+architecture and seed, but both are trained on the same images and labels, so shortcuts that satisfy the evaluator are reduced,
+not ruled out.
+\emph{Lesion-weighted loss} (queued). We replace~\eqref{eq:loss} by a per-pixel weighted error with
 $W=1+(\alpha-1)\,\mathrm{dilate}(M)$, $\alpha=5$, so errors in and around the tumor cost more.
-\emph{Segmentation consistency.} A frozen segmenter $\Strain$, trained on real training FLAIR, segments the predicted
-endpoint $\hat x=f_\theta(x_t,t,c)$; a Dice+BCE loss against $M$ is added with weight $\lambda$, only for $t>0.5$ where
-$\hat x$ is reliable. $\Strain$ and the evaluation segmenter $\Seval$ differ in architecture and seed. Because both are trained on the same images and labels, this reduces but does not rule out shortcuts that satisfy the evaluator; we will report the agreement of $\Strain$ and $\Seval$ on generated images. Dilation radius and $\lambda$ will be fixed in the ablation cards before running.
 
 \subsection{Lesion-level evaluation}
 \label{sec:eval}
@@ -284,7 +301,8 @@ computed from the trunk's per-subject spread.
 
 \subsection{Compared methods}
 Identity (output the T2 slice); UNet-$\ell_1$ regression (same UNet, direct prediction); pix2pix~\cite{isola2017pix2pix};
-SelfRDB~\cite{arslan2025selfrdb}, retrained on our split with its released code; F0; F1; F1 with each lesion-aware loss (pending).
+SelfRDB~\cite{arslan2025selfrdb}, retrained on our split with its released code; F0; F1; F1@50k sampled with $\sigma=0$
+(no retraining); F1 with the lesion-aware signals of Section~\ref{sec:h2}.
 WRB and FADM have no public code and are discussed through their reported numbers only. Each pairwise comparison below is
 against F1@50k, so that all models have the same number of updates; F1 trained to 80k steps is the locked trunk and is reported as a separate row.
 
@@ -322,7 +340,8 @@ two-sided Wilcoxon $p$ (uncorrected). Positive is better for F1 in PSNR and Dice
 \centering
 \includegraphics[width=\textwidth]{figures/paired_f1_50k.pdf}
 \caption{Paired differences F1@50k minus each method (mean and 95\% bootstrap CI over 30 subjects). The dotted line in the
-PSNR panel is the $-0.5$~dB non-inferiority margin of H1; the F0 row (blue) is the pre-registered H1 comparison.}
+PSNR panel is the $-0.5$~dB non-inferiority margin of H1; the F0 row (blue) is the pre-registered H1 comparison and the
+alignment row (orange) the pre-registered comparison of the first H2 version.}
 \label{fig:paired}
 \end{figure*}
 
@@ -336,8 +355,15 @@ PSNR non-inferiority. PSNR is non-inferior ($-0.12$~dB, one-sided 95\% bound $-0
 more invented lesions ($+0.70$ per subject, CI $[-0.30, 2.23]$). The pre-registered refutation condition (point estimate $\geq0$)
 is met, so H1 is not supported and we withdraw the claim that starting from T2 reduces invented lesions. F0 also has a lower LPIPS ($-0.0085$, $p<10^{-6}$) while F1 has a higher SSIM ($+0.027$,
 $p<10^{-6}$), and lesion Dice is equal within noise. Because F1 is sampled stochastically and F0 deterministically, the result
-says that a stochastic T2-start bridge does not invent fewer lesions than a deterministic noise-start flow; it does not rule out
-an effect of the start point for a deterministic bridge.
+says that a stochastic T2-start bridge does not invent fewer lesions than a deterministic noise-start flow.
+
+\emph{Deterministic sampling of F1.} To check whether the bridge noise explains F1's excess false positives, we sampled the
+same F1@50k weights with $\sigma=0$ (the deterministic bridge ODE), without retraining. The decision rule fixed beforehand
+asked for a false-positive volume $\leq1000$ voxels with LPIPS $\leq0.085$. The opposite happened: false-positive volume rose
+by 2.46k voxels (CI $[1.26, 3.82]$k, $p=6\times10^{-8}$) to 3.68k, PSNR fell by 2.12~dB and LPIPS rose by 0.027, while the
+miss rate fell by 0.065 ($p=2\times10^{-6}$). Turning off the noise at inference, for weights trained on the $\sigma=0.5$
+marginals, brightens the output, which trades missed lesions for invented ones. Sampling noise is therefore not what puts
+F1 behind F0; whether a bridge trained with small $\sigma$ behaves differently is not tested, and we do not pursue a $\sigma$ sweep.
 
 \emph{Image metrics disagree.} UNet-$\ell_1$ has the highest PSNR and SSIM (F1@50k $-0.46$~dB, CI $[-0.81,-0.08]$, so F1 is
 not non-inferior to regression in PSNR), the flow models have the lowest LPIPS (F1@50k $-0.021$ against regression), and the
@@ -353,6 +379,19 @@ It is, however, clearly worse in PSNR ($-1.28$~dB vs.\ F1@50k), LPIPS and Dice (
 endpoint), with 2.6 times the false-positive volume (3.20k voxels), 4.7 invented lesions per subject and almost twice the empty-slice false-alarm rate.
 Under an equal number of updates its training saw 16 times fewer slices than F1 and used single-slice input, so this is a
 budget-matched comparison and not an estimate of SelfRDB's converged performance.
+
+\emph{H2, first version.} With the uncentred teacher, alignment changed the miss rate by $-0.0024$ (CI $[-0.019, 0.012]$,
+Wilcoxon $p=0.53$, also $0.53$ after Holm correction with H1), and false-positive non-inferiority failed (one-sided upper bound
+$+292$ voxels against the $+123$-voxel margin, i.e.\ 10\% of F1@50k), although the mean false-positive volume was lower
+($-295$ voxels). Both pre-registered criteria are missed. Because the alignment loss was near zero from early in training, this run
+tests a defective implementation and says nothing about alignment with an informative teacher; the corrected version is running.
+
+\emph{Regression and flow errors are complementary.} An analysis of cached predictions asks whether F0 moves the regression output
+$U$ (UNet-$\ell_1$) towards the truth $Y$: per subject we compute $\mathrm{mean}[(Y-U)(F-U)]$, which is positive when the step
+from $U$ to the F0 output $F$ reduces squared error to first order. It is positive in 26/30 subjects over the brain (mean
+$+0.0073$, CI $[0.0035, 0.0111]$) and in 27/30 inside the tumor ($+0.0131$, CI $[0.0060, 0.0208]$), meeting the pre-registered
+threshold. This only measures a local direction, not the PSNR, LPIPS or lesion metrics of any model; it motivates a bridge that
+starts from the frozen regression output instead of from T2, tested against a one-step correction with the same budget (queued).
 
 \begin{figure}[t]
 \centering
@@ -391,15 +430,19 @@ F0 vs.\ F1 & H1: does starting from T2 reduce FP volume at equal PSNR? & not sup
 UNet-$\ell_1$ & does regression match F1 at 50k? & higher PSNR, worse LPIPS, lesion metrics tied \\
 pix2pix & does a GAN invent more lesions? & not supported (Holm $p\geq0.38$) \\
 SelfRDB & lesion Dice vs.\ F1@50k & lower ($-0.038$), budget-matched \\
-F1 + lesion weight ($\alpha{=}5$) & H2a: lower miss rate at non-inferior FP? & pending \\
-F1 + seg.\ consistency & H2b: same, via $\Strain$ & pending \\
+F1, $\sigma{=}0$ sampling & is F1's FP excess due to sampling noise? & no (FP $+2.46$k, LPIPS $+0.027$); no $\sigma$ sweep \\
+F1 + alignment v1 & H2: lower miss rate at non-inferior FP? & not met (miss $-0.002$, FP bound $+292>+123$); defective \\
+F1 + centred alignment & H2, corrected teacher & running \\
+F0/UNet-$\ell_1$ errors & does F0 correct regression errors? & yes, 27/30 subjects in tumor (analysis) \\
+UNet-start bridge vs.\ one-step & does a bridge from the regression output beat regression? & queued \\
+F1 + lesion weight ($\alpha{=}5$) & H2 if alignment fails & queued \\
 Literature protocol & how much does the protocol move PSNR? & pending \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Remaining work: the two lesion-aware ablations (H2; since H1 is not supported they are applied to F1 only, with
-UNet-$\ell_1$ counterparts as controls), the evaluator validity checks of Section~\ref{sec:eval}, qualitative results selected by a fixed
+Remaining work: the corrected alignment (H2, Holm-corrected over H1 and both H2 versions) and, if it fails, the
+lesion-weighted loss, each with a UNet-$\ell_1$ counterpart if it succeeds; the regression-start bridge and its one-step control; the evaluator validity checks of Section~\ref{sec:eval}, qualitative results selected by a fixed
 rule (the subjects with the largest false-positive volume and the largest miss rate), and a single evaluation of the final
 models on \texttt{main\_test}.
 
@@ -408,7 +451,7 @@ models on \texttt{main\_test}.
 All results are on 30 validation subjects with one training seed and one sampling seed; only large paired effects are
 detectable, and the test set has not been used. The model is 2D with a 2.5D condition, so through-plane consistency is not enforced. Only one dataset (glioma) is used; white-matter
 disease is not covered. Evaluator domain shift (Section~\ref{sec:eval}) can only be bounded, not removed, by the checks we plan. The F0/F1 comparison
-confounds the start point with sampling stochasticity, and SelfRDB is compared at an equal number of updates rather than at
+confounds the start point with sampling stochasticity (deterministic sampling was tested only on weights trained with $\sigma=0.5$), and SelfRDB is compared at an equal number of updates rather than at
 convergence. Brain-mask PSNR on per-volume normalized intensities is deliberately stricter than
 whole-image PSNR and is not comparable to published numbers.
 
@@ -416,7 +459,8 @@ whole-image PSNR and is not comparable to published numbers.
 \begin{enumerate}
 \item Is the lesion-level protocol a contribution beyond MPFlow-style segmentation Dice? (Error types, identity and real-FLAIR
 references and per-subject tests are in place; evaluator validity checks are still missing.)
-\item With H1 not supported, what is the method contribution? Currently none beyond the protocol; it depends on H2.
+\item With H1 not supported, what is the method contribution? Currently none beyond the protocol; it depends on the corrected H2 or the regression-start bridge.
+\item Is re-running H2 after a failed first version a garden of forking paths? The fix addresses a defect visible in the training loss, both versions are reported, and all three primary endpoints are Holm-corrected together.
 \item Is the $\Seval$ domain shift small enough that Dice differences reflect lesions? (Degraded-FLAIR check, error--Dice correlation.)
 \item Is the SelfRDB comparison fair? Equal updates and similar wall-clock time, but 16$\times$ fewer slices seen and 2D input.
 \item Are improvements significant per subject on main\_test, with the test set used once?
