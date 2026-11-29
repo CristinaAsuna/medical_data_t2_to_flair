@@ -17,8 +17,10 @@ F0 的修正方向能否降低 UNet-L1 在病灶与全脑的 MSE？→ 卡片：
 
 ## 排队（最多 5 项）
 
-1. 优先设计从冻结 UNet-L1 输出出发的残差生成对照，待开卡；病灶加权（α=5）保留排队。
-2. analysis：评测器有效性检查（真实 FLAIR 人为退化，看 S_eval 指标是否按预期变化）
+1. 冻结 UNet-L1 起点的布朗桥：experiments/2026-11-29-unet-start-bridge/CARD.md（queued），与下一项配对。
+2. 同预算一步 MSE 修正：experiments/2026-11-29-unet-start-one-step/CARD.md（queued）。
+3. 病灶加权（α=5）。
+4. analysis：评测器有效性检查（真实 FLAIR 人为退化，看 S_eval 指标是否按预期变化）
 
 数据与环境：BraTS 2021 tar 与 LPIPS AlexNet 权重已在 cluster 共享目录登记（MACHINES.md）；`main` 预处理完成（300/30/100，最大肿瘤裁剪损失 0）；SelfRDB 独立环境在 `cluster:/public_bme2/bme-cuizhm/maxquan/envs/selfrdb`。
 
