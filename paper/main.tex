@@ -443,12 +443,13 @@ prevent this error, consistent with H1 being unsupported: the failure is an inco
 can produce from any start point.
 
 \emph{Lost structure, or a missed reference?} Case (c), the subject with the largest F1 miss rate, turns out to be a limit
-of the evaluator rather than of F1. The tumor is only weakly hyperintense on real FLAIR, and $\Seval$ misses most of it on the
-real image itself (subject Dice 0.37, miss rate 0.77; no segmentation on the slice shown). F1 and pix2pix reproduce this weak
-appearance, and the evaluator misses the lesion in exactly the same way (F1: Dice 0.40). UNet-$\ell_1$, F0 and SelfRDB render the
-tumor brighter than it is and are segmented, so a less faithful image scores a higher Dice. A low lesion score must
-therefore be read against the real-FLAIR reference of the same subject, and per-subject differences to that reference, not
-absolute Dice, measure lost structure. This case also motivates the evaluator validity check of Section~\ref{sec:eval}.
+of the evaluator rather than of F1. $\Seval$ misses most of this tumor on the real image itself (subject Dice 0.37, miss rate
+0.77) and segments nothing on the slice shown. F1 and pix2pix reproduce the real tumor intensity (mean 0.44 and 0.35 in $[-1,1]$
+units, real FLAIR 0.45) and are missed in the same way (F1: Dice 0.40). UNet-$\ell_1$, F0 and SelfRDB render the tumor slightly
+brighter (0.51--0.52) with the same contrast to the surrounding tissue, and this small shift is enough to cross the
+evaluator's decision threshold: a less faithful image scores a higher Dice. A low lesion score must therefore be read against
+the real-FLAIR reference of the same subject, and this sensitivity of the evaluator to absolute intensity is what the validity
+check of Section~\ref{sec:eval} has to quantify.
 
 % ---------------------------------------------------------------------------------------------
 \subsection{Ablation studies}
@@ -500,7 +501,7 @@ paired statistics and pre-registered endpoints. Applied to five generators train
 that a bridge flow matching model started from T2 comes within 0.01 Dice of the evaluator's result on real FLAIR, that
 image-level metrics rank regression and flow models in opposite orders while their lesion errors are statistically
 indistinguishable, and that a retrained diffusion bridge at equal budget invents more lesions. It also overturned our own
-design hypothesis: starting from T2 instead of noise does not reduce invented lesions, and neither does deterministic sampling. Failure cases show that the dominant invented structure, incomplete suppression of fluid outside the ventricles, is shared by all generators, and that a low lesion score can come from the evaluator missing a weakly enhancing tumor even on real FLAIR, in which case generators that exaggerate lesion contrast score a higher Dice than faithful ones.
+design hypothesis: starting from T2 instead of noise does not reduce invented lesions, and neither does deterministic sampling. Failure cases show that the dominant invented structure, incomplete suppression of fluid outside the ventricles, is shared by all generators, and that a low lesion score can come from the evaluator missing a tumor even on real FLAIR, in which case generators that render it slightly brighter than it is score a higher Dice than faithful ones.
 
 \emph{Limitations.} All results are on 30 validation subjects with one training and one sampling seed; the test set has not
 been used. Only glioma data are used, the model is 2D with a 2.5D condition, and the evaluator is itself a segmenter trained on
