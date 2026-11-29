@@ -20,7 +20,7 @@
 1. 冻结 UNet-L1 起点的布朗桥：experiments/2026-11-29-unet-start-bridge/CARD.md（queued），与下一项配对。
 2. 同预算一步 MSE 修正：experiments/2026-11-29-unet-start-one-step/CARD.md（queued）。
 3. 病灶加权（α=5），按修正版 H2 卡片的决定执行。
-4. analysis：评测器有效性检查（真实 FLAIR 人为退化，看 S_eval 指标是否按预期变化）
+4. analysis：已知答案测试（评测器有效性 + 指标灵敏度，约 1 GPU 小时）：experiments/2026-11-29-metric-sensitivity/CARD.md（queued，用户 11-29 批准）
 
 数据与环境：BraTS 2021 tar 与 LPIPS AlexNet 权重已在 cluster 共享目录登记（MACHINES.md）；`main` 预处理完成（300/30/100，最大肿瘤裁剪损失 0）；SelfRDB 独立环境在 `cluster:/public_bme2/bme-cuizhm/maxquan/envs/selfrdb`。
 

@@ -55,6 +55,13 @@ def test_end_to_end(tmp_path):
     assert result["metrics"]["model"]["psnr"]["n"] == 2
     assert "dice" in result["baseline"]["upper_bound_real_flair"]
     assert result["checkpoints"]["model"]["ckpt"] == "last" and "fp_lesions" in result["metrics"]["model"]
+    pert = tmp_path / "perturbed.json"  # known-answer test on the model output (base: model)
+    run("evaluate", "--split", "val", "--steps", "3", "--out", str(pert), "--set", *sets,
+        "eval.perturbations=[{name: m_erase, kind: erase, param: 50, base: model}, {name: m_blur, kind: blur, param: 1, base: model}]",
+        "--smoke", env=env)
+    pr = json.loads(pert.read_text())
+    assert pr["per_subject"]["perturb_m_blur"][0]["subject"] == pr["per_subject"]["model"][0]["subject"]
+    assert pr["per_subject"]["perturb_m_blur"][0]["psnr"] != pr["per_subject"]["model"][0]["psnr"]
     run("compare", "pair", "--a", str(out), "--b", str(out), "--b-key", "identity", "--name", "model_vs_identity",
         "--primary", "psnr:higher", "--noninf", "fp_volume:lower:10%", "--metrics", "empty_slice_false_alarm",
         "--into", str(out), env=env)

@@ -10,6 +10,11 @@ false-positive volume, miss rate, invented and missed lesion counts, lesion dete
 pooled small-lesion recall and empty-slice false alarms as exploratory). The same numbers are
 computed for the identity baseline (output = T2) and S_eval on the real FLAIR (reference).
 Paired comparisons between two result.json files: t2flair.compare.
+
+Known-answer test (analysis card 2026-11-29-metric-sensitivity): eval.perturbations lists perturbations of the
+real FLAIR or of the model output (spec field base: real | model; t2flair.perturb); each becomes a per-subject
+group "perturb_<name>" scored exactly like a model output against the unchanged ground truth. --references-only skips the generator samples, so the identity,
+real-FLAIR and perturbation groups can be evaluated without a trained model.
 """
 import argparse
 import json
@@ -19,7 +24,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from . import artifacts, config
+from . import artifacts, config, perturb
 from .common import device, git_commit, machine, run_path, seg_run
 from .data import load_volume, volume_inputs
 from .metrics import lesion_metrics, mae, psnr, ssim, summarize
@@ -70,6 +75,8 @@ def main():
     parser.add_argument("--out", required=True)
     parser.add_argument("--run-id", default=None)
     parser.add_argument("--smoke", action="store_true")
+    parser.add_argument("--references-only", action="store_true",
+                        help="no generator samples: evaluate identity, real FLAIR and eval.perturbations only")
     args = parser.parse_args()
     cfg = config.from_args(args)
     e = cfg["eval"]
@@ -78,8 +85,8 @@ def main():
     seed = cfg["infer"]["seed"] if args.seed is None else args.seed
     start = time.time()
     dev = device()
-    samples = samples_dir(cfg, split, steps, seed, smoke=args.smoke)
-    if not artifacts.is_complete(samples):
+    samples = None if args.references_only else samples_dir(cfg, split, steps, seed, smoke=args.smoke)
+    if samples is not None and not artifacts.is_complete(samples):
         raise SystemExit("samples not complete: run t2flair.infer with the same split/steps/seed first (%s)" % samples)
     s_eval = load_segmenter(cfg, "s_eval", dev, smoke=args.smoke)
     lp_net = None
@@ -87,29 +94,46 @@ def main():
         import lpips
         lp_net = lpips.LPIPS(net="alex", verbose=False).to(dev).eval()
 
-    rows = {"model": [], "identity": [], "real_flair": []}
+    specs = e.get("perturbations") or []
+    rows = {"identity": [], "real_flair": []} if samples is None else {"model": [], "identity": [], "real_flair": []}
+    rows.update({"perturb_" + spec["name"]: [] for spec in specs})
     lesion_kw = dict(fp_dilate=e["fp_dilate"], small_voxels=e["small_lesion_voxels"], empty_tau=e["empty_slice_tau"],
                      fp_lesion_voxels=e.get("fp_lesion_voxels", 10), gt_lesion_voxels=e.get("gt_lesion_voxels", 50),
                      hd95_empty=e.get("hd95_empty", 373.13))
     thr = cfg["seg"]["threshold"]
-    for subject in load_split(cfg["data"]["splits"], split):
+    subjects = load_split(cfg["data"]["splits"], split)
+    for si, subject in enumerate(subjects):
         inp = volume_inputs(load_volume(cfg["data"]["processed"], subject))
-        with np.load(samples / (subject + ".npz")) as f:
-            pred, z = f["pred"].astype(np.float32), f["z"]
-        if not np.array_equal(z, inp["z"]):
-            raise ValueError("slice index mismatch for %s" % subject)
         gt = inp["target"][:, 0].numpy()
         t2 = inp["source"][:, 0].numpy()
         brain = inp["brain"][:, 0].numpy() > 0
         g = inp["tumor"][:, 0].numpy() > 0
-        for name, image in (("model", pred), ("identity", t2)):
-            row = {"subject": subject, **image_metrics(image, gt, brain, lp_net, dev)}
+        outputs = [("identity", t2, {})]
+        if samples is not None:
+            with np.load(samples / (subject + ".npz")) as f:
+                pred, z = f["pred"].astype(np.float32), f["z"]
+            if not np.array_equal(z, inp["z"]):
+                raise ValueError("slice index mismatch for %s" % subject)
+            outputs.insert(0, ("model", pred, {}))
+        if specs:
+            donor_inp = volume_inputs(load_volume(cfg["data"]["processed"], subjects[(si + 1) % len(subjects)]))
+            donor = (donor_inp["target"][:, 0].numpy(), donor_inp["tumor"][:, 0].numpy() > 0)
+            for k, spec in enumerate(specs):
+                base = spec.get("base", "real")
+                if base == "model" and samples is None:
+                    raise SystemExit("perturbation %s has base: model but --references-only was given" % spec["name"])
+                image, info = perturb.apply(spec, gt if base == "real" else pred, brain, g, donor,
+                                            seed=int(subject[-5:]) * 100 + k)
+                outputs.append(("perturb_" + spec["name"], image, info))
+        for name, image, info in outputs:
+            row = {"subject": subject, **image_metrics(image, gt, brain, lp_net, dev), **info}
             mask = predict_volume(s_eval, torch.from_numpy(image)[:, None], dev, thr)
             row.update(lesion_metrics(mask, g, **lesion_kw))
             rows[name].append(row)
         real = predict_volume(s_eval, inp["target"], dev, thr)
         rows["real_flair"].append({"subject": subject, **lesion_metrics(real, g, **lesion_kw)})
-        print("eval", subject, "psnr %.2f dice %.3f" % (rows["model"][-1]["psnr"], rows["model"][-1]["dice"]), flush=True)
+        first = rows["model" if samples is not None else "identity"][-1]
+        print("eval", subject, "psnr %.2f dice %.3f" % (first["psnr"], first["dice"]), flush=True)
 
     metrics = {name: aggregate(r) for name, r in rows.items()}
     result = {
@@ -121,16 +145,20 @@ def main():
         "eval_set": "main_%s" % split,
         "steps": steps,
         "seed": seed,
-        "checkpoints": {"model": checkpoint_key(run_path(cfg, "model", smoke=args.smoke), ckpt_name(cfg)),
+        "checkpoints": {"model": None if samples is None else checkpoint_key(run_path(cfg, "model", smoke=args.smoke),
+                                                                              ckpt_name(cfg)),
                         "s_eval": cfg["seg"].get("ckpt", "best")},
-        "metrics": {"model": metrics["model"]},
+        "metrics": {} if samples is None else {"model": metrics["model"]},
         "baseline": {"identity_t2": metrics["identity"], "upper_bound_real_flair": metrics["real_flair"]},
         "per_subject": rows,
         "runtime_sec": round(time.time() - start, 1),
         "outputs": "%s:%s ; samples %s:%s ; s_eval %s:%s" % (
-            machine(), run_path(cfg, "model", smoke=args.smoke), machine(), samples,
+            machine(), None if samples is None else run_path(cfg, "model", smoke=args.smoke), machine(), samples,
             machine(), seg_run(cfg, "s_eval", smoke=args.smoke)),
     }
+    if specs:
+        result["perturbations"] = {"specs": specs,
+                                   "metrics": {spec["name"]: metrics["perturb_" + spec["name"]] for spec in specs}}
     if "anchor" in cfg["data"]:
         metadata = json.loads((samples / "meta.json").read_text())
         result["anchor"] = metadata["anchor"]
@@ -142,7 +170,7 @@ def main():
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(result, indent=1))
-    m, b = metrics["model"], metrics["identity"]
+    m, b = metrics.get("model", metrics["identity"]), metrics["identity"]
     print(json.dumps({"psnr": m["psnr"], "dice": m["dice"], "identity_psnr": b["psnr"],
                       "upper_dice": metrics["real_flair"]["dice"]}, indent=1))
 

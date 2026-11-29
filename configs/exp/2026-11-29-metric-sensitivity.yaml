@@ -1,0 +1,18 @@
+# 分析（卡片 experiments/2026-11-29-metric-sensitivity）：已知答案测试，不训练、不生成新样本。
+# 不改 exp，读主干 F1@50k 已有推理缓存（infer.ckpt=step50k）；r_* 改真实 FLAIR（评测器有效性），m_* 改 F1@50k 输出（指标灵敏度）。
+infer:
+  ckpt: step50k
+eval:
+  perturbations:
+    - {name: r_erase,    kind: erase,  param: 50,   base: real}
+    - {name: r_insert,   kind: insert, param: 3000, base: real}
+    - {name: r_blur1,    kind: blur,   param: 1,    base: real}
+    - {name: r_blur2,    kind: blur,   param: 2,    base: real}
+    - {name: r_noise005, kind: noise,  param: 0.05, base: real}
+    - {name: r_noise010, kind: noise,  param: 0.1,  base: real}
+    - {name: m_erase,    kind: erase,  param: 50,   base: model}
+    - {name: m_insert,   kind: insert, param: 3000, base: model}
+    - {name: m_blur1,    kind: blur,   param: 1,    base: model}
+    - {name: m_blur2,    kind: blur,   param: 2,    base: model}
+    - {name: m_noise005, kind: noise,  param: 0.05, base: model}
+    - {name: m_noise010, kind: noise,  param: 0.1,  base: model}

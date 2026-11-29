@@ -64,6 +64,8 @@ python -m t2flair.figures --config configs/trunk.yaml --out experiments/<id>/fig
 
 所有实验都用这一条命令评测，结果才能互相比较。不另写评测脚本。
 
+- 已知答案测试（卡片 2026-11-29-metric-sensitivity）：`eval.perturbations` 列出对真实 FLAIR（base: real）或模型输出（base: model）的改动（src/t2flair/perturb.py），每种生成一个 `perturb_<name>` 组，按同样方式打分，金标准不变；`--references-only` 不读生成样本，只评恒等、真实 FLAIR 和 base: real 的改动。
+
 ## 5. 在集群上执行主干卡片（2026-11-24-trunk-bridge-fm）
 
 项目根：`/public_bme2/bme-cuizhm/maxquan/Projects/medical_data_t2_to_flair`；环境：`/public_bme2/bme-cuizhm/maxquan/envs/t2flair`。登录节点只做 git、下载和 sbatch，单个进程不超过 1 小时；计算全走 Slurm。同时最多 2 个作业、3 张 GPU（bme-cluster）。每一步执行前按 AGENTS.md §8 告知并等确认。
