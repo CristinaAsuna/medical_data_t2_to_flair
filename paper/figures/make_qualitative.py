@@ -135,6 +135,8 @@ def render(path):
 
     d = np.load(path)
     selection = {s["tag"]: s for s in json.loads((PAPER / "data" / "qualitative_selection.json").read_text())}
+    trunk = json.loads((ROOT / "experiments/2026-11-24-trunk-bridge-fm/result.json").read_text())
+    reference = {r["subject"]: r for r in trunk["per_subject"]["real_flair"]}  # S_eval on real FLAIR, same subjects
     labels = [l for l, _ in METHODS]
     f1i = labels.index(F1)
     cols = ["T2 (input)"] + labels + ["FLAIR (reference)"]
@@ -191,11 +193,16 @@ def render(path):
                 s.set_visible(False)
             if row == 0:
                 ax.set_title(cols[j], fontsize=7.5, pad=2.5, fontweight="bold" if cols[j] == F1 else "normal")
-            if 1 <= j <= len(labels):
-                m = selection[tag]["metrics"][labels[j - 1]]
-                tx = 0.97 if rx <= 0.5 and ry > 0.5 else 0.03  # keep the numbers clear of the ROI box
+            if 1 <= j <= len(labels) + 1:
+                m = (selection[tag]["metrics"][labels[j - 1]] if j <= len(labels)
+                     else reference[selection[tag]["subject"]])
+                inset_right, inset_top = rx <= 0.5, ry <= 0.5  # same rule as the inset placement above
+                # the ROI box sits in the opposite corner of the inset, so the free top corner is:
+                text_right = (not inset_right) if inset_top else inset_right
+                tx = 0.97 if text_right else 0.03
                 ax.text(tx, 0.97, "%.2f / %.1fk" % (m["dice"], m["fp_volume"] / 1e3), transform=ax.transAxes,
-                        ha="right" if tx > 0.5 else "left", va="top", fontsize=5.6, color="white")
+                        ha="right" if tx > 0.5 else "left", va="top", fontsize=5.6, color="white",
+                        bbox=dict(boxstyle="square,pad=0.15", fc="black", ec="none", alpha=0.6))
             if j == 0:
                 ax.text(-0.07, 0.0, "(%s) %s" % (tag, name), transform=ax.transAxes, rotation=90, ha="right", va="bottom",
                         fontsize=7.5)

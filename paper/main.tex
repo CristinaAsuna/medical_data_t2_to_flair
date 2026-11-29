@@ -413,7 +413,7 @@ comparable with the 19--31~dB of Table~\ref{tab:lit}.
 \caption{Qualitative comparison on three main\_val subjects selected by a fixed rule on F1 (50k): (a) median Dice, slice
 with the largest tumor; (b) largest false-positive volume, slice with the most invented voxels; (c) largest miss rate, slice
 with the most missed tumor voxels. All generators at 50k updates; the same slice is shown for every method. Upper rows: images
-with a magnified region; numbers give the subject-level Dice / false-positive volume ($10^3$ voxels). Lower rows: absolute error
+with a magnified region; numbers give the subject-level Dice / false-positive volume ($10^3$ voxels); in the reference column, the same evaluator on real FLAIR. Lower rows: absolute error
 to real FLAIR in $[0,1]$ intensity units.}
 \label{fig:qual}
 \end{figure*}}{%
@@ -442,10 +442,13 @@ invented region is (from 7.8k false-positive voxels for pix2pix to 35.3k for Sel
 prevent this error, consistent with H1 being unsupported: the failure is an incomplete fluid suppression that a conditional model
 can produce from any start point.
 
-\emph{Lost structure.} In case (c) the real tumor is only moderately hyperintense on FLAIR. F1 renders it with lower contrast
-than the other generators, and $\Seval$ misses most of it (subject Dice 0.40, the lowest of the five), while the absolute-error map
-shows almost no error inside the tumor. A lesion can thus be lost through a contrast change too small to affect pixel metrics,
-which is the failure image-level evaluation cannot see and the lesion-level protocol is designed to expose.
+\emph{Lost structure, or a missed reference?} Case (c), the subject with the largest F1 miss rate, turns out to be a limit
+of the evaluator rather than of F1. The tumor is only weakly hyperintense on real FLAIR, and $\Seval$ misses most of it on the
+real image itself (subject Dice 0.37, miss rate 0.77; no segmentation on the slice shown). F1 and pix2pix reproduce this weak
+appearance, and the evaluator misses the lesion in exactly the same way (F1: Dice 0.40). UNet-$\ell_1$, F0 and SelfRDB render the
+tumor brighter than it is and are segmented, so a less faithful image scores a higher Dice. A low lesion score must
+therefore be read against the real-FLAIR reference of the same subject, and per-subject differences to that reference, not
+absolute Dice, measure lost structure. This case also motivates the evaluator validity check of Section~\ref{sec:eval}.
 
 % ---------------------------------------------------------------------------------------------
 \subsection{Ablation studies}
@@ -497,7 +500,7 @@ paired statistics and pre-registered endpoints. Applied to five generators train
 that a bridge flow matching model started from T2 comes within 0.01 Dice of the evaluator's result on real FLAIR, that
 image-level metrics rank regression and flow models in opposite orders while their lesion errors are statistically
 indistinguishable, and that a retrained diffusion bridge at equal budget invents more lesions. It also overturned our own
-design hypothesis: starting from T2 instead of noise does not reduce invented lesions, and neither does deterministic sampling. Failure cases show that the dominant invented structure, incomplete suppression of fluid outside the ventricles, is shared by all generators, and that a lesion can be lost through a contrast change too small to register in pixel error.
+design hypothesis: starting from T2 instead of noise does not reduce invented lesions, and neither does deterministic sampling. Failure cases show that the dominant invented structure, incomplete suppression of fluid outside the ventricles, is shared by all generators, and that a low lesion score can come from the evaluator missing a weakly enhancing tumor even on real FLAIR, in which case generators that exaggerate lesion contrast score a higher Dice than faithful ones.
 
 \emph{Limitations.} All results are on 30 validation subjects with one training and one sampling seed; the test set has not
 been used. Only glioma data are used, the model is 2D with a 2.5D condition, and the evaluator is itself a segmenter trained on
