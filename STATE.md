@@ -32,7 +32,7 @@
 - 修正版 H2 作业 4376116（`bme_a10080g`），run_id `2026-11-29-h2-repa-centered-20261129-141248-cluster`，预计启动后约 11–13 小时。Smoke 4375949 通过（1.350 it/s）；完成后在登录节点做 main_val 配对及三项 Holm，卡片结果待用户核对。
 - 误差互补分析（4374018）已核对结案为 `done`：病灶 27/30 例正向、全脑 +0.00727，通过预设门槛。
 - 冻结 UNet-L1 两分支 CPU 验证通过（4374035）；共享初稿作业 4374040 完成，train 2724adace63d（300 例）、val f76c92d8003b（30 例）。初稿 val/train MSE 全脑 7.87×、病灶 12.06×（scratch/eval/unet-start-anchor-50k-diagnostic.json）；待 GPU smoke 确认。
-- 论文已更新为 v2（paper/main.tex）：加入 σ=0 诊断、第一版 H2（缺陷实现）、F0/UNet 误差互补分析；修正版 H2 与 UNet 起点桥标为 running/queued。
+- 论文实验章节已重排为设置→系统对比→可视化与失败案例→消融，并加结论与五维自审（按 third_party/research-paper-writing）；可视化图由 cluster 作业 4379170 从缓存渲染。
 
 ## 搁置的想法
 

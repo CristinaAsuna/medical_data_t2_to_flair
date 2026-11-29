@@ -393,7 +393,7 @@ comparable with the 19--31~dB of Table~\ref{tab:lit}.
 \caption{Synthetic FLAIR on three main\_val subjects chosen by a fixed rule on F1@50k: (a) median Dice, slice with the
 largest tumor; (b) largest false-positive volume, slice with the most invented voxels; (c) largest miss rate, slice with the
 most missed tumor voxels. Cyan: ground-truth tumor; yellow: $\Seval$ segmentation of the image shown. Numbers: subject-level
-Dice and FP volume. Second row of each case: absolute error to real FLAIR.}
+Dice and FP volume (voxels). Second row of each case: absolute error to real FLAIR (0 to 0.5). Selection: paper/data/qualitative\_selection.json.}
 \label{fig:qual}
 \end{figure*}}{%
 \begin{figure*}[t]
@@ -409,7 +409,22 @@ only: a representative case (median Dice) and the two failure types the protocol
 false-positive volume) and lost structure (largest miss rate). The rule is meant to show failures rather than favourable
 examples; the same slices are shown for all methods.
 
-% Observations on Fig. qual are written after the figure is rendered.
+\emph{Representative case.} In case (a) every generator reproduces the large tumor and the CSF suppression, and the
+$\Seval$ masks follow the ground truth. The errors concentrate on the tumor boundary for UNet-$\ell_1$, F0 and F1, while
+pix2pix adds scattered speckle and SelfRDB brightens parts of the lesion and its surroundings, which the evaluator turns into
+1.1k false-positive voxels.
+
+\emph{Invented structure.} Case (b) shows the dominant false-positive mechanism, and it is shared by all methods: a frontal
+region that is hyperintense on T2 but dark on real FLAIR (fluid-like signal outside the ventricles) is rendered bright, and
+$\Seval$ segments it as tumor although no tumor is labelled on this slice. The methods differ only in how bright and large the
+invented region is (from 7.8k false-positive voxels for pix2pix to 35.3k for SelfRDB, 10.9k for F1). Starting from T2 does not
+prevent this error, consistent with H1 being unsupported: the failure is an incomplete fluid suppression that a conditional model
+can produce from any start point.
+
+\emph{Lost structure.} In case (c) the real tumor is only moderately hyperintense on FLAIR. F1 renders it with lower contrast
+than the other generators, and $\Seval$ misses most of it (subject Dice 0.40, the lowest of the five), while the absolute-error map
+shows almost no error inside the tumor. A lesion can thus be lost through a contrast change too small to affect pixel metrics,
+which is the failure image-level evaluation cannot see and the lesion-level protocol is designed to expose.
 
 % ---------------------------------------------------------------------------------------------
 \subsection{Ablation studies}
@@ -461,7 +476,7 @@ paired statistics and pre-registered endpoints. Applied to five generators train
 that a bridge flow matching model started from T2 comes within 0.01 Dice of the evaluator's result on real FLAIR, that
 image-level metrics rank regression and flow models in opposite orders while their lesion errors are statistically
 indistinguishable, and that a retrained diffusion bridge at equal budget invents more lesions. It also overturned our own
-design hypothesis: starting from T2 instead of noise does not reduce invented lesions, and neither does deterministic sampling.
+design hypothesis: starting from T2 instead of noise does not reduce invented lesions, and neither does deterministic sampling. Failure cases show that the dominant invented structure, incomplete suppression of fluid outside the ventricles, is shared by all generators, and that a lesion can be lost through a contrast change too small to register in pixel error.
 
 \emph{Limitations.} All results are on 30 validation subjects with one training and one sampling seed; the test set has not
 been used. Only glioma data are used, the model is 2D with a 2.5D condition, and the evaluator is itself a segmenter trained on
@@ -479,7 +494,7 @@ unchecked (exp.).
 \item \emph{Writing clarity.} Can the method be reproduced? Losses, samplers, budgets and baselines are specified; the
 qualitative selection rule is fixed in code (pass). Terminology: F1@50k vs.\ trunk (80k) is used consistently (pass).
 \item \emph{Experimental strength.} F1 does not beat regression in PSNR and is not better in lesion metrics; it beats pix2pix
-and a budget-matched SelfRDB. Gains over the strongest baseline are absent, which the text states (rev.\ of claims done).
+and a budget-matched SelfRDB. Gains over the strongest baseline are absent, which the text states (rev.\ of claims done). Failure cases are shown for all methods on subjects chosen by a fixed rule (pass).
 \item \emph{Evaluation completeness.} One dataset, 30 validation subjects, one seed; test set unused (exp.). Converged SelfRDB
 and published methods without code are missing (scope). Ablation of $\sigma$ in training is missing (exp., deprioritized).
 \item \emph{Method design soundness.} Re-running H2 after a defective first version could look like forking paths; the
