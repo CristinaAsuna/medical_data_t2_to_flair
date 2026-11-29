@@ -167,7 +167,7 @@ def render(path):
         for j, (img, sg) in enumerate(zip(imgs, segs)):
             ax = fig.add_subplot(gs[row, j])
             view = lambda a: a[y0:y0 + size, x0:x0 + size].T
-            ax.imshow(view(img), cmap="gray", vmin=-1, vmax=1, origin="lower", interpolation="lanczos")
+            ax.imshow(view(img), cmap="gray", vmin=-1, vmax=1, origin="lower", interpolation="none")
             ax.contour(view(gt.astype(float)), levels=[0.5], colors=style.GT_COLOR, linewidths=0.45, origin="lower")
             if sg is not None and sg.any():
                 ax.contour(view(sg.astype(float)), levels=[0.5], colors=style.SEG_COLOR, linewidths=0.45, origin="lower")
@@ -177,7 +177,7 @@ def render(path):
             rx, ry = (cy - y0) / size, (cx - x0) / size  # ROI centre in axes fractions
             ins = ax.inset_axes([0.0 if rx > 0.5 else 0.58, 0.0 if ry > 0.5 else 0.58, 0.42, 0.42])
             sub = lambda a: a[cy - roi_half:cy + roi_half, cx - roi_half:cx + roi_half].T
-            ins.imshow(sub(img), cmap="gray", vmin=-1, vmax=1, origin="lower", interpolation="lanczos")
+            ins.imshow(sub(img), cmap="gray", vmin=-1, vmax=1, origin="lower", interpolation="none")
             ins.contour(sub(gt.astype(float)), levels=[0.5], colors=style.GT_COLOR, linewidths=0.45, origin="lower")
             if sg is not None and sub(sg).any():
                 ins.contour(sub(sg.astype(float)), levels=[0.5], colors=style.SEG_COLOR, linewidths=0.45, origin="lower")
@@ -207,7 +207,7 @@ def render(path):
                 s.set_visible(False)
             if 1 <= j <= len(labels):
                 err = np.abs(imgs[j] - real) / 2
-                im = ax.imshow(err[y0:y0 + size, x0:x0 + size].T, cmap="magma", vmin=0, vmax=0.4, origin="lower")
+                im = ax.imshow(err[y0:y0 + size, x0:x0 + size].T, cmap="magma", vmin=0, vmax=0.4, origin="lower", interpolation="none")
                 ax.contour(gt[y0:y0 + size, x0:x0 + size].T.astype(float), levels=[0.5], colors=style.GT_COLOR,
                            linewidths=0.35, origin="lower")
             elif j == 0:
@@ -227,7 +227,7 @@ def render(path):
                Line2D([], [], color=style.INK, lw=0.7, ls=(0, (2, 1.5)), label="magnified region (inset)")]
     fig.legend(handles=handles, loc="lower center", ncol=3, bbox_to_anchor=(0.52, -0.005), handlelength=1.6,
                columnspacing=1.6, fontsize=7)
-    fig.savefig(PAPER / "figures" / "qualitative.pdf", dpi=400)
+    fig.savefig(PAPER / "figures" / "qualitative.pdf", dpi=300)
     plt.close(fig)
     overview_thumbnails(d)
     print("wrote qualitative.pdf and overview thumbnails")
