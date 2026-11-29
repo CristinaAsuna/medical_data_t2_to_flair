@@ -160,7 +160,7 @@ lesion-level error types rather than a single Dice.
 \node[thumb, above=4.5mm of xt, opacity=0.9] (eps) {\ovthumb{noise}{0.75cm}};
 \node[lbl, right=2pt of eps, anchor=west, text=black!60] {F0 control: start at $\varepsilon\sim\mathcal N(0,I)$};
 \draw[aux] (eps) -- (xt);
-\node[font=\small\bfseries, anchor=north west] at ($(y.north west)+(-0.45,0.95)$) {(a) Synthesis};
+\node[font=\small\bfseries, anchor=north west] at ($(y.west |- eps.north)+(-0.3,0)$) {(a) Synthesis};
 % ---------------- (b) lesion-level evaluation
 \node[op, right=1.25cm of xh] (seval) {frozen $\Seval$\\(trained on real\\FLAIR only)};
 \draw[flow] (xh) -- (seval);
@@ -175,10 +175,10 @@ lesion-level error types rather than a single Dice.
   miss rate, missed lesions\\[2pt]
   \textbf{Image quality}\\[1pt]
   PSNR, SSIM, LPIPS};
-\node[lbl, below=7.5mm of seval, text width=3.6cm] (ref) {same $\Seval$ applied to identity (T2)\\and real FLAIR as reference points};
+\node[lbl, below=7.5mm of seval, text width=4.2cm] (ref) {same $\Seval$ applied to identity (T2)\\and real FLAIR as reference points};
 \draw[aux] (ref) -- (seval);
-\node[font=\small\bfseries, anchor=north west] at ($(seval.north west)+(-0.2,1.55)$) {(b) Lesion-level evaluation};
-\draw[black!25, line width=0.4pt] ($(xh.east)!0.45!(seval.west)+(0,1.7)$) -- ($(xh.east)!0.45!(seval.west)+(0,-1.95)$);
+\node[font=\small\bfseries, anchor=north west] at ($(seval.west |- eps.north)+(-0.1,0)$) {(b) Lesion-level evaluation};
+\draw[black!25, line width=0.4pt] ($(xh.east)!0.45!(seval.west)+(0,1.7)$) -- ($(xh.east)!0.45!(seval.west)+(0,-1.0)$);
 \end{tikzpicture}
 \caption{Overview. (a) F1 transports the source T2 slice $y$ to FLAIR along a Brownian bridge; at every step a UNet,
 conditioned on three adjacent T2 slices, predicts the clean target from $x_t$. The F0 control uses the same network but starts

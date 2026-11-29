@@ -138,7 +138,7 @@ def render(path):
     labels = [l for l, _ in METHODS]
     f1i = labels.index(F1)
     cols = ["T2 (input)"] + labels + ["FLAIR (reference)"]
-    roi_half = 22
+    roi_halves = {"a": 27, "b": 24, "c": 26}  # half-size of the magnified region per case (pixels)
 
     # Layout: per case an image row and an error row; a thin spacer between cases; a legend row at the bottom.
     n = len(CASES)
@@ -159,6 +159,7 @@ def render(path):
             center = roi_center(g(f"seg{f1i}") & ~near, (96, 96))
         else:
             center = roi_center(gt & ~g(f"seg{f1i}"), roi_center(gt, (96, 96)))
+        roi_half = roi_halves[tag]
         cy = min(max(center[0], roi_half), real.shape[0] - roi_half)
         cx = min(max(center[1], roi_half), real.shape[1] - roi_half)
         imgs = [g("t2")] + [g(f"pred{i}") for i in range(len(labels))] + [real]
