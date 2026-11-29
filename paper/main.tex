@@ -133,7 +133,7 @@ lesion-level error types rather than a single Dice.
 \section{Method}
 \label{sec:method}
 
-\IfFileExists{figures/overview/t2.png}{\def\ovthumb#1#2{\includegraphics[width=#2]{figures/overview/#1.png}}}{\def\ovthumb#1#2{\fbox{\parbox[c][#2][c]{#2}{\centering\tiny #1}}}}
+\newcommand{\ovthumb}[2]{\IfFileExists{figures/overview/#1.png}{\includegraphics[width=#2]{figures/overview/#1.png}}{\fbox{\parbox[c][#2][c]{#2}{\centering\tiny #1}}}}
 \begin{figure*}[t]
 \centering
 \begin{tikzpicture}[
