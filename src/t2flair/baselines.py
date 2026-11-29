@@ -4,6 +4,7 @@ method.name (configs/exp/<id>.yaml):
   bridge      F1, Brownian-bridge FM from T2 (trunk; bridge.py)
   noise_fm    F0, the same network and x-prediction loss started from Gaussian noise (bridge.py)
   regression  UNet-L1: the same Generator fed x_t = T2 and t = 0, one forward pass, L1 loss
+  regression_mse  one-pass correction, with a frozen source and MSE endpoint loss
   pix2pix     regression generator + conditional 70x70 PatchGAN (vanilla GAN loss + l1_weight * L1)
 The generator is identical in all of them, so differences come from the training objective only.
 """
@@ -13,7 +14,7 @@ from torch import nn
 
 from . import bridge
 
-METHODS = ("bridge", "noise_fm", "regression", "pix2pix")
+METHODS = ("bridge", "noise_fm", "regression", "regression_mse", "pix2pix")
 
 
 def regress(model, source, cond):
@@ -28,7 +29,7 @@ def generate(model, source, cond, cfg, steps, generator=None):
         return bridge.sample(model, source, cond, steps, cfg["method"]["sigma"], generator)
     if name == "noise_fm":
         return bridge.noise_sample(model, source, cond, steps, generator)
-    if name in ("regression", "pix2pix"):
+    if name in ("regression", "regression_mse", "pix2pix"):
         return regress(model, source, cond).float().clamp(-1, 1)
     raise NotImplementedError("method.name=%s" % name)
 
@@ -54,9 +55,9 @@ def _gan(logits, real):
     return F.binary_cross_entropy_with_logits(logits.float(), torch.full_like(logits.float(), float(real)))
 
 
-def regression_loss(model, batch):
+def regression_loss(model, batch, loss_fn=F.l1_loss):
     pred = regress(model, batch["source"], batch["cond"])
-    return F.l1_loss(pred.float(), batch["target"]), pred
+    return loss_fn(pred.float(), batch["target"]), pred
 
 
 def pix2pix_step(model, disc, opt_d, batch, l1_weight):

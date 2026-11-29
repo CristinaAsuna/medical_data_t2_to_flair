@@ -81,7 +81,7 @@ def load_checkpoint(run, which="best"):
     return torch.load(path, map_location="cpu", weights_only=False)
 
 
-def cache_dir(kind, **key):
+def cache_dir(kind, *, create=True, **key):
     """Directory for a cache identified by kind and key, e.g. cache_dir("latents", data="val", vae="mse", size=256).
 
     The same key always maps to the same directory; check is_complete() before rebuilding it.
@@ -92,6 +92,8 @@ def cache_dir(kind, **key):
         raise ValueError("cache_dir needs at least one key, e.g. data=, model=, size=")
     text = json.dumps(key, sort_keys=True, default=str)
     path = runs_root() / "_cache" / kind / hashlib.sha256(text.encode()).hexdigest()[:12]
+    if not create:
+        return path
     path.mkdir(parents=True, exist_ok=True)
     key_file = path / "key.json"
     if key_file.exists():

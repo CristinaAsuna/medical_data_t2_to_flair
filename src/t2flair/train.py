@@ -11,9 +11,11 @@ import copy
 
 import numpy as np
 import torch
+import torch.nn.functional as F
 from torch.utils.data import DataLoader
 
 from . import artifacts, baselines, bridge, config
+from .anchor import FrozenAnchor
 from .common import JsonlLog, device, infinite, run_path, seed_all, to_device
 from .data import SliceDataset, load_volume, volume_inputs
 from .metrics import psnr
@@ -21,12 +23,12 @@ from .models import Generator, count_params
 from .splits import load_split
 
 
-def val_subset(cfg):
+def val_subset(cfg, anchor_samples=None):
     """Fixed subset: first N val subjects, evenly spaced kept slices."""
     t = cfg["train"]
     out = []
     for subject in load_split(cfg["data"]["splits"], "val")[: t["val_subjects"]]:
-        inp = volume_inputs(load_volume(cfg["data"]["processed"], subject))
+        inp = volume_inputs(load_volume(cfg["data"]["processed"], subject, anchor_samples))
         n = inp["cond"].shape[0]
         pick = np.unique(np.linspace(0, n - 1, t["val_slices_per_subject"]).round().astype(int))
         out.append({k: v[pick] for k, v in inp.items() if k != "z"})
@@ -62,11 +64,16 @@ def main():
     run = run_path(cfg, "model", smoke=args.smoke)
     log = JsonlLog(run / "log.jsonl")
 
-    data = SliceDataset(cfg["data"]["processed"], load_split(cfg["data"]["splits"], "train"), flip=True)
+    anchor = FrozenAnchor(cfg, args.config) if "anchor" in cfg["data"] else None
+    source_train = anchor.samples("train") if anchor else None
+    source_val = anchor.samples("val") if anchor else None
+    data = SliceDataset(cfg["data"]["processed"], load_split(cfg["data"]["splits"], "train"), flip=True,
+                        anchor_samples=source_train)
+    shuffle = torch.Generator().manual_seed(t["seed"]) if anchor else None
     loader = DataLoader(data, batch_size=t["batch_size"], shuffle=True, drop_last=True,
                         num_workers=t["num_workers"], pin_memory=dev.type == "cuda",
-                        persistent_workers=t["num_workers"] > 0)
-    subset = val_subset(cfg)
+                        persistent_workers=t["num_workers"] > 0, generator=shuffle)
+    subset = val_subset(cfg, source_val)
 
     model = Generator(cfg["model"], sample_size=cfg["data"]["crop"]).to(dev)
     ema = copy.deepcopy(model).requires_grad_(False)
@@ -87,6 +94,8 @@ def main():
     step = 0
     if (run / "checkpoints" / "last.pt").exists():
         state = artifacts.load_checkpoint(run, "last")
+        if state.get("anchor") != (anchor.identity if anchor else None):
+            raise ValueError("cannot resume with a different frozen anchor")
         model.load_state_dict(state["model"])
         ema.load_state_dict(state["ema"])
         opt.load_state_dict(state["opt"])
@@ -98,7 +107,8 @@ def main():
             repa.projector.load_state_dict(state["proj"])
         step = state["step"]
         print("resumed from step", step, flush=True)
-    log.write(event="start", step=step, train_slices=len(data), params=count_params(model), device=str(dev))
+    sources = {"anchor": anchor.identity, "anchor_train": source_train.name, "anchor_val": source_val.name} if anchor else {}
+    log.write(event="start", step=step, train_slices=len(data), params=count_params(model), device=str(dev), **sources)
 
     swan = None
     swan_mode = t.get("swanlab")
@@ -110,7 +120,7 @@ def main():
     def checkpoint():
         score = validate(ema, subset, cfg, dev)
         state = {"model": model.state_dict(), "ema": ema.state_dict(), "opt": opt.state_dict(),
-                 "sched": sched.state_dict(), "step": step, "config": cfg}
+                 "sched": sched.state_dict(), "step": step, "config": cfg, **sources}
         if disc is not None:
             state.update(disc=disc.state_dict(), opt_d=opt_d.state_dict())
         if repa is not None:
@@ -131,8 +141,9 @@ def main():
                     loss = bridge.training_loss(model, batch, cfg["method"]["sigma"])
                 elif method == "noise_fm":
                     loss = bridge.noise_training_loss(model, batch)
-                elif method == "regression":
-                    loss, _ = baselines.regression_loss(model, batch)
+                elif method in ("regression", "regression_mse"):
+                    loss_fn = F.mse_loss if method == "regression_mse" else F.l1_loss
+                    loss, _ = baselines.regression_loss(model, batch, loss_fn)
                 else:
                     loss, parts = baselines.pix2pix_step(model, disc, opt_d, batch, cfg["method"].get("l1_weight", 100.0))
                 if repa is not None:

@@ -22,8 +22,8 @@ import torch
 from . import artifacts, config
 from .common import device, git_commit, machine, run_path, seg_run
 from .data import load_volume, volume_inputs
-from .infer import checkpoint_key, ckpt_name, samples_dir
 from .metrics import lesion_metrics, mae, psnr, ssim, summarize
+from .sample_cache import checkpoint_key, ckpt_name, samples_dir
 from .splits import load_split
 from .train_seg import load_segmenter, predict_volume
 
@@ -131,6 +131,14 @@ def main():
             machine(), run_path(cfg, "model", smoke=args.smoke), machine(), samples,
             machine(), seg_run(cfg, "s_eval", smoke=args.smoke)),
     }
+    if "anchor" in cfg["data"]:
+        metadata = json.loads((samples / "meta.json").read_text())
+        result["anchor"] = metadata["anchor"]
+        result["anchor_cache"] = metadata["anchor_cache"]
+        result["anchor_train_cache"] = metadata["anchor_train_cache"]
+        result["sampling"] = {"anchor_nfe": 1, "refiner_nfe": steps,
+                              "cached_anchor_wall_sec": metadata["sampling_wall_sec"],
+                              "subjects_generated": metadata["subjects_generated"]}
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(result, indent=1))

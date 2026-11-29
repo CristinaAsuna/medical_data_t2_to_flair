@@ -8,9 +8,21 @@ from torch.utils.data import Dataset
 KEYS = ("t2", "flair", "brain", "tumor", "keep", "z")
 
 
-def load_volume(processed, subject):
+def load_volume(processed, subject, anchor_samples=None):
     with np.load(Path(processed) / (subject + ".npz")) as f:
-        return {k: f[k] for k in KEYS}
+        vol = {k: f[k] for k in KEYS}
+    if anchor_samples is not None:
+        keep = np.flatnonzero(vol["keep"])
+        with np.load(Path(anchor_samples) / (subject + ".npz")) as sample:
+            if not np.array_equal(sample["z"], vol["z"][keep]):
+                raise ValueError(f"anchor slice index mismatch: {subject}")
+            pred = sample["pred"]
+        if pred.shape != (len(keep), *vol["flair"].shape[1:]):
+            raise ValueError(f"anchor shape mismatch: {subject}")
+        if not np.isfinite(pred).all():
+            raise ValueError(f"nonfinite anchor prediction: {subject}")
+        vol["anchor"] = pred
+    return vol
 
 
 def neighbours(n, k):
@@ -25,9 +37,10 @@ def volume_inputs(vol):
     t2 = vol["t2"].astype(np.float32)
     cond = np.stack([t2[neighbours(n, k)] for k in idx])
     as_t = lambda a: torch.from_numpy(np.ascontiguousarray(a)).float()
+    source = vol["anchor"] if "anchor" in vol else t2[idx]
     return {
         "cond": as_t(cond),
-        "source": as_t(t2[idx][:, None]),
+        "source": as_t(source[:, None]),
         "target": as_t(vol["flair"][idx].astype(np.float32)[:, None]),
         "brain": as_t(vol["brain"][idx][:, None]),
         "tumor": as_t(vol["tumor"][idx][:, None]),
@@ -39,25 +52,30 @@ class SliceDataset(Dataset):
     """Every kept slice of the given subjects, held in memory.
 
     Item: cond (3,H,W) = T2 slices z-1,z,z+1; source (1,H,W) = T2 at z; target = FLAIR at z;
-    brain, tumor (1,H,W) masks. flip=True applies the same random horizontal flip to all.
+    brain, tumor (1,H,W) masks. A cached anchor replaces source when supplied.
+    flip=True applies the same random horizontal flip to all.
     """
 
-    def __init__(self, processed, subjects, flip=False):
-        self.vols = [load_volume(processed, s) for s in subjects]
+    def __init__(self, processed, subjects, flip=False, anchor_samples=None):
         self.subjects = list(subjects)
-        self.index = [(v, int(k)) for v, vol in enumerate(self.vols) for k in np.flatnonzero(vol["keep"])]
+        self.vols = [load_volume(processed, s, anchor_samples) for s in self.subjects]
+        self.index = [
+            (v, int(k), offset)
+            for v, vol in enumerate(self.vols)
+            for offset, k in enumerate(np.flatnonzero(vol["keep"]))
+        ]
         self.flip = flip
 
     def __len__(self):
         return len(self.index)
 
     def __getitem__(self, i):
-        v, k = self.index[i]
+        v, k, offset = self.index[i]
         vol = self.vols[v]
         n = vol["t2"].shape[0]
         item = {
             "cond": vol["t2"][neighbours(n, k)],
-            "source": vol["t2"][k][None],
+            "source": (vol["anchor"][offset] if "anchor" in vol else vol["t2"][k])[None],
             "target": vol["flair"][k][None],
             "brain": vol["brain"][k][None],
             "tumor": vol["tumor"][k][None],

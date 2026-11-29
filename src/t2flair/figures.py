@@ -11,7 +11,7 @@ import numpy as np
 from . import config
 from .common import run_path
 from .data import load_volume, volume_inputs
-from .infer import samples_dir
+from .sample_cache import samples_dir
 from .splits import load_split
 
 
@@ -47,7 +47,8 @@ def val_samples(cfg, samples, out, n_subjects=3):
         tumor = inp["tumor"][:, 0].numpy()
         k = int(tumor.reshape(tumor.shape[0], -1).sum(1).argmax())  # slice with the largest tumor area
         t2, gt, p = inp["source"][k, 0].numpy(), inp["target"][k, 0].numpy(), pred[k]
-        panels = [(t2, "T2 (input)"), (gt, "FLAIR (real)"), (p, "FLAIR (F1)"), (np.abs(p - gt) / 2, "|error|")]
+        label = "FLAIR (refined)" if "anchor" in cfg["data"] else "FLAIR (F1)"
+        panels = [(t2, "T2 (input)"), (gt, "FLAIR (real)"), (p, label), (np.abs(p - gt) / 2, "|error|")]
         for ax, (img, title) in zip(row, panels):
             ax.imshow(img.T, cmap="magma" if title == "|error|" else "gray", origin="lower",
                       vmin=0 if title == "|error|" else -1, vmax=0.5 if title == "|error|" else 1)
