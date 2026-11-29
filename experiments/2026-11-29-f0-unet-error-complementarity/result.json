@@ -1,0 +1,82 @@
+{
+  "exp": "2026-11-29-f0-unet-error-complementarity",
+  "commit": "09dd0ae4f31d619caefc4aa961be3505ce9e4b95",
+  "run_id": "2026-11-29-f0-unet-error-complementarity-20261129-095714-cluster",
+  "job_id": "4374018",
+  "config": "configs/trunk.yaml",
+  "eval_set": "main_val",
+  "metrics": {
+    "brain": {
+      "mean": 0.007267270129316278,
+      "median": 0.007353294674916128,
+      "positive": 26,
+      "n": 30,
+      "ci95": [
+        0.0034630392061978737,
+        0.011073175779822544
+      ]
+    },
+    "lesion": {
+      "mean": 0.013066806156315698,
+      "median": 0.012381440014039836,
+      "positive": 27,
+      "n": 30,
+      "ci95": [
+        0.005971652293927905,
+        0.020759882160417388
+      ]
+    },
+    "nonlesion_brain": {
+      "mean": 0.006700125032111156,
+      "median": 0.007041288587656323,
+      "positive": 26,
+      "n": 30,
+      "ci95": [
+        0.002958786813792687,
+        0.010361373647104856
+      ]
+    }
+  },
+  "baseline": {
+    "unet_l1": {
+      "cache": "cluster:/public_bme2/bme-cuizhm/maxquan/Projects/medical_data_t2_to_flair/runs/_cache/samples/f76c92d8003b",
+      "key": {
+        "ckpt": "last",
+        "ckpt_step": 50000,
+        "exp": "2026-11-26-baseline-unet-l1",
+        "seed": 0,
+        "sigma": 0.5,
+        "smoke": false,
+        "split": "val",
+        "steps": 1
+      },
+      "evaluation": "experiments/2026-11-26-baseline-unet-l1/result.json",
+      "commit": "4d0e68d",
+      "config": "configs/exp/2026-11-26-baseline-unet-l1.yaml",
+      "run_id": "2026-11-26-baseline-unet-l1-20261126-102128-cluster"
+    }
+  },
+  "comparison_source": {
+    "f0": {
+      "cache": "cluster:/public_bme2/bme-cuizhm/maxquan/Projects/medical_data_t2_to_flair/runs/_cache/samples/bb9dde479d59",
+      "key": {
+        "ckpt": "last",
+        "ckpt_step": 50000,
+        "exp": "2026-11-28-f0-noise-start",
+        "seed": 0,
+        "sigma": 0.0,
+        "smoke": false,
+        "split": "val",
+        "steps": 50
+      },
+      "evaluation": "experiments/2026-11-28-f0-noise-start/result.json",
+      "commit": "ae02460",
+      "config": "configs/exp/2026-11-28-f0-noise-start.yaml",
+      "run_id": "2026-11-28-f0-noise-start-20261128-100119-cluster"
+    }
+  },
+  "processed": "cluster:/public_bme/home/maxquan/Datasets/Data/brats2021/processed/main",
+  "decision_passes": true,
+  "runtime_sec": 8.9,
+  "outputs": "cluster:/public_bme2/bme-cuizhm/maxquan/Projects/medical_data_t2_to_flair/runs/2026-11-29-f0-unet-error-complementarity/2026-11-29-f0-unet-error-complementarity-20261129-095714-cluster (code snapshot)"
+}

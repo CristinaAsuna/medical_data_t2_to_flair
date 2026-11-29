@@ -13,13 +13,12 @@
 
 ## 当前唯一问题
 
-H2：F1 加 S_train 病灶感知表征对齐后，漏检率（主终点）与假阳性体积（+10% 非劣效）怎么变？→ 卡片：experiments/2026-11-28-h2-strain-repa/CARD.md（running）
+F0 的修正方向能否降低 UNet-L1 在病灶与全脑的 MSE？→ 卡片：experiments/2026-11-29-f0-unet-error-complementarity/CARD.md（已出结果，待核对结案）
 
 ## 排队（最多 5 项）
 
-1. 先用缓存分析 F0 与 UNet-L1 的误差互补性，卡片 experiments/2026-11-29-f0-unet-error-complementarity/CARD.md（queued）。
-2. 有互补信号则设计从回归结果出发的残差生成对照；否则回到 H2 卡片排队的病灶加权（α=5）。
-3. analysis：评测器有效性检查（真实 FLAIR 人为退化，看 S_eval 指标是否按预期变化）
+1. 优先设计从冻结 UNet-L1 输出出发的残差生成对照，待开卡；病灶加权（α=5）保留排队。
+2. analysis：评测器有效性检查（真实 FLAIR 人为退化，看 S_eval 指标是否按预期变化）
 
 数据与环境：BraTS 2021 tar 与 LPIPS AlexNet 权重已在 cluster 共享目录登记（MACHINES.md）；`main` 预处理完成（300/30/100，最大肿瘤裁剪损失 0）；SelfRDB 独立环境在 `cluster:/public_bme2/bme-cuizhm/maxquan/envs/selfrdb`。
 
@@ -27,7 +26,8 @@ H2：F1 加 S_train 病灶感知表征对齐后，漏检率（主终点）与假
 
 - 四张初始卡片（F1、UNet-L1、pix2pix、SelfRDB）均已核对结案为 `done`，`trunk-v1` 已锁定。
 - 已生成四项实验的 `tools/project.py audit` 清单，待用户确认后按需清理冗余产物。
-- F0 消融（4369469）与 F1 σ=0 诊断（4371904）均已结案。H2 作业 4372417 于 11-29 09:30 CST 完成，main_val 两项预设门槛均未通过；结果待登记和结案核对。新分析卡已建，待批准判据与 CPU 作业；main_test 继续冻结。
+- F0 消融（4369469）与 F1 σ=0 诊断（4371904）均已结案。H2 作业 4372417 于 11-29 09:30 CST 完成，main_val 两项预设门槛均未通过；结果待登记和结案核对。main_test 继续冻结。
+- 无训练分析作业 4374018 已完成，病灶 27/30 例正向、全脑 +0.00727，通过预设门槛，待核对结案，run_id `2026-11-29-f0-unet-error-complementarity-20261129-095714-cluster`；读取 main_val 的两组缓存和真实 FLAIR 掩膜。
 - 论文已更新为 v1（paper/main.tex）：填入五个模型的 main_val 结果与配对比较，H1 作阴性结果，贡献收窄为评测协议与 H2。
 
 ## 搁置的想法
