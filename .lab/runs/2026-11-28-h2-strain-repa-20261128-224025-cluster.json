@@ -10,8 +10,9 @@
   "command": "sbatch -p bme_a10080g --gres=gpu:NVIDIAA10080GBPCIe:1 -t 24:00:00 -J h2-repa tools/jobs/gpu.sbatch train+infer+eval+compare+holm+figures",
   "commit": "6942c7a3a1c1ac67ca6b6e222a336701321166da",
   "started": "2026-11-28T22:40:31",
-  "ended": null,
-  "status": "running",
+  "ended": "2026-11-29T13:48:04",
+  "status": "done",
   "job": null,
-  "note": null
+  "note": "Slurm 4372417 completed; first H2 card and paired results in a51583d",
+  "outputs": "cluster:/public_bme2/bme-cuizhm/maxquan/Projects/medical_data_t2_to_flair/runs/2026-11-28-h2-strain-repa/"
 }
