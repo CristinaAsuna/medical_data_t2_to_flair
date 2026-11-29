@@ -133,6 +133,7 @@ lesion-level error types rather than a single Dice.
 \section{Method}
 \label{sec:method}
 
+\IfFileExists{figures/overview/t2.png}{\def\ovthumb#1#2{\includegraphics[width=#2]{figures/overview/#1.png}}}{\def\ovthumb#1#2{\fbox{\parbox[c][#2][c]{#2}{\centering\tiny #1}}}}
 \begin{figure*}[t]
 \centering
 \begin{tikzpicture}[
@@ -144,11 +145,11 @@ lesion-level error types rather than a single Dice.
   aux/.style={->, draw=black!45, dashed}]
 \def\tw{1.5cm}
 % ---------------- (a) synthesis
-\node[thumb] (y) {\includegraphics[width=\tw]{figures/overview/t2.png}};
+\node[thumb] (y) {\ovthumb{t2}{\tw}};
 \node[lbl, below=1pt of y] {T2 slice $y$ ($t{=}0$)};
-\node[thumb, right=1.55cm of y] (xt) {\includegraphics[width=\tw]{figures/overview/xt.png}};
+\node[thumb, right=1.55cm of y] (xt) {\ovthumb{xt}{\tw}};
 \node[lbl, below=1pt of xt] {$x_t$ on the bridge};
-\node[thumb, right=1.55cm of xt] (xh) {\includegraphics[width=\tw]{figures/overview/f1.png}};
+\node[thumb, right=1.55cm of xt] (xh) {\ovthumb{f1}{\tw}};
 \node[lbl, below=1pt of xh] {synthetic FLAIR $\hat x$};
 \draw[flow] (y) -- node[above, lbl]{start at\\source} (xt);
 \draw[flow] (xt) -- node[above, lbl]{$K{=}50$ bridge\\steps, Eq.~\eqref{eq:sampler}} (xh);
@@ -156,14 +157,14 @@ lesion-level error types rather than a single Dice.
 \node[lbl, left=3mm of net, anchor=east] (c) {condition $c$:\\T2 slices $z{-}1, z, z{+}1$};
 \draw[aux] (c) -- (net);
 \draw[aux] (net) -- (xt);
-\node[thumb, above=4.5mm of xt, opacity=0.9] (eps) {\includegraphics[width=0.75cm]{figures/overview/noise.png}};
+\node[thumb, above=4.5mm of xt, opacity=0.9] (eps) {\ovthumb{noise}{0.75cm}};
 \node[lbl, right=2pt of eps, anchor=west, text=black!60] {F0 control: start at $\varepsilon\sim\mathcal N(0,I)$};
 \draw[aux] (eps) -- (xt);
 \node[font=\small\bfseries, anchor=north west] at ($(y.north west)+(-0.45,0.95)$) {(a) Synthesis};
 % ---------------- (b) lesion-level evaluation
 \node[op, right=1.25cm of xh] (seval) {frozen $\Seval$\\(trained on real\\FLAIR only)};
 \draw[flow] (xh) -- (seval);
-\node[thumb, right=1.0cm of seval] (seg) {\includegraphics[width=\tw]{figures/overview/seg.png}};
+\node[thumb, right=1.0cm of seval] (seg) {\ovthumb{seg}{\tw}};
 \node[lbl, below=1pt of seg] {mask $P$ vs.\ tumor $G$};
 \draw[flow] (seval) -- (seg);
 \node[align=left, right=3mm of seg, font=\scriptsize, text width=2.55cm] (m) {%
