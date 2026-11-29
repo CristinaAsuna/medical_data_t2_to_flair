@@ -28,7 +28,7 @@ F0 的修正方向能否降低 UNet-L1 在病灶与全脑的 MSE？→ 卡片：
 
 - 四张初始卡片（F1、UNet-L1、pix2pix、SelfRDB）均已核对结案为 `done`，`trunk-v1` 已锁定。
 - 已生成四项实验的 `tools/project.py audit` 清单，待用户确认后按需清理冗余产物。
-- F0 消融（4369469）与 F1 σ=0 诊断（4371904）均已结案。H2 作业 4372417 于 11-29 09:30 CST 完成，main_val 两项预设门槛均未通过；结果待登记和结案核对。main_test 继续冻结。
+- F0 消融（4369469）与 F1 σ=0 诊断（4371904）均已结案。第一版 H2（4372417）已登记结果并标为 `done`，待用户核对；中心化修正版 `2026-11-29-h2-repa-centered` 待验证。main_test 继续冻结。
 - 无训练分析作业 4374018 已完成，病灶 27/30 例正向、全脑 +0.00727，通过预设门槛，待核对结案，run_id `2026-11-29-f0-unet-error-complementarity-20261129-095714-cluster`；读取 main_val 的两组缓存和真实 FLAIR 掩膜。
 - 冻结 UNet-L1 两分支 CPU 验证通过（4374035）；共享初稿作业 4374040 完成，train 2724adace63d（300 例）、val f76c92d8003b（30 例）。初稿 val/train MSE 全脑 7.87×、病灶 12.06×（scratch/eval/unet-start-anchor-50k-diagnostic.json）；待 GPU smoke 确认。
 - 论文已更新为 v1（paper/main.tex）：填入五个模型的 main_val 结果与配对比较，H1 作阴性结果，贡献收窄为评测协议与 H2。

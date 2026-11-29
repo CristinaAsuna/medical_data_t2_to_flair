@@ -10,7 +10,7 @@
 | 2026-11-27-baseline-selfrdb | ablation | SelfRDB 相对 F1 及两条基线的病灶与图像指标 | 决定如何报告外部桥模型的病灶 Dice | done | Dice 0.7815，比 F1@50k 低 0.0377（p=7e-5） | [卡片](experiments/2026-11-27-baseline-selfrdb/CARD.md) |
 | 2026-11-28-f0-noise-start | ablation | 同网络同 50k 步只把起点换成噪声，F1@50k 相对 F0 的假阳性体积（H1） | H1 成立则保留贡献 2；否则删去，F0 作阴性结果 | done | H1不成立：F1−F0 假阳 +316（p=0.045），F0 LPIPS 0.0737 | [卡片](experiments/2026-11-28-f0-noise-start/CARD.md) |
 | 2026-11-28-f1-sigma0-ode | ablation | F1@50k 推理改 σ=0 确定性 ODE 的假阳性体积与 LPIPS | 决定是否补小 σ 训练或直接进 H2 | done | 假阳暴涨至 3685（+2455），LPIPS 0.109，直接进 H2 | [卡片](experiments/2026-11-28-f1-sigma0-ode/CARD.md) |
-| 2026-11-28-h2-strain-repa | ablation | F1 加 S_train 表征对齐后漏检率（H2）相对 F1@50k 降多少，假阳性体积是否非劣 | H2 成立则开 UNet-L1 对照；否则改用病灶加权检验 H2 | running | smoke 1.34 it/s，4372417 跑 50k+评测 | [卡片](experiments/2026-11-28-h2-strain-repa/CARD.md) |
+| 2026-11-28-h2-strain-repa | ablation | F1 加 S_train 表征对齐后漏检率（H2）相对 F1@50k 降多少，假阳性体积是否非劣 | H2 成立则开 UNet-L1 对照；否则改用病灶加权检验 H2 | done | 4372417 未达两项门槛，对齐信号近乎为空，修正版见 2026-11-29-h2-repa-centered | [卡片](experiments/2026-11-28-h2-strain-repa/CARD.md) |
 | 2026-11-29-f0-unet-error-complementarity | analysis | F0 的修正方向能否降低 UNet-L1 在脑区及病灶的误差 | 有互补信号则设计残差生成对照，否则回到病灶加权 | running | 病灶 27/30 正向，全脑 +0.00727，通过 | [卡片](experiments/2026-11-29-f0-unet-error-complementarity/CARD.md) |
 | 2026-11-29-unet-start-bridge | ablation | 从冻结 UNet-L1 初稿起步的桥能否超过直接回归与同预算一步修正 | PSNR 优效且有额外 LPIPS 收益则复核多步，否则优先一步或原基线 | queued | 共享初稿通过（4374040），待 smoke | [卡片](experiments/2026-11-29-unet-start-bridge/CARD.md) |
 | 2026-11-29-unet-start-one-step | ablation | 共享冻结初稿与 50k 步预算，一步 MSE 修正能否改善 PSNR | 优效则作为低开销方案，否则保留原基线并按多步门槛判断 | queued | 共享初稿通过（4374040），待 smoke | [卡片](experiments/2026-11-29-unet-start-one-step/CARD.md) |
