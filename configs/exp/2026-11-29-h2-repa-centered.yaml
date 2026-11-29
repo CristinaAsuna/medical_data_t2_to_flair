@@ -1,0 +1,9 @@
+# H2 修正版（卡片 experiments/2026-11-29-h2-repa-centered）：与 2026-11-28-h2-strain-repa 只差老师特征的实例中心化。
+exp: 2026-11-29-h2-repa-centered
+train:
+  repa:
+    teacher: s_train        # 共享的 S_train（BasicUNet，seed 1，last.pt，冻结）读真实 FLAIR；绝不用 S_eval
+    teacher_level: 3        # BasicUNet down_3：24×24×128
+    gen_level: 3            # 生成器 down_blocks[3] 输出：24×24×512
+    weight: 0.5             # λ，与第一版相同
+    teacher_center: true    # 唯一改动：每个样本、每个通道减去空间均值

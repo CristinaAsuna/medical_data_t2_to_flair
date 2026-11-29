@@ -14,3 +14,4 @@
 | 2026-11-29-f0-unet-error-complementarity | analysis | F0 的修正方向能否降低 UNet-L1 在脑区及病灶的误差 | 有互补信号则设计残差生成对照，否则回到病灶加权 | running | 病灶 27/30 正向，全脑 +0.00727，通过 | [卡片](experiments/2026-11-29-f0-unet-error-complementarity/CARD.md) |
 | 2026-11-29-unet-start-bridge | ablation | 从冻结 UNet-L1 初稿起步的桥能否超过直接回归与同预算一步修正 | PSNR 优效且有额外 LPIPS 收益则复核多步，否则优先一步或原基线 | queued | 共享初稿通过（4374040），待 smoke | [卡片](experiments/2026-11-29-unet-start-bridge/CARD.md) |
 | 2026-11-29-unet-start-one-step | ablation | 共享冻结初稿与 50k 步预算，一步 MSE 修正能否改善 PSNR | 优效则作为低开销方案，否则保留原基线并按多步门槛判断 | queued | 共享初稿通过（4374040），待 smoke | [卡片](experiments/2026-11-29-unet-start-one-step/CARD.md) |
+| 2026-11-29-h2-repa-centered | ablation | 老师特征中心化后（修第一版缺陷），F1+对齐的漏检率（H2）相对 F1@50k 降多少 | H2 成立则开 UNet-L1 对照；否则对齐路线中止，改病灶加权 | queued | 待运行 | [卡片](experiments/2026-11-29-h2-repa-centered/CARD.md) |

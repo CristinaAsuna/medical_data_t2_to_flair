@@ -131,6 +131,18 @@ def test_repa_alignment_trains_projector_and_generator_only():
         Aligner(model, teacher, {"teacher": "s_eval"}, cfg_model, torch.device("cpu"), 32)
 
 
+def test_repa_centering_removes_the_trivial_mean_direction():
+    """The flaw of the first H2 run: positive teacher features let a constant direction score high cosine.
+    After instance centering the same constant direction scores about zero, so alignment must carry content."""
+    from t2flair.repa import center
+    g = torch.Generator().manual_seed(0)
+    z = torch.nn.functional.leaky_relu(torch.randn(4, 128, 24, 24, generator=g) + 1.0, 0.1)  # mostly positive
+    const = torch.ones_like(z)
+    assert torch.nn.functional.cosine_similarity(const, z, dim=1).mean() > 0.7
+    assert torch.nn.functional.cosine_similarity(const, center(z), dim=1).mean().abs() < 0.05
+    assert torch.allclose(center(z).mean(dim=(2, 3)), torch.zeros(4, 128), atol=1e-5)
+
+
 def test_image_metrics():
     gt = np.random.default_rng(0).uniform(-1, 1, (3, 32, 32))
     mask = np.ones_like(gt, dtype=bool)

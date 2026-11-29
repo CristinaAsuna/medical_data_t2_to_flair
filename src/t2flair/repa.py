@@ -5,10 +5,20 @@ generator (captured by a forward hook on model.net.down_blocks[gen_level]) to th
 is 1 - mean per-position cosine similarity. The teacher is S_train (trained on real FLAIR of main_train only),
 never S_eval, so the evaluator stays independent of training. Config (train.repa):
   teacher: s_train   teacher_level: 3 (BasicUNet down_3, H/8)   gen_level: 3   weight: 0.5
+  teacher_center: false (card 2026-11-29-h2-repa-centered sets true)
+BasicUNet features follow a LeakyReLU and are almost all positive, so any two such vectors already have a high
+cosine similarity: a projector that outputs the mean direction scores 1 - cos of about 0.03 without carrying
+lesion information (the first H2 run). teacher_center subtracts each channel's spatial mean per sample, so the
+per-position vectors are mixed in sign and the cosine measures where the features differ, not their offset.
 """
 import torch
 import torch.nn.functional as F
 from torch import nn
+
+
+def center(z):
+    """Subtract each channel's spatial mean, per sample (instance centering)."""
+    return z - z.mean(dim=(2, 3), keepdim=True)
 
 
 def teacher_features(net, x, level):
@@ -44,6 +54,7 @@ class Aligner:
         self.teacher = teacher.eval().requires_grad_(False)
         self.teacher_level = int(cfg_repa.get("teacher_level", 3))
         self.weight = float(cfg_repa.get("weight", 0.5))
+        self.center = bool(cfg_repa.get("teacher_center", False))
         gen_level = int(cfg_repa.get("gen_level", 3))
         c_in = cfg_model["base_channels"] * cfg_model["channel_mult"][gen_level]
         with torch.no_grad():
@@ -66,5 +77,7 @@ class Aligner:
             z = teacher_features(self.teacher, target.float(), self.teacher_level).float()
             if z.shape[-2:] != h.shape[-2:]:
                 z = F.adaptive_avg_pool2d(z, h.shape[-2:])
+            if self.center:
+                z = center(z)
         p = self.projector(h.float())
         return 1.0 - F.cosine_similarity(p, z, dim=1).mean()
