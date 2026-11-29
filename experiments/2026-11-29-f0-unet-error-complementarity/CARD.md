@@ -1,6 +1,6 @@
 # 2026-11-29-f0-unet-error-complementarity
 
-类型：analysis　状态：running
+类型：analysis　状态：done（2026-11-29 核对 result.json 与结论一致后结案）
 
 ## 问题
 在 main_val 的同 30 例上，F0 的输出相对 UNet-L1 的变化方向，能否在病灶内及全脑降低 UNet-L1 的像素均方误差？
