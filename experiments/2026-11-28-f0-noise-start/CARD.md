@@ -29,7 +29,7 @@ F0 对 UNet-L1、pix2pix 的比较及其余指标均为探索性。
 1×A100 80G（bme_a10080g）。网络与 F1 相同，按 1.36 it/s 计 50k 步约 10.2 h，推理与评测约 1 h，合计约 12 GPU 小时。存储上限 5 GB。超过 18 h、出现 NaN 或 val_psnr 在 20k 步仍不比恒等基线高 3 dB 就停下来问。
 
 ## 要保存的产物
-result.json；figures/val_samples.png；figures/train_curve.png；runs/<id>/model/{checkpoints/{last,best}.pt,swanlog/}；main_val 推理缓存（50 步，seed 0）。
+result.json；figures/val_samples.png；figures/train_curve.png；runs/<id>/model/checkpoints/last.pt 和 best.pt（last.pt 为正式评测检查点，D-006）、runs/<id>/model/swanlog/；main_val 推理缓存（50 步，seed 0）。
 
 ## 结果
 作业 4369469 在 main_val 30 例完成（50k 步，总耗时 10.76h，1.9G，含本地 swanlog）。F0 为 PSNR 19.062 dB、SSIM 0.6270、LPIPS 0.0737、Dice 0.8284、假阳性体积 914.0、编造病灶 1.133、漏检率 0.2112。
