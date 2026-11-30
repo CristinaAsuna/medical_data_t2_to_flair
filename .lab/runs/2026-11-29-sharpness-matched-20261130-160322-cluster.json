@@ -10,8 +10,9 @@
   "command": "sbatch --hold --parsable -p bme_gpu --gres=gpu:NVIDIAA100-PCIE-40GB:1 -t 03:00:00 -J t2f-sharpness tools/jobs/gpu.sbatch \"scratch/eval/sharpness-matched-job.py\"",
   "commit": "a25a7be692c15d0e20816013ab4dd557b4afb5eb",
   "started": "2026-11-30T16:03:26",
-  "ended": null,
-  "status": "running",
+  "ended": "2026-11-30T17:35:01",
+  "status": "done",
   "job": "4381519",
-  "note": null
+  "note": null,
+  "outputs": "cluster:/public_bme2/bme-cuizhm/maxquan/Projects/medical_data_t2_to_flair/experiments/2026-11-29-sharpness-matched/result.json"
 }
