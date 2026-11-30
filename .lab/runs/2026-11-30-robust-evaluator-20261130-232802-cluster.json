@@ -1,0 +1,17 @@
+{
+  "run_id": "2026-11-30-robust-evaluator-20261130-232802-cluster",
+  "exp": "2026-11-30-robust-evaluator",
+  "repo": "medical_data_t2_to_flair",
+  "project": ".",
+  "machine": "cluster",
+  "host": "bme_login1",
+  "run_dir": "/public_bme2/bme-cuizhm/maxquan/Projects/medical_data_t2_to_flair/runs/2026-11-30-robust-evaluator/2026-11-30-robust-evaluator-20261130-232802-cluster",
+  "code_dir": "/public_bme2/bme-cuizhm/maxquan/Projects/medical_data_t2_to_flair/runs/2026-11-30-robust-evaluator/2026-11-30-robust-evaluator-20261130-232802-cluster/code",
+  "command": "sbatch --hold -p bme_a10080g --gres=gpu:NVIDIAA10080GBPCIe:1 -N 1 -n 8 --mem=96G -t 06:00:00 -J t2f-robust-eval; sequential t2flair CLI: train_seg --config configs/trunk.yaml --exp configs/exp/2026-11-30-robust-evaluator.yaml --role s_eval_robust evaluate --config configs/trunk.yaml --exp configs/exp/2026-11-30-robust-evaluator.yaml --split val --references-only --out experiments/2026-11-30-robust-evaluator/result.json --run-id <this job lab record> evaluate --config configs/trunk.yaml --exp configs/exp/2026-11-30-robust-evaluator.yaml --split val --references-only --set eval.segmenter=s_eval --out scratch/eval/robust_evaluator_old.json",
+  "commit": "0f1474edcfa16bbd6508b28f59ef729dca3c6e0f",
+  "started": "2026-11-30T23:28:07",
+  "ended": null,
+  "status": "running",
+  "job": "4382919",
+  "note": "Free A100; held until its run ID is registered; training log checked for non-finite values before either reference evaluation"
+}
