@@ -1,0 +1,13 @@
+{
+ "exp": "2026-11-29-h2-repa-centered",
+ "status": "stopped",
+ "stop_reason": "Slurm job 4376116 cancelled at about step 38.6k (2026-11-29 22:14); user decided on 2026-11-30 not to resume and not to evaluate",
+ "commit": "8ab2fc0",
+ "run_id": "2026-11-29-h2-repa-centered-20261129-141248-cluster",
+ "config": "configs/exp/2026-11-29-h2-repa-centered.yaml",
+ "eval_set": null,
+ "metrics": {},
+ "baseline": null,
+ "runtime_sec": null,
+ "outputs": "cluster:/public_bme2/bme-cuizhm/maxquan/Projects/medical_data_t2_to_flair/runs/2026-11-29-h2-repa-centered/2026-11-29-h2-repa-centered-20261129-141248-cluster (partial training only, no samples)"
+}

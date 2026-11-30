@@ -13,13 +13,13 @@
 
 ## 当前唯一问题
 
-老师特征中心化后的 F1+对齐能否降低漏检率并满足假阳性非劣效？→ 卡片：experiments/2026-11-29-h2-repa-centered/CARD.md（running）。
+暂无进行中的卡片。待用户决定：加固评测器（抗模糊 S_eval、扩大开发集，需记入 DECISIONS），两张分析卡（已知答案、清晰度匹配）都指向这一步。
 
 ## 排队（最多 5 项）
 
 1. 冻结 UNet-L1 起点的布朗桥：experiments/2026-11-29-unet-start-bridge/CARD.md（queued），与下一项配对。
 2. 同预算一步 MSE 修正：experiments/2026-11-29-unet-start-one-step/CARD.md（queued）。
-3. 病灶加权（α=5），按修正版 H2 卡片的决定执行。
+3. 病灶加权（α=5）检验 H2（修正版对齐已停止，对齐路线中止）。
 4. analysis：已知答案测试：experiments/2026-11-29-metric-sensitivity/CARD.md（4379360 已跑完，结果待填；V3 模糊未通过）
 
 数据与环境：BraTS 2021 tar 与 LPIPS AlexNet 权重已在 cluster 共享目录登记（MACHINES.md）；`main` 预处理完成（300/30/100，最大肿瘤裁剪损失 0）；SelfRDB 独立环境在 `cluster:/public_bme2/bme-cuizhm/maxquan/envs/selfrdb`。
@@ -28,7 +28,7 @@
 
 - 已生成四项实验的 `tools/project.py audit` 清单，待用户确认后按需清理冗余产物。
 - F0 消融（4369469）与 F1 σ=0 诊断（4371904）均已结案。第一版 H2（4372417）已登记结果并标为 `done`，待用户核对。main_test 继续冻结。
-- 修正版 H2 作业 4376116（`bme_a10080g`），run_id `2026-11-29-h2-repa-centered-20261129-141248-cluster`，预计启动后约 11–13 小时。Smoke 4375949 通过（1.350 it/s）；完成后在登录节点做 main_val 配对及三项 Holm，卡片结果待用户核对。
+- 修正版 H2（4376116）约 38.6k 步取消，2026-11-30 用户决定标为 stopped（不续训、不评测）；runs/ 产物的 audit 清单待在 cluster 生成后交用户确认。
 - 误差互补分析（4374018）结案：病灶 27/30 例正向、全脑 +0.00727，达到门槛。冻结 UNet-L1 两分支 CPU 验证通过（4374035）；共享初稿（4374040）train 2724adace63d（300 例）、val f76c92d8003b（30 例），val/train MSE 全脑 7.87×、病灶 12.06×（scratch/eval/unet-start-anchor-50k-diagnostic.json）。
 - 清晰度匹配（4381519）三组各 30/30 例有效，病灶非劣效四项仅通过一项。卡片 `experiments/2026-11-29-sharpness-matched/CARD.md` 已填，待用户核对；按卡片暂缓 unet-start-bridge。
 - F1@100k（4381890）已结案，SwanLab 已核对。PSNR 相对 80k −0.011 dB（95% CI [−0.080, +0.054]），保留 80k 长预算参考，见 `experiments/2026-11-30-f1-100k/CARD.md`。
