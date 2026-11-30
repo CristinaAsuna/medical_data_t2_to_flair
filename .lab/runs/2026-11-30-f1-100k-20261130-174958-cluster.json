@@ -1,0 +1,17 @@
+{
+  "run_id": "2026-11-30-f1-100k-20261130-174958-cluster",
+  "exp": "2026-11-30-f1-100k",
+  "repo": "medical_data_t2_to_flair",
+  "project": ".",
+  "machine": "cluster",
+  "host": "bme_login1",
+  "run_dir": "/public_bme2/bme-cuizhm/maxquan/Projects/medical_data_t2_to_flair/runs/2026-11-30-f1-100k/2026-11-30-f1-100k-20261130-174958-cluster",
+  "code_dir": "/public_bme2/bme-cuizhm/maxquan/Projects/medical_data_t2_to_flair/runs/2026-11-30-f1-100k/2026-11-30-f1-100k-20261130-174958-cluster/code",
+  "command": "sbatch --hold --parsable -p bme_a10080g --gres=gpu:NVIDIAA10080GBPCIe:1 -t 06:00:00 -J t2f-f1-100k tools/jobs/gpu.sbatch \"experiments/2026-11-30-f1-100k/run.py\"",
+  "commit": "f7623bcb29adddc1cdf030073d1ac90943c950f1",
+  "started": "2026-11-30T17:50:04",
+  "ended": null,
+  "status": "running",
+  "job": "4381890",
+  "note": null
+}
