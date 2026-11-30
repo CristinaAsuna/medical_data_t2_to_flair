@@ -10,6 +10,7 @@ given the rng. Kinds:
           ring of non-tumor brain around it plus smoothed noise of the ring's spread, blended with a soft edge
   insert  paste the smallest donor lesion (<= param voxels) with its FLAIR intensities into non-tumor brain,
           at least 10 voxels away from the recipient's tumor, blended with a soft edge
+  insert_ball  paste a ball (radius = param voxels) cut around the deepest voxel of the donor's largest lesion
   blur    in-plane Gaussian blur with sigma = param pixels inside the brain
   noise   Gaussian noise with std = param (intensity units of [-1, 1]) inside the brain
 Sharpness matching (analysis card 2026-11-29-sharpness-matched): `sharpness` (mean in-plane gradient magnitude in
@@ -50,15 +51,9 @@ def erase(flair, brain, tumor, rng, min_voxels=50):
     return out, {"changed_voxels": int((np.abs(out - flair) > 1e-4).sum()), "lesion_voxels": int(comp.sum())}
 
 
-def insert(flair, brain, tumor, donor_flair, donor_tumor, rng, max_voxels=3000, tries=2000):
-    labels, index, sizes = _components(donor_tumor)
-    ok = index[(sizes >= 50) & (sizes <= max_voxels)]
-    if ok.size == 0:
-        return flair.copy(), {"changed_voxels": 0, "lesion_voxels": 0}
-    comp = labels == ok[np.argmin(sizes[np.isin(index, ok)])]
-    zs, ys, xs = np.nonzero(comp)
-    box = (slice(zs.min(), zs.max() + 1), slice(ys.min(), ys.max() + 1), slice(xs.min(), xs.max() + 1))
-    patch_mask, patch_vals = comp[box], donor_flair[box]
+def _paste(flair, brain, tumor, patch_mask, patch_vals, rng, tries=2000):
+    """Paste a lesion patch (mask + FLAIR intensities of its bounding box) into non-tumor brain, at least 10 voxels
+    away from the recipient's tumor, blended with a soft edge."""
     dz, dy, dx = patch_mask.shape
     allowed = ndimage.binary_erosion(brain, structure=_ball(2)) & ~ndimage.binary_dilation(tumor, structure=_ball(10))
     n, h, w = flair.shape
@@ -80,6 +75,35 @@ def insert(flair, brain, tumor, donor_flair, donor_tumor, rng, max_voxels=3000, 
             out = _keep_brain(alpha * src + (1 - alpha) * flair, flair, brain)
             return out, {"changed_voxels": int((np.abs(out - flair) > 1e-4).sum()), "lesion_voxels": int(placed.sum())}
     return flair.copy(), {"changed_voxels": 0, "lesion_voxels": 0}
+
+
+def _crop(mask, values):
+    zs, ys, xs = np.nonzero(mask)
+    box = (slice(zs.min(), zs.max() + 1), slice(ys.min(), ys.max() + 1), slice(xs.min(), xs.max() + 1))
+    return mask[box], values[box]
+
+
+def insert(flair, brain, tumor, donor_flair, donor_tumor, rng, max_voxels=3000, tries=2000):
+    labels, index, sizes = _components(donor_tumor)
+    ok = index[(sizes >= 50) & (sizes <= max_voxels)]
+    if ok.size == 0:
+        return flair.copy(), {"changed_voxels": 0, "lesion_voxels": 0}
+    comp = labels == ok[np.argmin(sizes[np.isin(index, ok)])]
+    return _paste(flair, brain, tumor, *_crop(comp, donor_flair), rng, tries)
+
+
+def insert_ball(flair, brain, tumor, donor_flair, donor_tumor, rng, radius=6, tries=2000):
+    """Paste a ball-shaped piece of the donor's largest lesion: centre = its deepest voxel, radius in voxels
+    (card 2026-11-30-robust-evaluator; unlike `insert` it works for every donor with a lesion)."""
+    labels, index, sizes = _components(donor_tumor)
+    if index.size == 0:
+        return flair.copy(), {"changed_voxels": 0, "lesion_voxels": 0}
+    comp = labels == index[np.argmax(sizes)]
+    depth = ndimage.distance_transform_edt(comp)
+    centre = np.unravel_index(np.argmax(depth), comp.shape)
+    zz, yy, xx = np.ogrid[tuple(slice(0, n) for n in comp.shape)]
+    ball = (zz - centre[0]) ** 2 + (yy - centre[1]) ** 2 + (xx - centre[2]) ** 2 <= radius ** 2
+    return _paste(flair, brain, tumor, *_crop(comp & ball, donor_flair), rng, tries)
 
 
 def blur(flair, brain, sigma):
@@ -155,6 +179,8 @@ def apply(spec, flair, brain, tumor, donor, seed):
         return erase(flair, brain, tumor, rng, min_voxels=int(param or 50))
     if kind == "insert":
         return insert(flair, brain, tumor, donor[0], donor[1], rng, max_voxels=int(param or 3000))
+    if kind == "insert_ball":
+        return insert_ball(flair, brain, tumor, donor[0], donor[1], rng, radius=int(param or 6))
     if kind == "blur":
         return blur(flair, brain, float(param))
     if kind == "noise":

@@ -26,6 +26,7 @@ sbatch tools/jobs/prep.sbatch main    # bme_cpu：解压 tar 中的 t2/flair/seg
 python -m t2flair.train --config configs/trunk.yaml                                   # 主干 F1
 python -m t2flair.train --config configs/trunk.yaml --exp configs/exp/<id>.yaml       # 实验：只覆盖差异
 python -m t2flair.train_seg --config configs/trunk.yaml --role {s_train,s_eval}       # 分割器（各训一次，所有实验共用）
+# 抗画质扰动评测器（D-008）：--exp configs/exp/2026-11-30-robust-evaluator.yaml --role s_eval_robust
 # 基线（同一 UNet，只换目标，见 baselines.py）：--exp configs/exp/2026-11-26-baseline-{unet-l1,pix2pix}.yaml；推理/评测用 --steps 1
 # F0（同一 UNet，只换起点为噪声，见 bridge.py）：--exp configs/exp/2026-11-28-f0-noise-start.yaml；推理/评测用默认 50 步
 # H2 表征对齐（train.repa，见 repa.py；需先有共享的 S_train）：--exp configs/exp/2026-11-28-h2-strain-repa.yaml；修正版（老师特征中心化）：--exp configs/exp/2026-11-29-h2-repa-centered.yaml
@@ -57,7 +58,7 @@ python -m t2flair.figures --config configs/trunk.yaml --out experiments/<id>/fig
 - 评测集：开发阶段用 `main_val`（30 例）；`main_test`（100 例）冻结，只在最终报告时评测一次（D-003）。
 - 主指标（全部先按受试者求值，再在受试者之间取均值±标准差）：
   - 画质：PSNR（dB，↑）、SSIM（↑）、MAE（↓）只在脑区 mask 内计算，取值范围按 [-1,1] → [0,1] 换算；LPIPS（↓）按整张切片计算（AlexNet，输入 [-1,1]）。
-  - 病灶：用 S_eval（加载 `seg.ckpt`，主干为 `last`）分割合成的 FLAIR 得到 P；同一 S_eval 分割真实 FLAIR 得到参考 P_real（不是上界）；GT 为 G。报告 Dice(P,G)、HD95（恰有一方为空时记 373.13，并报空预测数）、假阳性体积 |P \ dilate(G,5)|、漏检率 1−|P∩G|/|G|、编造病灶数（P 中 ≥10 体素且不接触 dilate(G,5) 的连通域）、漏检病灶数和病灶检出率（G 中 ≥50 体素且 P 未接触的连通域）。小病灶召回和无肿瘤切片误报率为汇总比例，只作探索性指标。连通域都按 26 连通；阈值在 `eval` 配置里。
+  - 病灶：用 S_eval（`eval.segmenter` 指定，默认 s_eval；D-008 通过后为 s_eval_robust；加载 `seg.ckpt`，主干为 `last`）分割合成的 FLAIR 得到 P；同一 S_eval 分割真实 FLAIR 得到参考 P_real（不是上界）；GT 为 G。报告 Dice(P,G)、HD95（恰有一方为空时记 373.13，并报空预测数）、假阳性体积 |P \ dilate(G,5)|、漏检率 1−|P∩G|/|G|、编造病灶数（P 中 ≥10 体素且不接触 dilate(G,5) 的连通域）、漏检病灶数和病灶检出率（G 中 ≥50 体素且 P 未接触的连通域）。小病灶召回和无肿瘤切片误报率为汇总比例，只作探索性指标。连通域都按 26 连通；阈值在 `eval` 配置里。
 - 必须对比的参考：恒等（直接输出中间切片的 T2）和真实 FLAIR 在同一入口上的数值。
 - 统计（D-006）：`python -m t2flair.compare pair --a <A>/result.json --b <B>/result.json --name <名称> --primary <指标>:lower|higher [--noninf <指标>:<方向>:<界限或百分比>] --into <A>/result.json`，按受试者配对：Wilcoxon p、配对均值差的 95% bootstrap CI；非劣效看单侧 95% 界；汇总比例用受试者 bootstrap。结果存进 A 的 result.json 的 `comparisons`。多个假设：`python -m t2flair.compare holm <A>/result.json:<名称> ...`（Holm 校正）。每个假设的主终点和界限在卡片里运行前写好，其余指标都是探索性的。
 - 输出：`experiments/<id>/result.json`

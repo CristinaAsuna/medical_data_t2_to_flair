@@ -18,3 +18,4 @@
 | 2026-11-29-metric-sensitivity | analysis | 已知答案的病灶增减和模糊/噪声下，病灶指标与 PSNR/SSIM 各反应多大，S_eval 能否认出 | 通过则作 C1 主图；S_eval 认不出则停下换评测器 | queued | 待运行 | [卡片](experiments/2026-11-29-metric-sensitivity/CARD.md) |
 | 2026-11-29-sharpness-matched | analysis | F1、F0 输出模糊到 UNet-L1 同例清晰度后，UNet-L1 的漏检率和假阳性体积是否仍非劣 | 全部非劣则主线 1 成立、unet-start-bridge 加病灶终点开跑；否则主线 1 降级、先重训抗模糊 S_eval | done | 仅相对 F1 的漏检率通过非劣效（1/4），待核对（4381519） | [卡片](experiments/2026-11-29-sharpness-matched/CARD.md) |
 | 2026-11-30-f1-100k | ablation | 同配置 F1 从 80k 续到 100k 能否提高 main_val 配对 PSNR | 配对 CI 下界 >0 则保留 100k 长预算结果，否则停在 80k | done | 4381890，PSNR −0.011 dB，保留 80k | [卡片](experiments/2026-11-30-f1-100k/CARD.md) |
+| 2026-11-30-robust-evaluator | ablation | 加画质扰动增强的 S_eval_robust 能否准确、不受画质影响且认出病灶增减；重评后病灶比较是否改变 | 全部通过则按 D-008 作主评测器并重评所有方法；否则保留旧 S_eval，写明偏差 | queued | 待运行 | [卡片](experiments/2026-11-30-robust-evaluator/CARD.md) |

@@ -79,6 +79,13 @@ def test_references_only_evaluation_with_perturbations(tmp_path):
               "data.crop=64", "seg.runs_exp=%s" % exp, "seg.steps=2", "seg.batch_size=4", "seg.val_every=2",
               "seg.s_eval.arch=tiny", "eval.lpips=false", "eval.perturbations=%s" % specs, "--smoke"]
     run("train_seg", "--role", "s_eval", *common, env=env)
+    robust = common[:-1] + ["seg.s_eval_robust={arch: tiny, seed: 3, augment: {p: 1.0, blur_sigma: [0, 2], "
+                            "noise_std: [0, 0.1], p_lowres: 0.5, lowres: [1, 2]}}", "eval.segmenter=s_eval_robust",
+                            "--smoke"]
+    run("train_seg", "--role", "s_eval_robust", *robust, env=env)
+    rob = tmp_path / "robust.json"
+    run("evaluate", "--split", "val", "--references-only", "--out", str(rob), *robust, env=env)
+    assert json.loads(rob.read_text())["checkpoints"]["segmenter"] == "s_eval_robust"
     out = tmp_path / "result.json"
     run("evaluate", "--split", "val", "--references-only", "--out", str(out), *common, env=env)
     result = json.loads(out.read_text())
@@ -106,3 +113,33 @@ def test_match_blur_reaches_the_target_sharpness():
     same, info = perturb.match_blur(soft, brain, s0)    # already blurrier than the target: unchanged
     assert info["sigma"] == 0.0 and info["matched"] == 1 and np.array_equal(same, soft)
     assert perturb.hf_energy(soft, brain) < perturb.hf_energy(flair, brain)
+
+
+def test_insert_ball_works_when_the_donor_has_only_a_large_lesion():
+    flair, brain, tumor = volume(n=20)
+    donor_tumor = np.zeros_like(tumor)
+    donor_tumor[2:18, 10:30, 10:30] = True                # one big lesion (6400 voxels): `insert` finds nothing
+    donor = np.where(donor_tumor, 0.7, flair).astype(np.float32)
+    _, info = perturb.apply({"name": "i", "kind": "insert", "param": 3000}, flair, brain, tumor, (donor, donor_tumor), 0)
+    assert info["lesion_voxels"] == 0
+    recipient = np.zeros_like(tumor)
+    recipient[8:12, 20:26, 20:26] = True
+    out, info = perturb.apply({"name": "b", "kind": "insert_ball", "param": 4}, flair, brain, recipient,
+                              (donor, donor_tumor), 0)
+    assert 150 < info["lesion_voxels"] <= 4 / 3 * np.pi * 4 ** 3 + 1
+    assert (np.abs(out - flair) > 0.3).sum() >= 100
+    assert np.array_equal(out[~brain], flair[~brain])
+
+
+def test_quality_augment_keeps_background_and_changes_brain():
+    import torch
+    from t2flair.train_seg import quality_augment
+    flair, brain, _ = volume(n=4)
+    x = torch.from_numpy(flair[:, None])
+    b = torch.from_numpy(brain[:, None])
+    aug = {"p": 1.0, "blur_sigma": [1, 2], "noise_std": [0.05, 0.1], "gamma": [0.7, 1.5], "scale": [0.9, 1.1],
+           "shift": [-0.1, 0.1], "p_lowres": 1.0, "lowres": [1.5, 2]}
+    out = quality_augment(x, b, aug, generator=torch.Generator().manual_seed(0))
+    assert out.shape == x.shape and torch.isfinite(out).all() and out.abs().max() <= 1
+    assert torch.equal(out[~b], x[~b])
+    assert (out[b] - x[b]).abs().mean() > 0.01

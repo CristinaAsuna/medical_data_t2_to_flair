@@ -1,0 +1,19 @@
+# 评测器加固（卡片 experiments/2026-11-30-robust-evaluator，采用规则 D-008）：不改 exp 和生成器。
+# 新增分割器角色 s_eval_robust（与 S_eval 同数据、同结构、同训练量，只加画质扰动增强），存放在共享的 seg.runs_exp 下；
+# 本配置的评测默认用它，并跑已知答案改动（r_* 同 2026-11-29-metric-sensitivity，insert 换成 insert_ball）。
+# 旧评测器：--set eval.segmenter=s_eval；重评其他方法：各自的 --exp 加 --set eval.segmenter=s_eval_robust。
+seg:
+  s_eval_robust:
+    arch: segresnet
+    seed: 3
+    augment: {p: 0.5, blur_sigma: [0, 2], noise_std: [0, 0.1], gamma: [0.7, 1.5], scale: [0.9, 1.1],
+              shift: [-0.1, 0.1], p_lowres: 0.25, lowres: [1, 2]}
+eval:
+  segmenter: s_eval_robust
+  perturbations:
+    - {name: r_erase,       kind: erase,       param: 50, base: real}
+    - {name: r_insert_ball, kind: insert_ball, param: 6,  base: real}
+    - {name: r_blur1,       kind: blur,        param: 1,  base: real}
+    - {name: r_blur2,       kind: blur,        param: 2,  base: real}
+    - {name: r_noise005,    kind: noise,       param: 0.05, base: real}
+    - {name: r_noise010,    kind: noise,       param: 0.1,  base: real}

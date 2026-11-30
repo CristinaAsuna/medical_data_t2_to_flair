@@ -5,7 +5,7 @@
 
 Reads the cached samples of t2flair.infer and reports, per subject and as mean ± std over
 subjects: image metrics in the brain mask (PSNR, SSIM, MAE, LPIPS) and lesion metrics from
-the independent segmenter S_eval (Dice, HD95 with a fixed penalty for empty predictions,
+the independent segmenter S_eval (eval.segmenter, default s_eval; Dice, HD95 with a fixed penalty for empty predictions,
 false-positive volume, miss rate, invented and missed lesion counts, lesion detection rate;
 pooled small-lesion recall and empty-slice false alarms as exploratory). The same numbers are
 computed for the identity baseline (output = T2) and S_eval on the real FLAIR (reference).
@@ -95,7 +95,10 @@ def main():
     samples = None if args.references_only else samples_dir(cfg, split, steps, seed, smoke=args.smoke)
     if samples is not None and not artifacts.is_complete(samples):
         raise SystemExit("samples not complete: run t2flair.infer with the same split/steps/seed first (%s)" % samples)
-    s_eval = load_segmenter(cfg, "s_eval", dev, smoke=args.smoke)
+    segmenter = e.get("segmenter", "s_eval")  # card 2026-11-30-robust-evaluator: s_eval_robust (D-008)
+    if not segmenter.startswith("s_eval"):
+        raise SystemExit("eval.segmenter must be an evaluator (s_eval or s_eval_robust), not %s" % segmenter)
+    s_eval = load_segmenter(cfg, segmenter, dev, smoke=args.smoke)
     lp_net = None
     if e["lpips"]:
         import lpips
@@ -178,7 +181,7 @@ def main():
         "seed": seed,
         "checkpoints": {"model": None if samples is None else checkpoint_key(run_path(cfg, "model", smoke=args.smoke),
                                                                               ckpt_name(cfg)),
-                        "s_eval": cfg["seg"].get("ckpt", "best")},
+                        "s_eval": cfg["seg"].get("ckpt", "best"), "segmenter": segmenter},
         "metrics": {} if samples is None else {"model": metrics["model"]},
         "baseline": {"identity_t2": metrics["identity"], "upper_bound_real_flair": metrics["real_flair"]},
         "per_subject": rows,

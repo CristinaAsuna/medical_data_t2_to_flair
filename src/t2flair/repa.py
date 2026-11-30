@@ -49,7 +49,7 @@ class Aligner:
     """Holds the frozen teacher, the hook on the generator and the projector (trained with the generator)."""
 
     def __init__(self, model, teacher, cfg_repa, cfg_model, dev, sample_size):
-        if cfg_repa.get("teacher", "s_train") == "s_eval":
+        if str(cfg_repa.get("teacher", "s_train")).startswith("s_eval"):
             raise ValueError("the evaluator S_eval must not be a training teacher")
         self.teacher = teacher.eval().requires_grad_(False)
         self.teacher_level = int(cfg_repa.get("teacher_level", 3))

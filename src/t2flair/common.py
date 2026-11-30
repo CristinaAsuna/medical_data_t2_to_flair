@@ -13,7 +13,7 @@ from .config import ROOT
 
 
 def run_path(cfg, role, smoke=False):
-    """runs/<exp>/<role>/ (smoke: scratch/smoke/<exp>/<role>/). Roles: model, s_train, s_eval."""
+    """runs/<exp>/<role>/ (smoke: scratch/smoke/<exp>/<role>/). Roles: model, s_train, s_eval, s_eval_robust."""
     path = artifacts.run_dir(cfg["exp"], smoke=smoke) / role
     path.mkdir(parents=True, exist_ok=True)
     return path
