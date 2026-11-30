@@ -16,3 +16,4 @@
 | 2026-11-29-unet-start-one-step | ablation | 共享冻结初稿与 50k 步预算，一步 MSE 修正能否改善 PSNR | 优效则作为低开销方案，否则保留原基线并按多步门槛判断 | queued | 共享初稿通过（4374040），待 smoke | [卡片](experiments/2026-11-29-unet-start-one-step/CARD.md) |
 | 2026-11-29-h2-repa-centered | ablation | 老师特征中心化后（修第一版缺陷），F1+对齐的漏检率（H2）相对 F1@50k 降多少 | H2 成立则开 UNet-L1 对照；否则对齐路线中止，改病灶加权 | running | smoke 4375949 通过，正式作业 4376116 | [卡片](experiments/2026-11-29-h2-repa-centered/CARD.md) |
 | 2026-11-29-metric-sensitivity | analysis | 已知答案的病灶增减和模糊/噪声下，病灶指标与 PSNR/SSIM 各反应多大，S_eval 能否认出 | 通过则作 C1 主图；S_eval 认不出则停下换评测器 | queued | 待运行 | [卡片](experiments/2026-11-29-metric-sensitivity/CARD.md) |
+| 2026-11-29-sharpness-matched | analysis | F1、F0 输出模糊到 UNet-L1 同例清晰度后，UNet-L1 的漏检率和假阳性体积是否仍非劣 | 全部非劣则主线 1 成立、unet-start-bridge 加病灶终点开跑；否则主线 1 降级、先重训抗模糊 S_eval | queued | 待运行 | [卡片](experiments/2026-11-29-sharpness-matched/CARD.md) |

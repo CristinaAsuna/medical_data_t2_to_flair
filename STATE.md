@@ -20,13 +20,13 @@
 1. 冻结 UNet-L1 起点的布朗桥：experiments/2026-11-29-unet-start-bridge/CARD.md（queued），与下一项配对。
 2. 同预算一步 MSE 修正：experiments/2026-11-29-unet-start-one-step/CARD.md（queued）。
 3. 病灶加权（α=5），按修正版 H2 卡片的决定执行。
-4. analysis：已知答案测试（评测器有效性 + 指标灵敏度，约 1 GPU 小时）：experiments/2026-11-29-metric-sensitivity/CARD.md（queued，用户 11-29 批准）
+4. analysis：已知答案测试：experiments/2026-11-29-metric-sensitivity/CARD.md（4379360 已跑完，结果待填；V3 模糊未通过）
+5. analysis：清晰度匹配（UNet-L1 病灶持平是否来自评测器偏爱模糊，约 1–1.5 GPU 小时）：experiments/2026-11-29-sharpness-matched/CARD.md（queued，用户 11-29 批准）
 
 数据与环境：BraTS 2021 tar 与 LPIPS AlexNet 权重已在 cluster 共享目录登记（MACHINES.md）；`main` 预处理完成（300/30/100，最大肿瘤裁剪损失 0）；SelfRDB 独立环境在 `cluster:/public_bme2/bme-cuizhm/maxquan/envs/selfrdb`。
 
 ## 下一步
 
-- 四张初始卡片（F1、UNet-L1、pix2pix、SelfRDB）均已核对结案为 `done`，`trunk-v1` 已锁定。
 - 已生成四项实验的 `tools/project.py audit` 清单，待用户确认后按需清理冗余产物。
 - F0 消融（4369469）与 F1 σ=0 诊断（4371904）均已结案。第一版 H2（4372417）已登记结果并标为 `done`，待用户核对。main_test 继续冻结。
 - 修正版 H2 作业 4376116（`bme_a10080g`），run_id `2026-11-29-h2-repa-centered-20261129-141248-cluster`，预计启动后约 11–13 小时。Smoke 4375949 通过（1.350 it/s）；完成后在登录节点做 main_val 配对及三项 Holm，卡片结果待用户核对。

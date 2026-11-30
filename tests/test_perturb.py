@@ -89,3 +89,20 @@ def test_references_only_evaluation_with_perturbations(tmp_path):
     bad = common[:-2] + ['eval.perturbations=[{name: m, kind: blur, param: 1, base: model}]', "--smoke"]
     with pytest.raises(Exception):
         run("evaluate", "--split", "val", "--references-only", "--out", str(tmp_path / "bad.json"), *bad, env=env)
+
+
+def test_match_blur_reaches_the_target_sharpness():
+    flair, brain, tumor = volume()
+    flair = np.where(brain, flair + 0.1 * np.random.default_rng(1).standard_normal(flair.shape), flair).astype(np.float32)
+    s0 = perturb.sharpness(flair, brain)
+    soft = perturb.masked_blur(flair, brain, 1.5)
+    target = perturb.sharpness(soft, brain)
+    curve = [perturb.sharpness(perturb.masked_blur(flair, brain, x), brain) for x in (0, 0.5, 1, 2, 4, 6)]
+    assert target < s0 and all(a > b for a, b in zip(curve, curve[1:]))   # monotone in sigma
+    out, info = perturb.match_blur(flair, brain, target)
+    assert info["matched"] == 1 and 0.5 < info["sigma"] < 3.0
+    assert abs(perturb.sharpness(out, brain) - target) <= 0.005 * target
+    assert np.array_equal(out[~brain], flair[~brain])
+    same, info = perturb.match_blur(soft, brain, s0)    # already blurrier than the target: unchanged
+    assert info["sigma"] == 0.0 and info["matched"] == 1 and np.array_equal(same, soft)
+    assert perturb.hf_energy(soft, brain) < perturb.hf_energy(flair, brain)

@@ -15,6 +15,12 @@ Known-answer test (analysis card 2026-11-29-metric-sensitivity): eval.perturbati
 real FLAIR or of the model output (spec field base: real | model; t2flair.perturb); each becomes a per-subject
 group "perturb_<name>" scored exactly like a model output against the unchanged ground truth. --references-only skips the generator samples, so the identity,
 real-FLAIR and perturbation groups can be evaluated without a trained model.
+
+Sharpness matching (analysis card 2026-11-29-sharpness-matched): eval.sharpness_match.reference names the experiment
+config of a reference generator (steps and seed default to that config's infer settings). Per subject, its cached
+output is scored as group "reference", and the model output and the real FLAIR are blurred to the reference's
+sharpness (t2flair.perturb.match_blur) and scored as groups "matched" and "real_matched". Every image row also
+reports sharpness (mean in-plane gradient magnitude in the eroded brain) and the exploratory hf_energy.
 """
 import argparse
 import json
@@ -32,7 +38,7 @@ from .sample_cache import checkpoint_key, ckpt_name, samples_dir
 from .splits import load_split
 from .train_seg import load_segmenter, predict_volume
 
-IMAGE = ("psnr", "ssim", "mae", "lpips")
+IMAGE = ("psnr", "ssim", "mae", "lpips", "sharpness", "hf_energy")
 LESION = ("dice", "hd95", "fp_volume", "miss_rate", "fp_lesions", "missed_lesions", "lesion_detection")
 
 
@@ -49,6 +55,7 @@ def lpips_score(net, pred, gt, dev, batch=32):
 def image_metrics(pred, gt, brain, lp_net, dev):
     out = {"psnr": psnr(pred, gt, brain), "ssim": ssim(pred, gt, brain), "mae": mae(pred, gt, brain)}
     out["lpips"] = lpips_score(lp_net, pred, gt, dev) if lp_net is not None else None
+    out["sharpness"], out["hf_energy"] = perturb.sharpness(pred, brain), perturb.hf_energy(pred, brain)
     return out
 
 
@@ -97,6 +104,20 @@ def main():
     specs = e.get("perturbations") or []
     rows = {"identity": [], "real_flair": []} if samples is None else {"model": [], "identity": [], "real_flair": []}
     rows.update({"perturb_" + spec["name"]: [] for spec in specs})
+    match = e.get("sharpness_match")
+    ref_samples = None
+    if match:
+        if samples is None:
+            raise SystemExit("eval.sharpness_match needs generator samples; do not pass --references-only")
+        # the reference is identified by its own config (exp, method, infer); only data.* overrides (paths) carry over
+        ref_cfg = config.load(args.config, match["reference"], [o for o in args.set if o.startswith("data.")])
+        ref_steps = int(match.get("steps", ref_cfg["infer"]["steps"]))
+        ref_seed = int(match.get("seed", ref_cfg["infer"]["seed"]))
+        ref_samples = samples_dir(ref_cfg, split, ref_steps, ref_seed, smoke=args.smoke, create=False)
+        if not artifacts.is_complete(ref_samples):
+            raise SystemExit("reference samples not complete (%s): run t2flair.infer for %s first"
+                             % (ref_samples, match["reference"]))
+        rows.update({"reference": [], "matched": [], "real_matched": []})
     lesion_kw = dict(fp_dilate=e["fp_dilate"], small_voxels=e["small_lesion_voxels"], empty_tau=e["empty_slice_tau"],
                      fp_lesion_voxels=e.get("fp_lesion_voxels", 10), gt_lesion_voxels=e.get("gt_lesion_voxels", 50),
                      hd95_empty=e.get("hd95_empty", 373.13))
@@ -115,6 +136,15 @@ def main():
             if not np.array_equal(z, inp["z"]):
                 raise ValueError("slice index mismatch for %s" % subject)
             outputs.insert(0, ("model", pred, {}))
+        if ref_samples is not None:
+            with np.load(ref_samples / (subject + ".npz")) as f:
+                ref, rz = f["pred"].astype(np.float32), f["z"]
+            if not np.array_equal(rz, inp["z"]):
+                raise ValueError("reference slice index mismatch for %s" % subject)
+            target = perturb.sharpness(ref, brain)
+            outputs.append(("reference", ref, {}))
+            outputs.append(("matched", *perturb.match_blur(pred, brain, target)))
+            outputs.append(("real_matched", *perturb.match_blur(gt, brain, target)))
         if specs:
             donor_inp = volume_inputs(load_volume(cfg["data"]["processed"], subjects[(si + 1) % len(subjects)]))
             donor = (donor_inp["target"][:, 0].numpy(), donor_inp["tumor"][:, 0].numpy() > 0)
@@ -131,7 +161,8 @@ def main():
             row.update(lesion_metrics(mask, g, **lesion_kw))
             rows[name].append(row)
         real = predict_volume(s_eval, inp["target"], dev, thr)
-        rows["real_flair"].append({"subject": subject, **lesion_metrics(real, g, **lesion_kw)})
+        rows["real_flair"].append({"subject": subject, "sharpness": perturb.sharpness(gt, brain),
+                                   "hf_energy": perturb.hf_energy(gt, brain), **lesion_metrics(real, g, **lesion_kw)})
         first = rows["model" if samples is not None else "identity"][-1]
         print("eval", subject, "psnr %.2f dice %.3f" % (first["psnr"], first["dice"]), flush=True)
 
@@ -159,6 +190,14 @@ def main():
     if specs:
         result["perturbations"] = {"specs": specs,
                                    "metrics": {spec["name"]: metrics["perturb_" + spec["name"]] for spec in specs}}
+    if ref_samples is not None:
+        result["sharpness_match"] = {
+            "reference": match["reference"], "reference_steps": ref_steps, "reference_seed": ref_seed,
+            "reference_samples": "%s:%s" % (machine(), ref_samples),
+            "metrics": {name: metrics[name] for name in ("reference", "matched", "real_matched")},
+            "sigma": {name: summarize([r["sigma"] for r in rows[name]]) for name in ("matched", "real_matched")},
+            "sigma_median": {name: float(np.median([r["sigma"] for r in rows[name]])) for name in ("matched", "real_matched")},
+            "matched_subjects": {name: int(sum(r["matched"] for r in rows[name])) for name in ("matched", "real_matched")}}
     if "anchor" in cfg["data"]:
         metadata = json.loads((samples / "meta.json").read_text())
         result["anchor"] = metadata["anchor"]

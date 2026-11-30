@@ -62,6 +62,20 @@ def test_end_to_end(tmp_path):
     pr = json.loads(pert.read_text())
     assert pr["per_subject"]["perturb_m_blur"][0]["subject"] == pr["per_subject"]["model"][0]["subject"]
     assert pr["per_subject"]["perturb_m_blur"][0]["psnr"] != pr["per_subject"]["model"][0]["psnr"]
+    ref_cfg = tmp_path / "reference.yaml"  # sharpness matching against a reference generator (here the same run)
+    ref_cfg.write_text("exp: %s\n" % EXP)
+    matched = tmp_path / "matched.json"
+    run("evaluate", "--split", "val", "--steps", "3", "--out", str(matched), "--set", *sets,
+        "eval.sharpness_match.reference=%s" % ref_cfg, "eval.sharpness_match.steps=3", "--smoke", env=env)
+    mr = json.loads(matched.read_text())
+    assert mr["sharpness_match"]["matched_subjects"]["matched"] == 2
+    assert all(r["sigma"] == 0.0 for r in mr["per_subject"]["matched"])   # the model is its own target
+    assert mr["per_subject"]["matched"][0]["psnr"] == mr["per_subject"]["model"][0]["psnr"]
+    assert "sharpness" in mr["per_subject"]["real_flair"][0] and "sigma" in mr["per_subject"]["real_matched"][0]
+    run("compare", "pair", "--a", str(matched), "--b", str(matched), "--a-key", "reference", "--b-key", "matched",
+        "--name", "ref_vs_matched", "--primary", "miss_rate:lower", "--noninf", "miss_rate:lower:0.02",
+        "fp_volume:lower:10%", "--metrics", "sharpness", "--into", str(matched), env=env)
+    assert "ref_vs_matched" in json.loads(matched.read_text())["comparisons"]
     run("compare", "pair", "--a", str(out), "--b", str(out), "--b-key", "identity", "--name", "model_vs_identity",
         "--primary", "psnr:higher", "--noninf", "fp_volume:lower:10%", "--metrics", "empty_slice_false_alarm",
         "--into", str(out), env=env)

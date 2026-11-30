@@ -65,6 +65,7 @@ python -m t2flair.figures --config configs/trunk.yaml --out experiments/<id>/fig
 所有实验都用这一条命令评测，结果才能互相比较。不另写评测脚本。
 
 - 已知答案测试（卡片 2026-11-29-metric-sensitivity）：`eval.perturbations` 列出对真实 FLAIR（base: real）或模型输出（base: model）的改动（src/t2flair/perturb.py），每种生成一个 `perturb_<name>` 组，按同样方式打分，金标准不变；`--references-only` 不读生成样本，只评恒等、真实 FLAIR 和 base: real 的改动。
+- 清晰度匹配（卡片 2026-11-29-sharpness-matched）：`eval.sharpness_match.reference` 指向参考生成器的实验配置，每例把模型输出和真实 FLAIR 在脑区内模糊到参考输出的清晰度（perturb.match_blur），新增 reference、matched、real_matched 三组；所有图像行另报清晰度 sharpness 和探索性的 hf_energy。
 
 ## 5. 在集群上执行主干卡片（2026-11-24-trunk-bridge-fm）
 

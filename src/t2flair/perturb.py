@@ -12,6 +12,8 @@ given the rng. Kinds:
           at least 10 voxels away from the recipient's tumor, blended with a soft edge
   blur    in-plane Gaussian blur with sigma = param pixels inside the brain
   noise   Gaussian noise with std = param (intensity units of [-1, 1]) inside the brain
+Sharpness matching (analysis card 2026-11-29-sharpness-matched): `sharpness` (mean in-plane gradient magnitude in
+the eroded brain) and `match_blur`, which picks the sigma of a brain-normalised blur (`masked_blur`) that brings an image to a target sharpness.
 """
 import numpy as np
 from scipy import ndimage
@@ -88,6 +90,61 @@ def blur(flair, brain, sigma):
 def noise(flair, brain, std, rng):
     out = _keep_brain(flair + std * rng.standard_normal(flair.shape).astype(np.float32), flair, brain)
     return out, {"changed_voxels": int((np.abs(out - flair) > 1e-4).sum()), "lesion_voxels": 0}
+
+
+def _inner(brain, erode=3):
+    inner = ndimage.binary_erosion(brain, structure=np.ones((1, 3, 3), dtype=bool), iterations=erode)
+    return inner if inner.any() else brain
+
+
+def sharpness(image, brain, erode=3):
+    """Mean in-plane gradient magnitude inside the brain eroded in-plane by `erode` pixels, so the skull-strip edge
+    does not count (card 2026-11-29-sharpness-matched)."""
+    gy, gx = np.gradient(image.astype(np.float32), axis=(1, 2))
+    return float(np.sqrt(gx ** 2 + gy ** 2)[_inner(brain, erode)].mean())
+
+
+_LAPLACE = np.array([[[0, 1, 0], [1, -4, 1], [0, 1, 0]]], dtype=np.float32)
+
+
+def hf_energy(image, brain, erode=3):
+    """Exploratory second sharpness measure: mean |in-plane Laplacian| inside the eroded brain."""
+    lap = ndimage.convolve(image.astype(np.float32), _LAPLACE, mode="nearest")
+    return float(np.abs(lap)[_inner(brain, erode)].mean())
+
+
+def masked_blur(image, brain, sigma):
+    """In-plane Gaussian blur normalised within the brain (background does not bleed in); outside is unchanged."""
+    if sigma <= 0:
+        return image.copy()
+    w = brain.astype(np.float32)
+    num = ndimage.gaussian_filter(np.where(brain, image, 0).astype(np.float32), sigma=(0, sigma, sigma))
+    den = ndimage.gaussian_filter(w, sigma=(0, sigma, sigma))
+    return _keep_brain(num / np.maximum(den, 1e-6), image, brain)
+
+
+def match_blur(image, brain, target, max_sigma=6.0, tol=0.005, iters=40):
+    """Blur `image` inside the brain (masked_blur) with the sigma whose sharpness equals `target` (bisection).
+
+    An image that is already no sharper than the target is returned unchanged (sigma 0). `matched` is 1 when
+    |sharpness - target| <= tol * target or sigma is 0."""
+    before = sharpness(image, brain)
+    info = {"sharpness_before": before, "target": float(target), "lesion_voxels": 0}
+    if before <= target:
+        return image.copy(), {**info, "sigma": 0.0, "matched": 1, "changed_voxels": 0}
+    lo, hi = 0.0, max_sigma
+    out, s, mid = masked_blur(image, brain, hi), None, hi
+    if sharpness(out, brain) > target:
+        return out, {**info, "sigma": hi, "matched": 0, "changed_voxels": int((np.abs(out - image) > 1e-4).sum())}
+    for _ in range(iters):
+        mid = 0.5 * (lo + hi)
+        out = masked_blur(image, brain, mid)
+        s = sharpness(out, brain)
+        if abs(s - target) <= tol * target:
+            break
+        lo, hi = (mid, hi) if s > target else (lo, mid)
+    return out, {**info, "sigma": float(mid), "matched": int(abs(s - target) <= tol * target),
+                 "changed_voxels": int((np.abs(out - image) > 1e-4).sum())}
 
 
 def apply(spec, flair, brain, tumor, donor, seed):
