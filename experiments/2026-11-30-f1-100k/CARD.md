@@ -1,6 +1,6 @@
 # 2026-11-30-f1-100k
 
-类型：ablation　状态：queued
+类型：ablation　状态：done（用户核对）
 
 ## 问题
 同配置的 F1 从 80k 续训到 100k，能否提高 30 例 main_val 上的配对平均 PSNR？
@@ -25,7 +25,10 @@ F1@100k − F1@80k 的配对平均 PSNR 差 ≤0，推翻改善方向。
 1 张 A100 80 GB。预计训练 4.1 小时、推理和评测约 25 分钟，单作业硬上限 6 小时；存储上限 5 GB。续训起点异常、NaN、程序报错或超时即停。
 
 ## 要保存的产物
-`result.json`（含配对比较）；独立 run 的 `model/log.jsonl`、`model/swanlog/`、`model/checkpoints/{best,last}.pt`；100k 的 main_val 样本缓存。
+`result.json`（含配对比较）；独立 run 的 `model/log.jsonl`、`model/swanlog/`、`model/checkpoints/best.pt`、`model/checkpoints/last.pt`；100k 的 main_val 样本缓存。
 
 ## 结果
-【运行后填写：数字、与主干的差、结论、这个实验不能说明什么】
+作业 4381890（run_id `2026-11-30-f1-100k-20261130-174958-cluster`）从 80k 恢复到 100k，耗时 4 h 30 min，主机 MaxRSS 74.3 GiB。SwanLab 本地记录 `model/swanlog/run-20261130_180404-tv424vu6/` 已核对到 100k。
+- PSNR 19.13495→19.12363 dB。100k−80k 配对差 −0.01132 dB，95% CI [−0.07980, +0.05373]，Wilcoxon p=0.685。配对均值触发推翻条件，CI 下界未达预设门槛。保留 80k 为长预算参考，本次续训到此结束。
+- 探索性指标：LPIPS 差 −0.001119，95% CI [−0.001605, −0.000635]。Dice、漏检率和假阳性体积的配对均值差 CI 均跨 0，详见 `result.json`。
+- 结论限于该训练设置、固定的两次检查点、main_val 的 30 例和 seed 0。该比较只检验固定训练终点，无法推断其他学习率、额外数据或其他验证集下的结果。
