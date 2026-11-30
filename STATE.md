@@ -26,9 +26,9 @@
 
 ## 下一步
 
-- 已生成四项实验的 `tools/project.py audit` 清单，待用户确认后按需清理冗余产物。
+- 2026-11-30 产物清理：全部已结案实验 audit 均无冗余（F0 卡片已写明保留 last.pt）；按用户确认删除 cluster scratch/smoke 下四个旧 smoke 运行（约 4.1G）。修正版 H2 检查点、临时副本和旧清单按用户选择保留。
 - F0 消融（4369469）与 F1 σ=0 诊断（4371904）均已结案。第一版 H2（4372417）已登记结果并标为 `done`，待用户核对。main_test 继续冻结。
-- 修正版 H2（4376116）约 38.6k 步取消，2026-11-30 用户决定标为 stopped（不续训、不评测）；runs/ 产物的 audit 清单待在 cluster 生成后交用户确认。
+- 修正版 H2（4376116）约 38.6k 步取消，2026-11-30 用户决定标为 stopped（不续训、不评测），检查点保留。
 - 误差互补分析（4374018）结案：病灶 27/30 例正向、全脑 +0.00727，达到门槛。冻结 UNet-L1 两分支 CPU 验证通过（4374035）；共享初稿（4374040）train 2724adace63d（300 例）、val f76c92d8003b（30 例），val/train MSE 全脑 7.87×、病灶 12.06×（scratch/eval/unet-start-anchor-50k-diagnostic.json）。
 - 清晰度匹配（4381519）三组各 30/30 例有效，病灶非劣效四项仅通过一项。卡片 `experiments/2026-11-29-sharpness-matched/CARD.md` 已填，待用户核对；按卡片暂缓 unet-start-bridge。
 - F1@100k（4381890）已结案，SwanLab 已核对。PSNR 相对 80k −0.011 dB（95% CI [−0.080, +0.054]），保留 80k 长预算参考，见 `experiments/2026-11-30-f1-100k/CARD.md`。
