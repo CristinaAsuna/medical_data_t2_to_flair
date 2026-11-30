@@ -10,8 +10,8 @@
   "command": "sbatch --parsable --hold -p bme_a10080g --gres=gpu:NVIDIAA10080GBPCIe:1 -t 20:00:00 -J h2-repa-centered tools/jobs/gpu.sbatch scratch/h2-centered-watch-train.py\\ --config\\ configs/trunk.yaml\\ --exp\\ configs/exp/2026-11-29-h2-repa-centered.yaml\\ --set\\ train.swanlab=local infer\\ --config\\ configs/trunk.yaml\\ --exp\\ configs/exp/2026-11-29-h2-repa-centered.yaml\\ --split\\ val\\ --steps\\ 50\\ --seed\\ 0 evaluate\\ --config\\ configs/trunk.yaml\\ --exp\\ configs/exp/2026-11-29-h2-repa-centered.yaml\\ --split\\ val\\ --steps\\ 50\\ --seed\\ 0\\ --out\\ experiments/2026-11-29-h2-repa-centered/result.json\\ --run-id\\ 2026-11-29-h2-repa-centered-20261129-141248-cluster figures\\ --config\\ configs/trunk.yaml\\ --exp\\ configs/exp/2026-11-29-h2-repa-centered.yaml\\ --steps\\ 50\\ --seed\\ 0\\ --out\\ experiments/2026-11-29-h2-repa-centered/figures",
   "commit": "4cbc3cad9291ddb177495c89cf1aeb9a3be584a5",
   "started": "2026-11-29T14:12:53",
-  "ended": null,
-  "status": "running",
+  "ended": "2026-11-30T06:54:12",
+  "status": "cancelled",
   "job": "4376116",
-  "note": "centered H2 after smoke 4375949; 10k val_psnr stop guard sha256=47ab35eefd14c6eb1c20370b5829fdff806d20a145e48145247bc49786eb8d52"
+  "note": "centered H2 after smoke 4375949; 10k val_psnr stop guard sha256=47ab35eefd14c6eb1c20370b5829fdff806d20a145e48145247bc49786eb8d52 job 4376116 cancelled at ~38.6k steps; user marked card stopped 2026-11-30, not resumed or evaluated"
 }
