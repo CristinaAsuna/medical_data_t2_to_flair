@@ -1,0 +1,205 @@
+{
+  "exp": "2026-11-24-trunk-bridge-fm",
+  "commit": "4d0e68d",
+  "run_id": "2026-11-24-trunk-bridge-fm-20261126-102125-cluster",
+  "config": "configs/trunk.yaml",
+  "overrides": [],
+  "eval_set": "main_val",
+  "steps": 50,
+  "seed": 0,
+  "checkpoints": {
+    "model": {
+      "ckpt": "last",
+      "ckpt_step": 80000
+    },
+    "s_eval": "last"
+  },
+  "metrics": {
+    "model": {
+      "psnr": {
+        "mean": 19.13495171421912,
+        "std": 3.13825043273112,
+        "n": 30
+      },
+      "ssim": {
+        "mean": 0.6609231577910785,
+        "std": 0.07932701144400112,
+        "n": 30
+      },
+      "mae": {
+        "mean": 0.09791081808033172,
+        "std": 0.05512696858820208,
+        "n": 30
+      },
+      "lpips": {
+        "mean": 0.07579422158499559,
+        "std": 0.01899929869796194,
+        "n": 30
+      },
+      "dice": {
+        "mean": 0.8287789545902712,
+        "std": 0.11531453005466845,
+        "n": 30
+      },
+      "hd95": {
+        "mean": 12.258230290599894,
+        "std": 14.04766951069624,
+        "n": 30
+      },
+      "fp_volume": {
+        "mean": 1130.0333333333333,
+        "std": 2747.2729109293887,
+        "n": 30
+      },
+      "miss_rate": {
+        "mean": 0.20168577518043104,
+        "std": 0.17528805108227893,
+        "n": 30
+      },
+      "fp_lesions": {
+        "mean": 1.6,
+        "std": 3.7008852622228017,
+        "n": 30
+      },
+      "missed_lesions": {
+        "mean": 0.23333333333333334,
+        "std": 0.7738543627276671,
+        "n": 30
+      },
+      "lesion_detection": {
+        "mean": 0.9344444444444445,
+        "std": 0.18413790711801664,
+        "n": 30
+      },
+      "empty_predictions": 0,
+      "small_lesion_recall": {
+        "pooled": 0.22,
+        "n_lesions": 50
+      },
+      "empty_slice_false_alarm": {
+        "pooled": 0.018949181739879414,
+        "n_slices": 1161
+      }
+    }
+  },
+  "baseline": {
+    "identity_t2": {
+      "psnr": {
+        "mean": 11.901289868260143,
+        "std": 2.4104649088676617,
+        "n": 30
+      },
+      "ssim": {
+        "mean": 0.2502041089600289,
+        "std": 0.171315819729987,
+        "n": 30
+      },
+      "mae": {
+        "mean": 0.21819036682812692,
+        "std": 0.08543940158749432,
+        "n": 30
+      },
+      "lpips": {
+        "mean": 0.16531774128476778,
+        "std": 0.024972322897875977,
+        "n": 30
+      },
+      "dice": {
+        "mean": 0.45748577172925736,
+        "std": 0.3316443154429865,
+        "n": 30
+      },
+      "hd95": {
+        "mean": 39.6715758773092,
+        "std": 14.000407799683293,
+        "n": 30
+      },
+      "fp_volume": {
+        "mean": 31229.233333333334,
+        "std": 20448.283788846325,
+        "n": 30
+      },
+      "miss_rate": {
+        "mean": 0.5311893812881647,
+        "std": 0.3435574979443921,
+        "n": 30
+      },
+      "fp_lesions": {
+        "mean": 5.933333333333334,
+        "std": 3.4132938216103925,
+        "n": 30
+      },
+      "missed_lesions": {
+        "mean": 0.43333333333333335,
+        "std": 0.8172001541568765,
+        "n": 30
+      },
+      "lesion_detection": {
+        "mean": 0.8355555555555555,
+        "std": 0.27290593629281307,
+        "n": 30
+      },
+      "empty_predictions": 0,
+      "small_lesion_recall": {
+        "pooled": 0.18,
+        "n_lesions": 50
+      },
+      "empty_slice_false_alarm": {
+        "pooled": 0.2446167097329888,
+        "n_slices": 1161
+      }
+    },
+    "upper_bound_real_flair": {
+      "dice": {
+        "mean": 0.8382509575867891,
+        "std": 0.13487304403841316,
+        "n": 30
+      },
+      "hd95": {
+        "mean": 12.668588511199593,
+        "std": 13.69017209903951,
+        "n": 30
+      },
+      "fp_volume": {
+        "mean": 1090.0666666666666,
+        "std": 1506.6185003998612,
+        "n": 30
+      },
+      "miss_rate": {
+        "mean": 0.16754751645204316,
+        "std": 0.18970630935470367,
+        "n": 30
+      },
+      "fp_lesions": {
+        "mean": 1.4,
+        "std": 1.904622326577254,
+        "n": 30
+      },
+      "missed_lesions": {
+        "mean": 0.3,
+        "std": 0.7943767889097848,
+        "n": 30
+      },
+      "lesion_detection": {
+        "mean": 0.9011111111111112,
+        "std": 0.21325489458358735,
+        "n": 30
+      },
+      "empty_predictions": 0,
+      "small_lesion_recall": {
+        "pooled": 0.18,
+        "n_lesions": 50
+      },
+      "empty_slice_false_alarm": {
+        "pooled": 0.012919896640826873,
+        "n_slices": 1161
+      }
+    }
+  },
+  "runtime_sec": 556.4,
+  "outputs": "<archived path>",
+  "source": {
+    "commit": "f2f3a02ca5e5a8906dfde133dd5eef34f78ae910",
+    "path": "experiments/2026-11-24-trunk-bridge-fm/result.json"
+  }
+}

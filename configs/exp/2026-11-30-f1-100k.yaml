@@ -1,0 +1,4 @@
+# Continue the locked F1@80k checkpoint in a separate run directory.
+exp: 2026-11-30-f1-100k
+train:
+  steps: 100000
