@@ -1,0 +1,3493 @@
+{
+ "exp": "2026-11-24-trunk-bridge-fm",
+ "commit": "bfcf4f8",
+ "run_id": "2026-11-30-evaluator-sensitivity-20261201-101127-cluster",
+ "config": "configs/trunk.yaml",
+ "overrides": [
+  "infer.ckpt=step50k",
+  "eval.segmenter=s_eval_robust",
+  "eval.lpips=false"
+ ],
+ "eval_set": "main_val",
+ "steps": 50,
+ "seed": 0,
+ "checkpoints": {
+  "model": {
+   "ckpt": "step50k"
+  },
+  "s_eval": "last",
+  "segmenter": "s_eval_robust"
+ },
+ "metrics": {
+  "model": {
+   "psnr": {
+    "mean": 18.939243282249173,
+    "std": 2.982295807070534,
+    "n": 30
+   },
+   "ssim": {
+    "mean": 0.6538368685561314,
+    "std": 0.07686672644801094,
+    "n": 30
+   },
+   "mae": {
+    "mean": 0.09819264541310987,
+    "std": 0.051201785198741086,
+    "n": 30
+   },
+   "lpips": {
+    "mean": null,
+    "std": null,
+    "n": 0
+   },
+   "sharpness": {
+    "mean": 0.08349353733162085,
+    "std": 0.015132022628864882,
+    "n": 30
+   },
+   "hf_energy": {
+    "mean": 0.13473077341914177,
+    "std": 0.03542189626334004,
+    "n": 30
+   },
+   "dice": {
+    "mean": 0.8386786660442344,
+    "std": 0.10603538636216488,
+    "n": 30
+   },
+   "hd95": {
+    "mean": 11.969043384881319,
+    "std": 15.526294691147458,
+    "n": 30
+   },
+   "fp_volume": {
+    "mean": 1269.8666666666666,
+    "std": 3481.521077933028,
+    "n": 30
+   },
+   "miss_rate": {
+    "mean": 0.20566940627006464,
+    "std": 0.15504844006055826,
+    "n": 30
+   },
+   "fp_lesions": {
+    "mean": 1.4333333333333333,
+    "std": 2.648139663643313,
+    "n": 30
+   },
+   "missed_lesions": {
+    "mean": 0.3,
+    "std": 0.7943767889097848,
+    "n": 30
+   },
+   "lesion_detection": {
+    "mean": 0.9011111111111112,
+    "std": 0.21325489458358735,
+    "n": 30
+   },
+   "empty_predictions": 0,
+   "small_lesion_recall": {
+    "pooled": 0.22,
+    "n_lesions": 50
+   },
+   "empty_slice_false_alarm": {
+    "pooled": 0.04823428079242033,
+    "n_slices": 1161
+   }
+  }
+ },
+ "baseline": {
+  "identity_t2": {
+   "psnr": {
+    "mean": 11.901289868260143,
+    "std": 2.4104649088676617,
+    "n": 30
+   },
+   "ssim": {
+    "mean": 0.2502041089600289,
+    "std": 0.171315819729987,
+    "n": 30
+   },
+   "mae": {
+    "mean": 0.21819036682812692,
+    "std": 0.08543940158749432,
+    "n": 30
+   },
+   "lpips": {
+    "mean": null,
+    "std": null,
+    "n": 0
+   },
+   "sharpness": {
+    "mean": 0.09368127981821696,
+    "std": 0.016017392191958597,
+    "n": 30
+   },
+   "hf_energy": {
+    "mean": 0.15830887208382288,
+    "std": 0.037197723365563755,
+    "n": 30
+   },
+   "dice": {
+    "mean": 0.44511625414533584,
+    "std": 0.3164532391877975,
+    "n": 30
+   },
+   "hd95": {
+    "mean": 46.123813663265175,
+    "std": 13.697047380977379,
+    "n": 30
+   },
+   "fp_volume": {
+    "mean": 46659.76666666667,
+    "std": 24313.318578980296,
+    "n": 30
+   },
+   "miss_rate": {
+    "mean": 0.5124306486161642,
+    "std": 0.33567827190790533,
+    "n": 30
+   },
+   "fp_lesions": {
+    "mean": 10.2,
+    "std": 6.138628398973964,
+    "n": 30
+   },
+   "missed_lesions": {
+    "mean": 0.3,
+    "std": 0.651258728182957,
+    "n": 30
+   },
+   "lesion_detection": {
+    "mean": 0.8855555555555555,
+    "std": 0.21400815205107668,
+    "n": 30
+   },
+   "empty_predictions": 0,
+   "small_lesion_recall": {
+    "pooled": 0.28,
+    "n_lesions": 50
+   },
+   "empty_slice_false_alarm": {
+    "pooled": 0.5521102497846684,
+    "n_slices": 1161
+   }
+  },
+  "upper_bound_real_flair": {
+   "sharpness": {
+    "mean": 0.0980829822520415,
+    "std": 0.0247704631298055,
+    "n": 30
+   },
+   "hf_energy": {
+    "mean": 0.1852873019874096,
+    "std": 0.06208198291550223,
+    "n": 30
+   },
+   "dice": {
+    "mean": 0.8594173694736705,
+    "std": 0.10615544114425379,
+    "n": 30
+   },
+   "hd95": {
+    "mean": 17.70858092875381,
+    "std": 20.92060664441784,
+    "n": 30
+   },
+   "fp_volume": {
+    "mean": 1561.9666666666667,
+    "std": 2648.878012100313,
+    "n": 30
+   },
+   "miss_rate": {
+    "mean": 0.14741296157790987,
+    "std": 0.14974155012983875,
+    "n": 30
+   },
+   "fp_lesions": {
+    "mean": 1.5,
+    "std": 2.725992384941422,
+    "n": 30
+   },
+   "missed_lesions": {
+    "mean": 0.3,
+    "std": 0.7943767889097848,
+    "n": 30
+   },
+   "lesion_detection": {
+    "mean": 0.9011111111111112,
+    "std": 0.21325489458358735,
+    "n": 30
+   },
+   "empty_predictions": 0,
+   "small_lesion_recall": {
+    "pooled": 0.3,
+    "n_lesions": 50
+   },
+   "empty_slice_false_alarm": {
+    "pooled": 0.053402239448751075,
+    "n_slices": 1161
+   }
+  }
+ },
+ "per_subject": {
+  "model": [
+   {
+    "subject": "BraTS2021_00044",
+    "psnr": 18.076321582630772,
+    "ssim": 0.7057545660187194,
+    "mae": 0.10319073010953655,
+    "lpips": null,
+    "sharpness": 0.09574992209672928,
+    "hf_energy": 0.14223423600196838,
+    "dice": 0.9286131216437077,
+    "hd95": 1.4142135623730951,
+    "fp_volume": 0,
+    "miss_rate": 0.0437004087521039,
+    "fp_lesions": 0,
+    "missed_lesions": 0,
+    "gt_lesions": 1,
+    "lesion_detection": 1.0,
+    "empty_prediction": false,
+    "pred_volume": 17628,
+    "gt_volume": 16636,
+    "small_lesions": 0,
+    "small_detected": 0,
+    "empty_slices": 64,
+    "empty_slices_flagged": 0
+   },
+   {
+    "subject": "BraTS2021_00130",
+    "psnr": 20.905009754321163,
+    "ssim": 0.7403093699604095,
+    "mae": 0.07474887206010589,
+    "lpips": null,
+    "sharpness": 0.07698561251163483,
+    "hf_energy": 0.12953799962997437,
+    "dice": 0.925955587914088,
+    "hd95": 3.7416573867739413,
+    "fp_volume": 54,
+    "miss_rate": 0.10738349241998879,
+    "fp_lesions": 1,
+    "missed_lesions": 0,
+    "gt_lesions": 1,
+    "lesion_detection": 1.0,
+    "empty_prediction": false,
+    "pred_volume": 138831,
+    "gt_volume": 149604,
+    "small_lesions": 1,
+    "small_detected": 0,
+    "empty_slices": 20,
+    "empty_slices_flagged": 0
+   },
+   {
+    "subject": "BraTS2021_00147",
+    "psnr": 19.669487428366736,
+    "ssim": 0.5700243631086965,
+    "mae": 0.07696713529907398,
+    "lpips": null,
+    "sharpness": 0.06667845696210861,
+    "hf_energy": 0.0904773622751236,
+    "dice": 0.9354978138589873,
+    "hd95": 2.449489742783178,
+    "fp_volume": 69,
+    "miss_rate": 0.0844527320234354,
+    "fp_lesions": 0,
+    "missed_lesions": 0,
+    "gt_lesions": 1,
+    "lesion_detection": 1.0,
+    "empty_prediction": false,
+    "pred_volume": 166343,
+    "gt_volume": 173754,
+    "small_lesions": 0,
+    "small_detected": 0,
+    "empty_slices": 22,
+    "empty_slices_flagged": 2
+   },
+   {
+    "subject": "BraTS2021_00201",
+    "psnr": 19.662502337253017,
+    "ssim": 0.6806191422255115,
+    "mae": 0.0860530650744941,
+    "lpips": null,
+    "sharpness": 0.08695085346698761,
+    "hf_energy": 0.14996688067913055,
+    "dice": 0.9193638927681481,
+    "hd95": 8.12403840463596,
+    "fp_volume": 0,
+    "miss_rate": 0.08000630240587492,
+    "fp_lesions": 0,
+    "missed_lesions": 0,
+    "gt_lesions": 1,
+    "lesion_detection": 1.0,
+    "empty_prediction": false,
+    "pred_volume": 146176,
+    "gt_volume": 145976,
+    "small_lesions": 1,
+    "small_detected": 0,
+    "empty_slices": 34,
+    "empty_slices_flagged": 0
+   },
+   {
+    "subject": "BraTS2021_00286",
+    "psnr": 20.421755087972116,
+    "ssim": 0.6195612561668525,
+    "mae": 0.07280521067076708,
+    "lpips": null,
+    "sharpness": 0.07967329770326614,
+    "hf_energy": 0.14742213487625122,
+    "dice": 0.7134346267074072,
+    "hd95": 9.0,
+    "fp_volume": 2751,
+    "miss_rate": 0.33420137758622936,
+    "fp_lesions": 1,
+    "missed_lesions": 0,
+    "gt_lesions": 6,
+    "lesion_detection": 1.0,
+    "empty_prediction": false,
+    "pred_volume": 66545,
+    "gt_volume": 76801,
+    "small_lesions": 10,
+    "small_detected": 6,
+    "empty_slices": 15,
+    "empty_slices_flagged": 0
+   },
+   {
+    "subject": "BraTS2021_00334",
+    "psnr": 22.38120831234058,
+    "ssim": 0.678014081721226,
+    "mae": 0.052420442481272915,
+    "lpips": null,
+    "sharpness": 0.08862993866205215,
+    "hf_energy": 0.16331075131893158,
+    "dice": 0.9045071224511835,
+    "hd95": 25.079872407968907,
+    "fp_volume": 1908,
+    "miss_rate": 0.04124955774313721,
+    "fp_lesions": 2,
+    "missed_lesions": 0,
+    "gt_lesions": 1,
+    "lesion_detection": 1.0,
+    "empty_prediction": false,
+    "pred_volume": 53812,
+    "gt_volume": 48049,
+    "small_lesions": 1,
+    "small_detected": 1,
+    "empty_slices": 57,
+    "empty_slices_flagged": 11
+   },
+   {
+    "subject": "BraTS2021_00399",
+    "psnr": 22.197016524079768,
+    "ssim": 0.6921782851714668,
+    "mae": 0.051873704314488796,
+    "lpips": null,
+    "sharpness": 0.08658687025308609,
+    "hf_energy": 0.15610624849796295,
+    "dice": 0.9046209062359802,
+    "hd95": 3.1622776601683795,
+    "fp_volume": 61,
+    "miss_rate": 0.1498114133267916,
+    "fp_lesions": 0,
+    "missed_lesions": 0,
+    "gt_lesions": 1,
+    "lesion_detection": 1.0,
+    "empty_prediction": false,
+    "pred_volume": 57373,
+    "gt_volume": 65222,
+    "small_lesions": 1,
+    "small_detected": 0,
+    "empty_slices": 47,
+    "empty_slices_flagged": 0
+   },
+   {
+    "subject": "BraTS2021_00537",
+    "psnr": 20.20709347001544,
+    "ssim": 0.7671731782204383,
+    "mae": 0.07198100498048338,
+    "lpips": null,
+    "sharpness": 0.09999782592058182,
+    "hf_energy": 0.1345667690038681,
+    "dice": 0.6157681645026826,
+    "hd95": 58.37636485414104,
+    "fp_volume": 13796,
+    "miss_rate": 0.4791483905796613,
+    "fp_lesions": 14,
+    "missed_lesions": 1,
+    "gt_lesions": 2,
+    "lesion_detection": 0.5,
+    "empty_prediction": false,
+    "pred_volume": 61503,
+    "gt_volume": 88914,
+    "small_lesions": 2,
+    "small_detected": 0,
+    "empty_slices": 43,
+    "empty_slices_flagged": 14
+   },
+   {
+    "subject": "BraTS2021_00615",
+    "psnr": 13.643115140998407,
+    "ssim": 0.5450692911098621,
+    "mae": 0.17525056836520955,
+    "lpips": null,
+    "sharpness": 0.0866704136133194,
+    "hf_energy": 0.12258656322956085,
+    "dice": 0.6730696975389818,
+    "hd95": 61.28947694366207,
+    "fp_volume": 1093,
+    "miss_rate": 0.46077435376453324,
+    "fp_lesions": 1,
+    "missed_lesions": 0,
+    "gt_lesions": 1,
+    "lesion_detection": 1.0,
+    "empty_prediction": false,
+    "pred_volume": 16007,
+    "gt_volume": 26577,
+    "small_lesions": 0,
+    "small_detected": 0,
+    "empty_slices": 63,
+    "empty_slices_flagged": 6
+   },
+   {
+    "subject": "BraTS2021_00676",
+    "psnr": 18.977836291489346,
+    "ssim": 0.7110006443112611,
+    "mae": 0.08376350349024464,
+    "lpips": null,
+    "sharpness": 0.09507109224796295,
+    "hf_energy": 0.1244371086359024,
+    "dice": 0.6734425603478031,
+    "hd95": 26.888659319497503,
+    "fp_volume": 13966,
+    "miss_rate": 0.3760155686503994,
+    "fp_lesions": 2,
+    "missed_lesions": 1,
+    "gt_lesions": 3,
+    "lesion_detection": 0.6666666666666667,
+    "empty_prediction": false,
+    "pred_volume": 62688,
+    "gt_volume": 73481,
+    "small_lesions": 2,
+    "small_detected": 1,
+    "empty_slices": 30,
+    "empty_slices_flagged": 15
+   },
+   {
+    "subject": "BraTS2021_00735",
+    "psnr": 21.049017403731078,
+    "ssim": 0.7811438797869649,
+    "mae": 0.06441466886787126,
+    "lpips": null,
+    "sharpness": 0.10507626831531525,
+    "hf_energy": 0.14777490496635437,
+    "dice": 0.6200030301062701,
+    "hd95": 11.180339887498949,
+    "fp_volume": 230,
+    "miss_rate": 0.5187163978494624,
+    "fp_lesions": 2,
+    "missed_lesions": 0,
+    "gt_lesions": 1,
+    "lesion_detection": 1.0,
+    "empty_prediction": false,
+    "pred_volume": 16443,
+    "gt_volume": 29760,
+    "small_lesions": 0,
+    "small_detected": 0,
+    "empty_slices": 59,
+    "empty_slices_flagged": 0
+   },
+   {
+    "subject": "BraTS2021_00740",
+    "psnr": 21.67629375926318,
+    "ssim": 0.740387441996004,
+    "mae": 0.06213714511012458,
+    "lpips": null,
+    "sharpness": 0.08980859071016312,
+    "hf_energy": 0.11584482342004776,
+    "dice": 0.9362511990530032,
+    "hd95": 3.605551275463989,
+    "fp_volume": 316,
+    "miss_rate": 0.03141792384109454,
+    "fp_lesions": 0,
+    "missed_lesions": 0,
+    "gt_lesions": 1,
+    "lesion_detection": 1.0,
+    "empty_prediction": false,
+    "pred_volume": 101265,
+    "gt_volume": 94723,
+    "small_lesions": 1,
+    "small_detected": 1,
+    "empty_slices": 45,
+    "empty_slices_flagged": 0
+   },
+   {
+    "subject": "BraTS2021_00792",
+    "psnr": 18.471710152241148,
+    "ssim": 0.7236718261228104,
+    "mae": 0.10027360910959801,
+    "lpips": null,
+    "sharpness": 0.06590921431779861,
+    "hf_energy": 0.08891298621892929,
+    "dice": 0.9013148563753014,
+    "hd95": 6.708203932499369,
+    "fp_volume": 116,
+    "miss_rate": 0.13728598351753662,
+    "fp_lesions": 0,
+    "missed_lesions": 1,
+    "gt_lesions": 2,
+    "lesion_detection": 0.5,
+    "empty_prediction": false,
+    "pred_volume": 228996,
+    "gt_volume": 250448,
+    "small_lesions": 1,
+    "small_detected": 0,
+    "empty_slices": 16,
+    "empty_slices_flagged": 0
+   },
+   {
+    "subject": "BraTS2021_00795",
+    "psnr": 21.58236889925867,
+    "ssim": 0.6728734001593535,
+    "mae": 0.06327556232333946,
+    "lpips": null,
+    "sharpness": 0.07908286154270172,
+    "hf_energy": 0.12034766376018524,
+    "dice": 0.8484055375714581,
+    "hd95": 5.0,
+    "fp_volume": 47,
+    "miss_rate": 0.23376461806419513,
+    "fp_lesions": 0,
+    "missed_lesions": 1,
+    "gt_lesions": 2,
+    "lesion_detection": 0.5,
+    "empty_prediction": false,
+    "pred_volume": 25924,
+    "gt_volume": 32152,
+    "small_lesions": 2,
+    "small_detected": 0,
+    "empty_slices": 74,
+    "empty_slices_flagged": 0
+   },
+   {
+    "subject": "BraTS2021_00804",
+    "psnr": 20.685744491821932,
+    "ssim": 0.68638020316174,
+    "mae": 0.07366926060064585,
+    "lpips": null,
+    "sharpness": 0.06731999665498734,
+    "hf_energy": 0.09279947727918625,
+    "dice": 0.9406472801727791,
+    "hd95": 2.449489742783178,
+    "fp_volume": 167,
+    "miss_rate": 0.03110196840734525,
+    "fp_lesions": 3,
+    "missed_lesions": 0,
+    "gt_lesions": 1,
+    "lesion_detection": 1.0,
+    "empty_prediction": false,
+    "pred_volume": 224679,
+    "gt_volume": 211948,
+    "small_lesions": 1,
+    "small_detected": 1,
+    "empty_slices": 16,
+    "empty_slices_flagged": 0
+   },
+   {
+    "subject": "BraTS2021_01015",
+    "psnr": 22.08250245034034,
+    "ssim": 0.7202003188977957,
+    "mae": 0.061361017862856214,
+    "lpips": null,
+    "sharpness": 0.06983057409524918,
+    "hf_energy": 0.09631194919347763,
+    "dice": 0.9288946254917211,
+    "hd95": 3.3166247903554,
+    "fp_volume": 145,
+    "miss_rate": 0.0460105374077977,
+    "fp_lesions": 0,
+    "missed_lesions": 0,
+    "gt_lesions": 1,
+    "lesion_detection": 1.0,
+    "empty_prediction": false,
+    "pred_volume": 250069,
+    "gt_volume": 237250,
+    "small_lesions": 0,
+    "small_detected": 0,
+    "empty_slices": 14,
+    "empty_slices_flagged": 0
+   },
+   {
+    "subject": "BraTS2021_01099",
+    "psnr": 19.42331965352205,
+    "ssim": 0.6146514516283694,
+    "mae": 0.07047448206433646,
+    "lpips": null,
+    "sharpness": 0.09661582857370377,
+    "hf_energy": 0.17937123775482178,
+    "dice": 0.7682116260975881,
+    "hd95": 8.660254037844387,
+    "fp_volume": 196,
+    "miss_rate": 0.2997176553233455,
+    "fp_lesions": 0,
+    "missed_lesions": 0,
+    "gt_lesions": 2,
+    "lesion_detection": 1.0,
+    "empty_prediction": false,
+    "pred_volume": 60932,
+    "gt_volume": 74023,
+    "small_lesions": 8,
+    "small_detected": 1,
+    "empty_slices": 49,
+    "empty_slices_flagged": 0
+   },
+   {
+    "subject": "BraTS2021_01125",
+    "psnr": 20.603570525916325,
+    "ssim": 0.5805056647834275,
+    "mae": 0.06777310833435254,
+    "lpips": null,
+    "sharpness": 0.08864356577396393,
+    "hf_energy": 0.1538117229938507,
+    "dice": 0.8815157092824092,
+    "hd95": 8.366600265340756,
+    "fp_volume": 86,
+    "miss_rate": 0.1480973645364314,
+    "fp_lesions": 1,
+    "missed_lesions": 0,
+    "gt_lesions": 1,
+    "lesion_detection": 1.0,
+    "empty_prediction": false,
+    "pred_volume": 151029,
+    "gt_volume": 161907,
+    "small_lesions": 0,
+    "small_detected": 0,
+    "empty_slices": 25,
+    "empty_slices_flagged": 0
+   },
+   {
+    "subject": "BraTS2021_01204",
+    "psnr": 12.01234132508289,
+    "ssim": 0.5593815858064092,
+    "mae": 0.23244473765854148,
+    "lpips": null,
+    "sharpness": 0.0888916626572609,
+    "hf_energy": 0.16351988911628723,
+    "dice": 0.7652466003286801,
+    "hd95": 5.817993507599241,
+    "fp_volume": 91,
+    "miss_rate": 0.28919381353373363,
+    "fp_lesions": 0,
+    "missed_lesions": 0,
+    "gt_lesions": 2,
+    "lesion_detection": 1.0,
+    "empty_prediction": false,
+    "pred_volume": 25566,
+    "gt_volume": 29807,
+    "small_lesions": 0,
+    "small_detected": 0,
+    "empty_slices": 40,
+    "empty_slices_flagged": 0
+   },
+   {
+    "subject": "BraTS2021_01214",
+    "psnr": 19.876031025801588,
+    "ssim": 0.5543358886645603,
+    "mae": 0.07455192013723014,
+    "lpips": null,
+    "sharpness": 0.09312118589878082,
+    "hf_energy": 0.16926880180835724,
+    "dice": 0.8671517111290757,
+    "hd95": 3.605551275463989,
+    "fp_volume": 379,
+    "miss_rate": 0.13942235932135927,
+    "fp_lesions": 1,
+    "missed_lesions": 0,
+    "gt_lesions": 1,
+    "lesion_detection": 1.0,
+    "empty_prediction": false,
+    "pred_volume": 79177,
+    "gt_volume": 80396,
+    "small_lesions": 1,
+    "small_detected": 0,
+    "empty_slices": 47,
+    "empty_slices_flagged": 0
+   },
+   {
+    "subject": "BraTS2021_01351",
+    "psnr": 17.606686269422795,
+    "ssim": 0.6068371708619386,
+    "mae": 0.11329758347964114,
+    "lpips": null,
+    "sharpness": 0.08932347595691681,
+    "hf_energy": 0.16389867663383484,
+    "dice": 0.8266676081057909,
+    "hd95": 6.48074069840786,
+    "fp_volume": 61,
+    "miss_rate": 0.28539664823954103,
+    "fp_lesions": 2,
+    "missed_lesions": 0,
+    "gt_lesions": 1,
+    "lesion_detection": 1.0,
+    "empty_prediction": false,
+    "pred_volume": 83592,
+    "gt_volume": 114686,
+    "small_lesions": 2,
+    "small_detected": 0,
+    "empty_slices": 43,
+    "empty_slices_flagged": 1
+   },
+   {
+    "subject": "BraTS2021_01355",
+    "psnr": 12.828798379809603,
+    "ssim": 0.5302575867108001,
+    "mae": 0.2156778102760544,
+    "lpips": null,
+    "sharpness": 0.06114621460437775,
+    "hf_energy": 0.09592603147029877,
+    "dice": 0.9338831150249093,
+    "hd95": 7.211102550927978,
+    "fp_volume": 163,
+    "miss_rate": 0.03054362796726895,
+    "fp_lesions": 0,
+    "missed_lesions": 0,
+    "gt_lesions": 1,
+    "lesion_detection": 1.0,
+    "empty_prediction": false,
+    "pred_volume": 119550,
+    "gt_volume": 111087,
+    "small_lesions": 1,
+    "small_detected": 0,
+    "empty_slices": 37,
+    "empty_slices_flagged": 0
+   },
+   {
+    "subject": "BraTS2021_01407",
+    "psnr": 16.05156071178085,
+    "ssim": 0.6613328383192135,
+    "mae": 0.13653911004714106,
+    "lpips": null,
+    "sharpness": 0.11263471096754074,
+    "hf_energy": 0.21192455291748047,
+    "dice": 0.8005210693248754,
+    "hd95": 5.385164807134504,
+    "fp_volume": 0,
+    "miss_rate": 0.3062045945415276,
+    "fp_lesions": 0,
+    "missed_lesions": 0,
+    "gt_lesions": 1,
+    "lesion_detection": 1.0,
+    "empty_prediction": false,
+    "pred_volume": 7470,
+    "gt_volume": 10186,
+    "small_lesions": 0,
+    "small_detected": 0,
+    "empty_slices": 67,
+    "empty_slices_flagged": 0
+   },
+   {
+    "subject": "BraTS2021_01520",
+    "psnr": 16.330218617802597,
+    "ssim": 0.7182952817833949,
+    "mae": 0.13587944189778167,
+    "lpips": null,
+    "sharpness": 0.06294100731611252,
+    "hf_energy": 0.09855430573225021,
+    "dice": 0.9504702383648084,
+    "hd95": 2.0,
+    "fp_volume": 124,
+    "miss_rate": 0.08020218547303215,
+    "fp_lesions": 2,
+    "missed_lesions": 0,
+    "gt_lesions": 1,
+    "lesion_detection": 1.0,
+    "empty_prediction": false,
+    "pred_volume": 32017,
+    "gt_volume": 34226,
+    "small_lesions": 0,
+    "small_detected": 0,
+    "empty_slices": 57,
+    "empty_slices_flagged": 1
+   },
+   {
+    "subject": "BraTS2021_01578",
+    "psnr": 20.515420174272894,
+    "ssim": 0.6173551072043976,
+    "mae": 0.07090685832239756,
+    "lpips": null,
+    "sharpness": 0.06380926817655563,
+    "hf_energy": 0.09757218509912491,
+    "dice": 0.7128579821743315,
+    "hd95": 22.135943621178654,
+    "fp_volume": 37,
+    "miss_rate": 0.4270881472402499,
+    "fp_lesions": 0,
+    "missed_lesions": 1,
+    "gt_lesions": 3,
+    "lesion_detection": 0.6666666666666667,
+    "empty_prediction": false,
+    "pred_volume": 120912,
+    "gt_volume": 199076,
+    "small_lesions": 0,
+    "small_detected": 0,
+    "empty_slices": 15,
+    "empty_slices_flagged": 0
+   },
+   {
+    "subject": "BraTS2021_01587",
+    "psnr": 21.415030972424507,
+    "ssim": 0.7222313567016504,
+    "mae": 0.06865023771741459,
+    "lpips": null,
+    "sharpness": 0.059649668633937836,
+    "hf_energy": 0.08543816208839417,
+    "dice": 0.9579113833995309,
+    "hd95": 3.0,
+    "fp_volume": 575,
+    "miss_rate": 0.030943607290912722,
+    "fp_lesions": 3,
+    "missed_lesions": 0,
+    "gt_lesions": 1,
+    "lesion_detection": 1.0,
+    "empty_prediction": false,
+    "pred_volume": 248810,
+    "gt_volume": 243152,
+    "small_lesions": 1,
+    "small_detected": 0,
+    "empty_slices": 34,
+    "empty_slices_flagged": 2
+   },
+   {
+    "subject": "BraTS2021_01604",
+    "psnr": 11.909430751523901,
+    "ssim": 0.524006127035363,
+    "mae": 0.23245534794669762,
+    "lpips": null,
+    "sharpness": 0.08879293501377106,
+    "hf_energy": 0.1741541624069214,
+    "dice": 0.764506910497225,
+    "hd95": 7.681145747868608,
+    "fp_volume": 2,
+    "miss_rate": 0.36645962732919257,
+    "fp_lesions": 0,
+    "missed_lesions": 0,
+    "gt_lesions": 1,
+    "lesion_detection": 1.0,
+    "empty_prediction": false,
+    "pred_volume": 69536,
+    "gt_volume": 105777,
+    "small_lesions": 0,
+    "small_detected": 0,
+    "empty_slices": 30,
+    "empty_slices_flagged": 0
+   },
+   {
+    "subject": "BraTS2021_01634",
+    "psnr": 19.69253893357658,
+    "ssim": 0.6311864296519528,
+    "mae": 0.08015194350752604,
+    "lpips": null,
+    "sharpness": 0.06082751974463463,
+    "hf_energy": 0.08063625544309616,
+    "dice": 0.9477113679954383,
+    "hd95": 3.7416573867739413,
+    "fp_volume": 312,
+    "miss_rate": 0.05537356618786815,
+    "fp_lesions": 1,
+    "missed_lesions": 0,
+    "gt_lesions": 1,
+    "lesion_detection": 1.0,
+    "empty_prediction": false,
+    "pred_volume": 192280,
+    "gt_volume": 193540,
+    "small_lesions": 1,
+    "small_detected": 0,
+    "empty_slices": 37,
+    "empty_slices_flagged": 1
+   },
+   {
+    "subject": "BraTS2021_01644",
+    "psnr": 18.3741671078944,
+    "ssim": 0.5409244883213148,
+    "mae": 0.09224909455882649,
+    "lpips": null,
+    "sharpness": 0.11117349565029144,
+    "hf_energy": 0.1970466822385788,
+    "dice": 0.7975358620082724,
+    "hd95": 38.099868223701904,
+    "fp_volume": 1056,
+    "miss_rate": 0.29416163000810014,
+    "fp_lesions": 4,
+    "missed_lesions": 4,
+    "gt_lesions": 5,
+    "lesion_detection": 0.19999999999999996,
+    "empty_prediction": false,
+    "pred_volume": 24717,
+    "gt_volume": 32098,
+    "small_lesions": 13,
+    "small_detected": 0,
+    "empty_slices": 34,
+    "empty_slices_flagged": 3
+   },
+   {
+    "subject": "BraTS2021_01649",
+    "psnr": 19.849200932520507,
+    "ssim": 0.7194438310720326,
+    "mae": 0.08054218572524315,
+    "lpips": null,
+    "sharpness": 0.08721379190683365,
+    "hf_energy": 0.14816267788410187,
+    "dice": 0.8163787748545901,
+    "hd95": 5.0990195135927845,
+    "fp_volume": 295,
+    "miss_rate": 0.262236334769789,
+    "fp_lesions": 3,
+    "missed_lesions": 0,
+    "gt_lesions": 1,
+    "lesion_detection": 1.0,
+    "empty_prediction": false,
+    "pred_volume": 71197,
+    "gt_volume": 88180,
+    "small_lesions": 0,
+    "small_detected": 0,
+    "empty_slices": 27,
+    "empty_slices_flagged": 0
+   }
+  ],
+  "identity": [
+   {
+    "subject": "BraTS2021_00044",
+    "psnr": 8.399456289460591,
+    "ssim": -0.05763256586341439,
+    "mae": 0.34307396826244835,
+    "lpips": null,
+    "sharpness": 0.11797719448804855,
+    "hf_energy": 0.2206341028213501,
+    "dice": 2.8129395218002813e-05,
+    "hd95": 74.96732618945934,
+    "fp_volume": 54405,
+    "miss_rate": 0.9999398893964896,
+    "fp_lesions": 25,
+    "missed_lesions": 0,
+    "gt_lesions": 1,
+    "lesion_detection": 1.0,
+    "empty_prediction": false,
+    "pred_volume": 54464,
+    "gt_volume": 16636,
+    "small_lesions": 0,
+    "small_detected": 0,
+    "empty_slices": 64,
+    "empty_slices_flagged": 38
+   },
+   {
+    "subject": "BraTS2021_00130",
+    "psnr": 13.464724453944836,
+    "ssim": 0.4606759683082254,
+    "mae": 0.17601585150103546,
+    "lpips": null,
+    "sharpness": 0.07607560604810715,
+    "hf_energy": 0.09607084840536118,
+    "dice": 0.7281154597030961,
+    "hd95": 42.720018726587654,
+    "fp_volume": 39875,
+    "miss_rate": 0.25709874067538296,
+    "fp_lesions": 9,
+    "missed_lesions": 0,
+    "gt_lesions": 1,
+    "lesion_detection": 1.0,
+    "empty_prediction": false,
+    "pred_volume": 155680,
+    "gt_volume": 149604,
+    "small_lesions": 1,
+    "small_detected": 0,
+    "empty_slices": 20,
+    "empty_slices_flagged": 10
+   },
+   {
+    "subject": "BraTS2021_00147",
+    "psnr": 13.47539578066492,
+    "ssim": 0.23549262442458987,
+    "mae": 0.13510206295223673,
+    "lpips": null,
+    "sharpness": 0.07505679130554199,
+    "hf_energy": 0.0937746986746788,
+    "dice": 0.7294801450285022,
+    "hd95": 36.28980560680737,
+    "fp_volume": 65516,
+    "miss_rate": 0.1743902298652117,
+    "fp_lesions": 9,
+    "missed_lesions": 0,
+    "gt_lesions": 1,
+    "lesion_detection": 1.0,
+    "empty_prediction": false,
+    "pred_volume": 219548,
+    "gt_volume": 173754,
+    "small_lesions": 0,
+    "small_detected": 0,
+    "empty_slices": 22,
+    "empty_slices_flagged": 21
+   },
+   {
+    "subject": "BraTS2021_00201",
+    "psnr": 14.57090626522952,
+    "ssim": 0.4315237681193564,
+    "mae": 0.1025717338419894,
+    "lpips": null,
+    "sharpness": 0.0956319272518158,
+    "hf_energy": 0.1324595808982849,
+    "dice": 0.6813322368421053,
+    "hd95": 43.382023926967726,
+    "fp_volume": 38307,
+    "miss_rate": 0.33028032005261143,
+    "fp_lesions": 9,
+    "missed_lesions": 0,
+    "gt_lesions": 1,
+    "lesion_detection": 1.0,
+    "empty_prediction": false,
+    "pred_volume": 141000,
+    "gt_volume": 145976,
+    "small_lesions": 1,
+    "small_detected": 0,
+    "empty_slices": 34,
+    "empty_slices_flagged": 29
+   },
+   {
+    "subject": "BraTS2021_00286",
+    "psnr": 13.765167331730053,
+    "ssim": 0.3509922988646594,
+    "mae": 0.1710729357438604,
+    "lpips": null,
+    "sharpness": 0.06823156028985977,
+    "hf_energy": 0.10064703226089478,
+    "dice": 0.483858351019152,
+    "hd95": 24.186773244895647,
+    "fp_volume": 20442,
+    "miss_rate": 0.5087043137459148,
+    "fp_lesions": 4,
+    "missed_lesions": 0,
+    "gt_lesions": 6,
+    "lesion_detection": 1.0,
+    "empty_prediction": false,
+    "pred_volume": 79162,
+    "gt_volume": 76801,
+    "small_lesions": 10,
+    "small_detected": 5,
+    "empty_slices": 15,
+    "empty_slices_flagged": 7
+   },
+   {
+    "subject": "BraTS2021_00334",
+    "psnr": 14.611615297815737,
+    "ssim": 0.31129576152267985,
+    "mae": 0.13880368807563548,
+    "lpips": null,
+    "sharpness": 0.08989805728197098,
+    "hf_energy": 0.1275109052658081,
+    "dice": 0.67332634342467,
+    "hd95": 32.76430896233314,
+    "fp_volume": 23263,
+    "miss_rate": 0.15130387729193118,
+    "fp_lesions": 7,
+    "missed_lesions": 0,
+    "gt_lesions": 1,
+    "lesion_detection": 1.0,
+    "empty_prediction": false,
+    "pred_volume": 73078,
+    "gt_volume": 48049,
+    "small_lesions": 1,
+    "small_detected": 1,
+    "empty_slices": 57,
+    "empty_slices_flagged": 15
+   },
+   {
+    "subject": "BraTS2021_00399",
+    "psnr": 12.898410306484305,
+    "ssim": 0.24588213847004206,
+    "mae": 0.15564206050172286,
+    "lpips": null,
+    "sharpness": 0.10934098064899445,
+    "hf_energy": 0.15350066125392914,
+    "dice": 0.4263433358880133,
+    "hd95": 35.5091534980762,
+    "fp_volume": 47447,
+    "miss_rate": 0.5010425929900953,
+    "fp_lesions": 8,
+    "missed_lesions": 0,
+    "gt_lesions": 1,
+    "lesion_detection": 1.0,
+    "empty_prediction": false,
+    "pred_volume": 87439,
+    "gt_volume": 65222,
+    "small_lesions": 1,
+    "small_detected": 1,
+    "empty_slices": 47,
+    "empty_slices_flagged": 7
+   },
+   {
+    "subject": "BraTS2021_00537",
+    "psnr": 10.23869846143633,
+    "ssim": 0.3309574278424948,
+    "mae": 0.26669928432481843,
+    "lpips": null,
+    "sharpness": 0.09287897497415543,
+    "hf_energy": 0.1845380812883377,
+    "dice": 0.31878139541765615,
+    "hd95": 47.7283982551269,
+    "fp_volume": 19220,
+    "miss_rate": 0.7576872033650494,
+    "fp_lesions": 5,
+    "missed_lesions": 1,
+    "gt_lesions": 2,
+    "lesion_detection": 0.5,
+    "empty_prediction": false,
+    "pred_volume": 46257,
+    "gt_volume": 88914,
+    "small_lesions": 2,
+    "small_detected": 0,
+    "empty_slices": 43,
+    "empty_slices_flagged": 16
+   },
+   {
+    "subject": "BraTS2021_00615",
+    "psnr": 7.378564711382225,
+    "ssim": -0.019462781580907213,
+    "mae": 0.386164957554845,
+    "lpips": null,
+    "sharpness": 0.11344604939222336,
+    "hf_energy": 0.19599118828773499,
+    "dice": 0.001950551579817604,
+    "hd95": 84.8183351943845,
+    "fp_volume": 125885,
+    "miss_rate": 0.9943183956052226,
+    "fp_lesions": 29,
+    "missed_lesions": 0,
+    "gt_lesions": 1,
+    "lesion_detection": 1.0,
+    "empty_prediction": false,
+    "pred_volume": 128251,
+    "gt_volume": 26577,
+    "small_lesions": 0,
+    "small_detected": 0,
+    "empty_slices": 63,
+    "empty_slices_flagged": 45
+   },
+   {
+    "subject": "BraTS2021_00676",
+    "psnr": 10.807958221799172,
+    "ssim": 0.2889706680343496,
+    "mae": 0.23867993920590394,
+    "lpips": null,
+    "sharpness": 0.10237903147935867,
+    "hf_energy": 0.19835330545902252,
+    "dice": 0.09234093118720968,
+    "hd95": 37.0,
+    "fp_volume": 51694,
+    "miss_rate": 0.9127529565465903,
+    "fp_lesions": 5,
+    "missed_lesions": 1,
+    "gt_lesions": 3,
+    "lesion_detection": 0.6666666666666667,
+    "empty_prediction": false,
+    "pred_volume": 65374,
+    "gt_volume": 73481,
+    "small_lesions": 2,
+    "small_detected": 1,
+    "empty_slices": 30,
+    "empty_slices_flagged": 16
+   },
+   {
+    "subject": "BraTS2021_00735",
+    "psnr": 10.610308416923647,
+    "ssim": 0.18136822565498079,
+    "mae": 0.24377577197987482,
+    "lpips": null,
+    "sharpness": 0.10735536366701126,
+    "hf_energy": 0.22193115949630737,
+    "dice": 0.005275402694011825,
+    "hd95": 54.553643255430565,
+    "fp_volume": 37227,
+    "miss_rate": 0.9940188172043011,
+    "fp_lesions": 13,
+    "missed_lesions": 0,
+    "gt_lesions": 1,
+    "lesion_detection": 1.0,
+    "empty_prediction": false,
+    "pred_volume": 37723,
+    "gt_volume": 29760,
+    "small_lesions": 0,
+    "small_detected": 0,
+    "empty_slices": 59,
+    "empty_slices_flagged": 21
+   },
+   {
+    "subject": "BraTS2021_00740",
+    "psnr": 12.30211611068482,
+    "ssim": 0.36166350137690345,
+    "mae": 0.19581132979665575,
+    "lpips": null,
+    "sharpness": 0.08350048959255219,
+    "hf_energy": 0.14050200581550598,
+    "dice": 0.7654710733603439,
+    "hd95": 38.41874542459709,
+    "fp_volume": 22534,
+    "miss_rate": 0.21414017714810551,
+    "fp_lesions": 8,
+    "missed_lesions": 0,
+    "gt_lesions": 1,
+    "lesion_detection": 1.0,
+    "empty_prediction": false,
+    "pred_volume": 99769,
+    "gt_volume": 94723,
+    "small_lesions": 1,
+    "small_detected": 0,
+    "empty_slices": 45,
+    "empty_slices_flagged": 16
+   },
+   {
+    "subject": "BraTS2021_00792",
+    "psnr": 11.284934606078277,
+    "ssim": 0.2569435223076273,
+    "mae": 0.24472618256480738,
+    "lpips": null,
+    "sharpness": 0.0922696515917778,
+    "hf_energy": 0.18486900627613068,
+    "dice": 0.8204736848601037,
+    "hd95": 32.823009417415896,
+    "fp_volume": 24172,
+    "miss_rate": 0.20368699290870762,
+    "fp_lesions": 7,
+    "missed_lesions": 1,
+    "gt_lesions": 2,
+    "lesion_detection": 0.5,
+    "empty_prediction": false,
+    "pred_volume": 235698,
+    "gt_volume": 250448,
+    "small_lesions": 1,
+    "small_detected": 0,
+    "empty_slices": 16,
+    "empty_slices_flagged": 8
+   },
+   {
+    "subject": "BraTS2021_00795",
+    "psnr": 11.342672140377223,
+    "ssim": 0.13951096030241933,
+    "mae": 0.22675574280586705,
+    "lpips": null,
+    "sharpness": 0.10055441409349442,
+    "hf_energy": 0.17161306738853455,
+    "dice": 0.2696602781429461,
+    "hd95": 60.314177346652386,
+    "fp_volume": 85991,
+    "miss_rate": 0.3939101766608609,
+    "fp_lesions": 15,
+    "missed_lesions": 1,
+    "gt_lesions": 2,
+    "lesion_detection": 0.5,
+    "empty_prediction": false,
+    "pred_volume": 112378,
+    "gt_volume": 32152,
+    "small_lesions": 2,
+    "small_detected": 0,
+    "empty_slices": 74,
+    "empty_slices_flagged": 63
+   },
+   {
+    "subject": "BraTS2021_00804",
+    "psnr": 12.511915641075927,
+    "ssim": 0.3591103593357512,
+    "mae": 0.1894905304243324,
+    "lpips": null,
+    "sharpness": 0.08640971779823303,
+    "hf_energy": 0.13846521079540253,
+    "dice": 0.7912946932291055,
+    "hd95": 35.510561809129406,
+    "fp_volume": 46505,
+    "miss_rate": 0.17279710117576008,
+    "fp_lesions": 8,
+    "missed_lesions": 0,
+    "gt_lesions": 1,
+    "lesion_detection": 1.0,
+    "empty_prediction": false,
+    "pred_volume": 231184,
+    "gt_volume": 211948,
+    "small_lesions": 1,
+    "small_detected": 1,
+    "empty_slices": 16,
+    "empty_slices_flagged": 3
+   },
+   {
+    "subject": "BraTS2021_01015",
+    "psnr": 14.16113999648423,
+    "ssim": 0.42526385559325475,
+    "mae": 0.14230552846281116,
+    "lpips": null,
+    "sharpness": 0.09327476471662521,
+    "hf_energy": 0.16683484613895416,
+    "dice": 0.7797635980589809,
+    "hd95": 32.01562118716424,
+    "fp_volume": 44414,
+    "miss_rate": 0.20280716543730237,
+    "fp_lesions": 3,
+    "missed_lesions": 0,
+    "gt_lesions": 1,
+    "lesion_detection": 1.0,
+    "empty_prediction": false,
+    "pred_volume": 247856,
+    "gt_volume": 237250,
+    "small_lesions": 0,
+    "small_detected": 0,
+    "empty_slices": 14,
+    "empty_slices_flagged": 0
+   },
+   {
+    "subject": "BraTS2021_01099",
+    "psnr": 12.911472452624025,
+    "ssim": 0.2013867463921831,
+    "mae": 0.1701107477135129,
+    "lpips": null,
+    "sharpness": 0.10399477928876877,
+    "hf_energy": 0.14293861389160156,
+    "dice": 0.24869620880741544,
+    "hd95": 52.81098370604357,
+    "fp_volume": 62602,
+    "miss_rate": 0.7323264390797455,
+    "fp_lesions": 12,
+    "missed_lesions": 1,
+    "gt_lesions": 2,
+    "lesion_detection": 0.5,
+    "empty_prediction": false,
+    "pred_volume": 85320,
+    "gt_volume": 74023,
+    "small_lesions": 8,
+    "small_detected": 0,
+    "empty_slices": 49,
+    "empty_slices_flagged": 35
+   },
+   {
+    "subject": "BraTS2021_01125",
+    "psnr": 12.628894381009347,
+    "ssim": 0.28137273398653057,
+    "mae": 0.15883817466148462,
+    "lpips": null,
+    "sharpness": 0.10706087946891785,
+    "hf_energy": 0.14975620806217194,
+    "dice": 0.30727483912312087,
+    "hd95": 52.32590180780452,
+    "fp_volume": 87606,
+    "miss_rate": 0.7156948124540632,
+    "fp_lesions": 13,
+    "missed_lesions": 0,
+    "gt_lesions": 1,
+    "lesion_detection": 1.0,
+    "empty_prediction": false,
+    "pred_volume": 137701,
+    "gt_volume": 161907,
+    "small_lesions": 0,
+    "small_detected": 0,
+    "empty_slices": 25,
+    "empty_slices_flagged": 9
+   },
+   {
+    "subject": "BraTS2021_01204",
+    "psnr": 9.102282437217164,
+    "ssim": 0.21394836639996376,
+    "mae": 0.33089421469743296,
+    "lpips": null,
+    "sharpness": 0.08352160453796387,
+    "hf_energy": 0.12748098373413086,
+    "dice": 0.00443976715887789,
+    "hd95": 42.40283009422838,
+    "fp_volume": 28879,
+    "miss_rate": 0.9954708625490657,
+    "fp_lesions": 7,
+    "missed_lesions": 1,
+    "gt_lesions": 2,
+    "lesion_detection": 0.5,
+    "empty_prediction": false,
+    "pred_volume": 31007,
+    "gt_volume": 29807,
+    "small_lesions": 0,
+    "small_detected": 0,
+    "empty_slices": 40,
+    "empty_slices_flagged": 18
+   },
+   {
+    "subject": "BraTS2021_01214",
+    "psnr": 14.662187548384631,
+    "ssim": 0.3253544288406778,
+    "mae": 0.13077934470038954,
+    "lpips": null,
+    "sharpness": 0.08902224898338318,
+    "hf_energy": 0.16608691215515137,
+    "dice": 0.5630186077867835,
+    "hd95": 53.27288240746881,
+    "fp_volume": 54019,
+    "miss_rate": 0.30920692571769737,
+    "fp_lesions": 18,
+    "missed_lesions": 0,
+    "gt_lesions": 1,
+    "lesion_detection": 1.0,
+    "empty_prediction": false,
+    "pred_volume": 116887,
+    "gt_volume": 80396,
+    "small_lesions": 1,
+    "small_detected": 0,
+    "empty_slices": 47,
+    "empty_slices_flagged": 14
+   },
+   {
+    "subject": "BraTS2021_01351",
+    "psnr": 15.913159304749113,
+    "ssim": 0.4374004570232983,
+    "mae": 0.09480058945044254,
+    "lpips": null,
+    "sharpness": 0.09225526452064514,
+    "hf_energy": 0.13241691887378693,
+    "dice": 0.6596428536748784,
+    "hd95": 39.046766353856796,
+    "fp_volume": 20748,
+    "miss_rate": 0.40766963709607096,
+    "fp_lesions": 7,
+    "missed_lesions": 0,
+    "gt_lesions": 1,
+    "lesion_detection": 1.0,
+    "empty_prediction": false,
+    "pred_volume": 91280,
+    "gt_volume": 114686,
+    "small_lesions": 2,
+    "small_detected": 0,
+    "empty_slices": 43,
+    "empty_slices_flagged": 8
+   },
+   {
+    "subject": "BraTS2021_01355",
+    "psnr": 16.444196765812706,
+    "ssim": 0.5090411149261508,
+    "mae": 0.0973222353158201,
+    "lpips": null,
+    "sharpness": 0.07939780503511429,
+    "hf_energy": 0.19069671630859375,
+    "dice": 0.8690796990536142,
+    "hd95": 42.731721238442994,
+    "fp_volume": 16102,
+    "miss_rate": 0.09273812417294558,
+    "fp_lesions": 6,
+    "missed_lesions": 0,
+    "gt_lesions": 1,
+    "lesion_detection": 1.0,
+    "empty_prediction": false,
+    "pred_volume": 120848,
+    "gt_volume": 111087,
+    "small_lesions": 1,
+    "small_detected": 1,
+    "empty_slices": 37,
+    "empty_slices_flagged": 11
+   },
+   {
+    "subject": "BraTS2021_01407",
+    "psnr": 9.702260061125363,
+    "ssim": -0.08978091803301365,
+    "mae": 0.2864364380288643,
+    "lpips": null,
+    "sharpness": 0.13143037259578705,
+    "hf_energy": 0.17249296605587006,
+    "dice": 0.09758451442122097,
+    "hd95": 64.25729530566937,
+    "fp_volume": 57493,
+    "miss_rate": 0.652562340467308,
+    "fp_lesions": 16,
+    "missed_lesions": 0,
+    "gt_lesions": 1,
+    "lesion_detection": 1.0,
+    "empty_prediction": false,
+    "pred_volume": 62346,
+    "gt_volume": 10186,
+    "small_lesions": 0,
+    "small_detected": 0,
+    "empty_slices": 67,
+    "empty_slices_flagged": 45
+   },
+   {
+    "subject": "BraTS2021_01520",
+    "psnr": 12.967276151040302,
+    "ssim": 0.5427067244665318,
+    "mae": 0.20754491330889396,
+    "lpips": null,
+    "sharpness": 0.06260025501251221,
+    "hf_energy": 0.08759087324142456,
+    "dice": 0.6289015901994751,
+    "hd95": 64.59643910838169,
+    "fp_volume": 31384,
+    "miss_rate": 0.11429907088178581,
+    "fp_lesions": 6,
+    "missed_lesions": 0,
+    "gt_lesions": 1,
+    "lesion_detection": 1.0,
+    "empty_prediction": false,
+    "pred_volume": 62177,
+    "gt_volume": 34226,
+    "small_lesions": 0,
+    "small_detected": 0,
+    "empty_slices": 57,
+    "empty_slices_flagged": 52
+   },
+   {
+    "subject": "BraTS2021_01578",
+    "psnr": 11.52030874056621,
+    "ssim": 0.19731714539081058,
+    "mae": 0.23851489002610454,
+    "lpips": null,
+    "sharpness": 0.07944431900978088,
+    "hf_energy": 0.1405104696750641,
+    "dice": 0.5588213394884777,
+    "hd95": 31.304951684997057,
+    "fp_volume": 20888,
+    "miss_rate": 0.5475948883843356,
+    "fp_lesions": 3,
+    "missed_lesions": 0,
+    "gt_lesions": 3,
+    "lesion_detection": 1.0,
+    "empty_prediction": false,
+    "pred_volume": 123256,
+    "gt_volume": 199076,
+    "small_lesions": 0,
+    "small_detected": 0,
+    "empty_slices": 15,
+    "empty_slices_flagged": 10
+   },
+   {
+    "subject": "BraTS2021_01587",
+    "psnr": 10.312418968943414,
+    "ssim": 0.2893022755143367,
+    "mae": 0.2802002163048276,
+    "lpips": null,
+    "sharpness": 0.07796257734298706,
+    "hf_energy": 0.17072263360023499,
+    "dice": 0.8615952251763429,
+    "hd95": 51.088159097779204,
+    "fp_volume": 40677,
+    "miss_rate": 0.10204727906823718,
+    "fp_lesions": 5,
+    "missed_lesions": 0,
+    "gt_lesions": 1,
+    "lesion_detection": 1.0,
+    "empty_prediction": false,
+    "pred_volume": 263673,
+    "gt_volume": 243152,
+    "small_lesions": 1,
+    "small_detected": 0,
+    "empty_slices": 34,
+    "empty_slices_flagged": 23
+   },
+   {
+    "subject": "BraTS2021_01604",
+    "psnr": 6.740021205104022,
+    "ssim": 0.04593503139706166,
+    "mae": 0.4311663739818591,
+    "lpips": null,
+    "sharpness": 0.08708614110946655,
+    "hf_energy": 0.16606596112251282,
+    "dice": 0.004867563198379847,
+    "hd95": 46.92174308532603,
+    "fp_volume": 57495,
+    "miss_rate": 0.9961144672282254,
+    "fp_lesions": 9,
+    "missed_lesions": 0,
+    "gt_lesions": 1,
+    "lesion_detection": 1.0,
+    "empty_prediction": false,
+    "pred_volume": 63096,
+    "gt_volume": 105777,
+    "small_lesions": 0,
+    "small_detected": 0,
+    "empty_slices": 30,
+    "empty_slices_flagged": 28
+   },
+   {
+    "subject": "BraTS2021_01634",
+    "psnr": 12.934995731739996,
+    "ssim": 0.29502127656136923,
+    "mae": 0.18225021573399608,
+    "lpips": null,
+    "sharpness": 0.08467545360326767,
+    "hf_energy": 0.157788947224617,
+    "dice": 0.7866724564883167,
+    "hd95": 40.90232267243512,
+    "fp_volume": 51365,
+    "miss_rate": 0.13415831352691954,
+    "fp_lesions": 12,
+    "missed_lesions": 0,
+    "gt_lesions": 1,
+    "lesion_detection": 1.0,
+    "empty_prediction": false,
+    "pred_volume": 232495,
+    "gt_volume": 193540,
+    "small_lesions": 1,
+    "small_detected": 1,
+    "empty_slices": 37,
+    "empty_slices_flagged": 21
+   },
+   {
+    "subject": "BraTS2021_01644",
+    "psnr": 9.499674910436369,
+    "ssim": -0.05281821746359947,
+    "mae": 0.29661646089670685,
+    "lpips": null,
+    "sharpness": 0.11749975383281708,
+    "hf_energy": 0.2087405025959015,
+    "dice": 0.011996644295302013,
+    "hd95": 35.58089374931439,
+    "fp_volume": 57548,
+    "miss_rate": 0.9821795750514051,
+    "fp_lesions": 18,
+    "missed_lesions": 3,
+    "gt_lesions": 5,
+    "lesion_detection": 0.4,
+    "empty_prediction": false,
+    "pred_volume": 63262,
+    "gt_volume": 32098,
+    "small_lesions": 13,
+    "small_detected": 3,
+    "empty_slices": 34,
+    "empty_slices_flagged": 25
+   },
+   {
+    "subject": "BraTS2021_01649",
+    "psnr": 9.875563357479848,
+    "ssim": 0.007380370685553536,
+    "mae": 0.2835446220246281,
+    "lpips": null,
+    "sharpness": 0.11020636558532715,
+    "hf_energy": 0.2082817554473877,
+    "dice": 0.18340070565693858,
+    "hd95": 53.4696175411794,
+    "fp_volume": 66090,
+    "miss_rate": 0.8219777727375822,
+    "fp_lesions": 10,
+    "missed_lesions": 0,
+    "gt_lesions": 1,
+    "lesion_detection": 1.0,
+    "empty_prediction": false,
+    "pred_volume": 83008,
+    "gt_volume": 88180,
+    "small_lesions": 0,
+    "small_detected": 0,
+    "empty_slices": 27,
+    "empty_slices_flagged": 27
+   }
+  ],
+  "real_flair": [
+   {
+    "subject": "BraTS2021_00044",
+    "sharpness": 0.14427153766155243,
+    "hf_energy": 0.27025243639945984,
+    "dice": 0.9149520659303695,
+    "hd95": 2.0,
+    "fp_volume": 27,
+    "miss_rate": 0.018994950709305125,
+    "fp_lesions": 1,
+    "missed_lesions": 0,
+    "gt_lesions": 1,
+    "lesion_detection": 1.0,
+    "empty_prediction": false,
+    "pred_volume": 19038,
+    "gt_volume": 16636,
+    "small_lesions": 0,
+    "small_detected": 0,
+    "empty_slices": 64,
+    "empty_slices_flagged": 0
+   },
+   {
+    "subject": "BraTS2021_00130",
+    "sharpness": 0.06283461302518845,
+    "hf_energy": 0.09510695934295654,
+    "dice": 0.9124241280679417,
+    "hd95": 6.782329983125268,
+    "fp_volume": 1,
+    "miss_rate": 0.13536402769979416,
+    "fp_lesions": 0,
+    "missed_lesions": 0,
+    "gt_lesions": 1,
+    "lesion_detection": 1.0,
+    "empty_prediction": false,
+    "pred_volume": 133933,
+    "gt_volume": 149604,
+    "small_lesions": 1,
+    "small_detected": 1,
+    "empty_slices": 20,
+    "empty_slices_flagged": 0
+   },
+   {
+    "subject": "BraTS2021_00147",
+    "sharpness": 0.0948464497923851,
+    "hf_energy": 0.16993369162082672,
+    "dice": 0.9574981560702168,
+    "hd95": 1.4142135623730951,
+    "fp_volume": 0,
+    "miss_rate": 0.06608193192674705,
+    "fp_lesions": 0,
+    "missed_lesions": 0,
+    "gt_lesions": 1,
+    "lesion_detection": 1.0,
+    "empty_prediction": false,
+    "pred_volume": 165196,
+    "gt_volume": 173754,
+    "small_lesions": 0,
+    "small_detected": 0,
+    "empty_slices": 22,
+    "empty_slices_flagged": 0
+   },
+   {
+    "subject": "BraTS2021_00201",
+    "sharpness": 0.0844651609659195,
+    "hf_energy": 0.16818244755268097,
+    "dice": 0.9197162759989126,
+    "hd95": 8.12403840463596,
+    "fp_volume": 0,
+    "miss_rate": 0.10775058913794044,
+    "fp_lesions": 0,
+    "missed_lesions": 0,
+    "gt_lesions": 1,
+    "lesion_detection": 1.0,
+    "empty_prediction": false,
+    "pred_volume": 137257,
+    "gt_volume": 145976,
+    "small_lesions": 1,
+    "small_detected": 0,
+    "empty_slices": 34,
+    "empty_slices_flagged": 0
+   },
+   {
+    "subject": "BraTS2021_00286",
+    "sharpness": 0.10217329114675522,
+    "hf_energy": 0.2230987399816513,
+    "dice": 0.7836653510271312,
+    "hd95": 17.052854960570844,
+    "fp_volume": 4148,
+    "miss_rate": 0.1791773544615305,
+    "fp_lesions": 3,
+    "missed_lesions": 0,
+    "gt_lesions": 6,
+    "lesion_detection": 1.0,
+    "empty_prediction": false,
+    "pred_volume": 84084,
+    "gt_volume": 76801,
+    "small_lesions": 10,
+    "small_detected": 5,
+    "empty_slices": 15,
+    "empty_slices_flagged": 0
+   },
+   {
+    "subject": "BraTS2021_00334",
+    "sharpness": 0.09747008234262466,
+    "hf_energy": 0.21041783690452576,
+    "dice": 0.9343433341926273,
+    "hd95": 25.32784836049209,
+    "fp_volume": 2133,
+    "miss_rate": 0.019376053611937838,
+    "fp_lesions": 1,
+    "missed_lesions": 0,
+    "gt_lesions": 1,
+    "lesion_detection": 1.0,
+    "empty_prediction": false,
+    "pred_volume": 52809,
+    "gt_volume": 48049,
+    "small_lesions": 1,
+    "small_detected": 1,
+    "empty_slices": 57,
+    "empty_slices_flagged": 12
+   },
+   {
+    "subject": "BraTS2021_00399",
+    "sharpness": 0.10186629742383957,
+    "hf_energy": 0.21363194286823273,
+    "dice": 0.9358346333853355,
+    "hd95": 2.449489742783178,
+    "fp_volume": 161,
+    "miss_rate": 0.08026432798748884,
+    "fp_lesions": 0,
+    "missed_lesions": 0,
+    "gt_lesions": 1,
+    "lesion_detection": 1.0,
+    "empty_prediction": false,
+    "pred_volume": 62978,
+    "gt_volume": 65222,
+    "small_lesions": 1,
+    "small_detected": 1,
+    "empty_slices": 47,
+    "empty_slices_flagged": 0
+   },
+   {
+    "subject": "BraTS2021_00537",
+    "sharpness": 0.11734927445650101,
+    "hf_energy": 0.17431066930294037,
+    "dice": 0.6273134537309254,
+    "hd95": 56.00892785976178,
+    "fp_volume": 8745,
+    "miss_rate": 0.4960411183840565,
+    "fp_lesions": 13,
+    "missed_lesions": 1,
+    "gt_lesions": 2,
+    "lesion_detection": 0.5,
+    "empty_prediction": false,
+    "pred_volume": 53946,
+    "gt_volume": 88914,
+    "small_lesions": 2,
+    "small_detected": 0,
+    "empty_slices": 43,
+    "empty_slices_flagged": 9
+   },
+   {
+    "subject": "BraTS2021_00615",
+    "sharpness": 0.1488323211669922,
+    "hf_energy": 0.28283095359802246,
+    "dice": 0.8155660283561017,
+    "hd95": 56.262767729094236,
+    "fp_volume": 2287,
+    "miss_rate": 0.22839297136621894,
+    "fp_lesions": 7,
+    "missed_lesions": 0,
+    "gt_lesions": 1,
+    "lesion_detection": 1.0,
+    "empty_prediction": false,
+    "pred_volume": 23712,
+    "gt_volume": 26577,
+    "small_lesions": 0,
+    "small_detected": 0,
+    "empty_slices": 63,
+    "empty_slices_flagged": 8
+   },
+   {
+    "subject": "BraTS2021_00676",
+    "sharpness": 0.11272580921649933,
+    "hf_energy": 0.17371368408203125,
+    "dice": 0.6399550319842928,
+    "hd95": 27.447220706638078,
+    "fp_volume": 11532,
+    "miss_rate": 0.44996665804765856,
+    "fp_lesions": 3,
+    "missed_lesions": 1,
+    "gt_lesions": 3,
+    "lesion_detection": 0.6666666666666667,
+    "empty_prediction": false,
+    "pred_volume": 52831,
+    "gt_volume": 73481,
+    "small_lesions": 2,
+    "small_detected": 1,
+    "empty_slices": 30,
+    "empty_slices_flagged": 15
+   },
+   {
+    "subject": "BraTS2021_00735",
+    "sharpness": 0.12511305510997772,
+    "hf_energy": 0.19736236333847046,
+    "dice": 0.6079034941763727,
+    "hd95": 84.32081593533118,
+    "fp_volume": 1954,
+    "miss_rate": 0.5089381720430107,
+    "fp_lesions": 5,
+    "missed_lesions": 0,
+    "gt_lesions": 1,
+    "lesion_detection": 1.0,
+    "empty_prediction": false,
+    "pred_volume": 18320,
+    "gt_volume": 29760,
+    "small_lesions": 0,
+    "small_detected": 0,
+    "empty_slices": 59,
+    "empty_slices_flagged": 0
+   },
+   {
+    "subject": "BraTS2021_00740",
+    "sharpness": 0.09801090508699417,
+    "hf_energy": 0.1533718854188919,
+    "dice": 0.9456508533486871,
+    "hd95": 4.242640687119285,
+    "fp_volume": 312,
+    "miss_rate": 0.05501303801611013,
+    "fp_lesions": 1,
+    "missed_lesions": 0,
+    "gt_lesions": 1,
+    "lesion_detection": 1.0,
+    "empty_prediction": false,
+    "pred_volume": 94590,
+    "gt_volume": 94723,
+    "small_lesions": 1,
+    "small_detected": 1,
+    "empty_slices": 45,
+    "empty_slices_flagged": 1
+   },
+   {
+    "subject": "BraTS2021_00792",
+    "sharpness": 0.07987344264984131,
+    "hf_energy": 0.13777679204940796,
+    "dice": 0.93299326859076,
+    "hd95": 4.58257569495584,
+    "fp_volume": 457,
+    "miss_rate": 0.08491982367597262,
+    "fp_lesions": 1,
+    "missed_lesions": 1,
+    "gt_lesions": 2,
+    "lesion_detection": 0.5,
+    "empty_prediction": false,
+    "pred_volume": 240831,
+    "gt_volume": 250448,
+    "small_lesions": 1,
+    "small_detected": 0,
+    "empty_slices": 16,
+    "empty_slices_flagged": 0
+   },
+   {
+    "subject": "BraTS2021_00795",
+    "sharpness": 0.08023151010274887,
+    "hf_energy": 0.15125572681427002,
+    "dice": 0.8998091603053435,
+    "hd95": 6.4031242374328485,
+    "fp_volume": 400,
+    "miss_rate": 0.12011694451356059,
+    "fp_lesions": 0,
+    "missed_lesions": 1,
+    "gt_lesions": 2,
+    "lesion_detection": 0.5,
+    "empty_prediction": false,
+    "pred_volume": 30728,
+    "gt_volume": 32152,
+    "small_lesions": 2,
+    "small_detected": 0,
+    "empty_slices": 74,
+    "empty_slices_flagged": 0
+   },
+   {
+    "subject": "BraTS2021_00804",
+    "sharpness": 0.0739225447177887,
+    "hf_energy": 0.12776823341846466,
+    "dice": 0.9616662983832357,
+    "hd95": 2.0,
+    "fp_volume": 30,
+    "miss_rate": 0.014395040292902062,
+    "fp_lesions": 0,
+    "missed_lesions": 0,
+    "gt_lesions": 1,
+    "lesion_detection": 1.0,
+    "empty_prediction": false,
+    "pred_volume": 222500,
+    "gt_volume": 211948,
+    "small_lesions": 1,
+    "small_detected": 1,
+    "empty_slices": 16,
+    "empty_slices_flagged": 0
+   },
+   {
+    "subject": "BraTS2021_01015",
+    "sharpness": 0.07407089322805405,
+    "hf_energy": 0.12985114753246307,
+    "dice": 0.9448169913921335,
+    "hd95": 3.605551275463989,
+    "fp_volume": 0,
+    "miss_rate": 0.020122233930453093,
+    "fp_lesions": 0,
+    "missed_lesions": 0,
+    "gt_lesions": 1,
+    "lesion_detection": 1.0,
+    "empty_prediction": false,
+    "pred_volume": 254858,
+    "gt_volume": 237250,
+    "small_lesions": 0,
+    "small_detected": 0,
+    "empty_slices": 14,
+    "empty_slices_flagged": 0
+   },
+   {
+    "subject": "BraTS2021_01099",
+    "sharpness": 0.12266813218593597,
+    "hf_energy": 0.26757729053497314,
+    "dice": 0.8205760730072722,
+    "hd95": 9.782569082687555,
+    "fp_volume": 939,
+    "miss_rate": 0.2225794685435608,
+    "fp_lesions": 1,
+    "missed_lesions": 0,
+    "gt_lesions": 2,
+    "lesion_detection": 1.0,
+    "empty_prediction": false,
+    "pred_volume": 66237,
+    "gt_volume": 74023,
+    "small_lesions": 8,
+    "small_detected": 2,
+    "empty_slices": 49,
+    "empty_slices_flagged": 0
+   },
+   {
+    "subject": "BraTS2021_01125",
+    "sharpness": 0.10839567333459854,
+    "hf_energy": 0.21923376619815826,
+    "dice": 0.8945044669053619,
+    "hd95": 10.295630140987,
+    "fp_volume": 1143,
+    "miss_rate": 0.119685992575985,
+    "fp_lesions": 2,
+    "missed_lesions": 0,
+    "gt_lesions": 1,
+    "lesion_detection": 1.0,
+    "empty_prediction": false,
+    "pred_volume": 156770,
+    "gt_volume": 161907,
+    "small_lesions": 0,
+    "small_detected": 0,
+    "empty_slices": 25,
+    "empty_slices_flagged": 0
+   },
+   {
+    "subject": "BraTS2021_01204",
+    "sharpness": 0.08639658242464066,
+    "hf_energy": 0.1630064845085144,
+    "dice": 0.6927846674182638,
+    "hd95": 9.643650760992955,
+    "fp_volume": 2624,
+    "miss_rate": 0.051665716106954696,
+    "fp_lesions": 0,
+    "missed_lesions": 0,
+    "gt_lesions": 2,
+    "lesion_detection": 1.0,
+    "empty_prediction": false,
+    "pred_volume": 51797,
+    "gt_volume": 29807,
+    "small_lesions": 0,
+    "small_detected": 0,
+    "empty_slices": 40,
+    "empty_slices_flagged": 2
+   },
+   {
+    "subject": "BraTS2021_01214",
+    "sharpness": 0.08729355782270432,
+    "hf_energy": 0.18823853135108948,
+    "dice": 0.9014400687794044,
+    "hd95": 3.7416573867739413,
+    "fp_volume": 254,
+    "miss_rate": 0.060998059604955523,
+    "fp_lesions": 0,
+    "missed_lesions": 0,
+    "gt_lesions": 1,
+    "lesion_detection": 1.0,
+    "empty_prediction": false,
+    "pred_volume": 87096,
+    "gt_volume": 80396,
+    "small_lesions": 1,
+    "small_detected": 0,
+    "empty_slices": 47,
+    "empty_slices_flagged": 0
+   },
+   {
+    "subject": "BraTS2021_01351",
+    "sharpness": 0.07485248893499374,
+    "hf_energy": 0.15934480726718903,
+    "dice": 0.7983311306330819,
+    "hd95": 8.06225774829855,
+    "fp_volume": 35,
+    "miss_rate": 0.32845334216905286,
+    "fp_lesions": 0,
+    "missed_lesions": 0,
+    "gt_lesions": 1,
+    "lesion_detection": 1.0,
+    "empty_prediction": false,
+    "pred_volume": 78259,
+    "gt_volume": 114686,
+    "small_lesions": 2,
+    "small_detected": 0,
+    "empty_slices": 43,
+    "empty_slices_flagged": 0
+   },
+   {
+    "subject": "BraTS2021_01355",
+    "sharpness": 0.061213791370391846,
+    "hf_energy": 0.12443366646766663,
+    "dice": 0.9529701287576989,
+    "hd95": 2.8284271247461903,
+    "fp_volume": 33,
+    "miss_rate": 0.05357962677901107,
+    "fp_lesions": 0,
+    "missed_lesions": 0,
+    "gt_lesions": 1,
+    "lesion_detection": 1.0,
+    "empty_prediction": false,
+    "pred_volume": 109560,
+    "gt_volume": 111087,
+    "small_lesions": 1,
+    "small_detected": 1,
+    "empty_slices": 37,
+    "empty_slices_flagged": 0
+   },
+   {
+    "subject": "BraTS2021_01407",
+    "sharpness": 0.12741069495677948,
+    "hf_energy": 0.20624911785125732,
+    "dice": 0.8150051813471503,
+    "hd95": 26.38181191654584,
+    "fp_volume": 2455,
+    "miss_rate": 0.034851757313960285,
+    "fp_lesions": 1,
+    "missed_lesions": 0,
+    "gt_lesions": 1,
+    "lesion_detection": 1.0,
+    "empty_prediction": false,
+    "pred_volume": 13939,
+    "gt_volume": 10186,
+    "small_lesions": 0,
+    "small_detected": 0,
+    "empty_slices": 67,
+    "empty_slices_flagged": 6
+   },
+   {
+    "subject": "BraTS2021_01520",
+    "sharpness": 0.07507003098726273,
+    "hf_energy": 0.09821423888206482,
+    "dice": 0.9576778704260867,
+    "hd95": 53.291650377896914,
+    "fp_volume": 746,
+    "miss_rate": 0.023490913340735164,
+    "fp_lesions": 1,
+    "missed_lesions": 0,
+    "gt_lesions": 1,
+    "lesion_detection": 1.0,
+    "empty_prediction": false,
+    "pred_volume": 35572,
+    "gt_volume": 34226,
+    "small_lesions": 0,
+    "small_detected": 0,
+    "empty_slices": 57,
+    "empty_slices_flagged": 2
+   },
+   {
+    "subject": "BraTS2021_01578",
+    "sharpness": 0.07880482077598572,
+    "hf_energy": 0.16840051114559174,
+    "dice": 0.7506913493862277,
+    "hd95": 17.549928774784245,
+    "fp_volume": 32,
+    "miss_rate": 0.380246739938516,
+    "fp_lesions": 0,
+    "missed_lesions": 1,
+    "gt_lesions": 3,
+    "lesion_detection": 0.6666666666666667,
+    "empty_prediction": false,
+    "pred_volume": 129629,
+    "gt_volume": 199076,
+    "small_lesions": 0,
+    "small_detected": 0,
+    "empty_slices": 15,
+    "empty_slices_flagged": 0
+   },
+   {
+    "subject": "BraTS2021_01587",
+    "sharpness": 0.0809715986251831,
+    "hf_energy": 0.16946890950202942,
+    "dice": 0.9473921039649432,
+    "hd95": 9.211385497185626,
+    "fp_volume": 373,
+    "miss_rate": 0.05617885108903076,
+    "fp_lesions": 0,
+    "missed_lesions": 0,
+    "gt_lesions": 1,
+    "lesion_detection": 1.0,
+    "empty_prediction": false,
+    "pred_volume": 241319,
+    "gt_volume": 243152,
+    "small_lesions": 1,
+    "small_detected": 1,
+    "empty_slices": 34,
+    "empty_slices_flagged": 0
+   },
+   {
+    "subject": "BraTS2021_01604",
+    "sharpness": 0.12758804857730865,
+    "hf_energy": 0.27902987599372864,
+    "dice": 0.8775659406807486,
+    "hd95": 45.36518488885502,
+    "fp_volume": 4251,
+    "miss_rate": 0.05244996549344372,
+    "fp_lesions": 1,
+    "missed_lesions": 0,
+    "gt_lesions": 1,
+    "lesion_detection": 1.0,
+    "empty_prediction": false,
+    "pred_volume": 122648,
+    "gt_volume": 105777,
+    "small_lesions": 0,
+    "small_detected": 0,
+    "empty_slices": 30,
+    "empty_slices_flagged": 5
+   },
+   {
+    "subject": "BraTS2021_01634",
+    "sharpness": 0.08877036720514297,
+    "hf_energy": 0.1723398119211197,
+    "dice": 0.9658882830984467,
+    "hd95": 2.23606797749979,
+    "fp_volume": 141,
+    "miss_rate": 0.029719954531363002,
+    "fp_lesions": 0,
+    "missed_lesions": 0,
+    "gt_lesions": 1,
+    "lesion_detection": 1.0,
+    "empty_prediction": false,
+    "pred_volume": 195300,
+    "gt_volume": 193540,
+    "small_lesions": 1,
+    "small_detected": 0,
+    "empty_slices": 37,
+    "empty_slices_flagged": 0
+   },
+   {
+    "subject": "BraTS2021_01644",
+    "sharpness": 0.14565275609493256,
+    "hf_energy": 0.36921098828315735,
+    "dice": 0.871276530674659,
+    "hd95": 19.45764223844849,
+    "fp_volume": 1372,
+    "miss_rate": 0.11243691195713124,
+    "fp_lesions": 3,
+    "missed_lesions": 4,
+    "gt_lesions": 5,
+    "lesion_detection": 0.19999999999999996,
+    "empty_prediction": false,
+    "pred_volume": 33298,
+    "gt_volume": 32098,
+    "small_lesions": 13,
+    "small_detected": 0,
+    "empty_slices": 34,
+    "empty_slices_flagged": 2
+   },
+   {
+    "subject": "BraTS2021_01649",
+    "sharpness": 0.07934373617172241,
+    "hf_energy": 0.09500554949045181,
+    "dice": 0.8023087641903806,
+    "hd95": 5.385164807134504,
+    "fp_volume": 274,
+    "miss_rate": 0.311136312088909,
+    "fp_lesions": 1,
+    "missed_lesions": 0,
+    "gt_lesions": 1,
+    "lesion_detection": 1.0,
+    "empty_prediction": false,
+    "pred_volume": 63243,
+    "gt_volume": 88180,
+    "small_lesions": 0,
+    "small_detected": 0,
+    "empty_slices": 27,
+    "empty_slices_flagged": 0
+   }
+  ]
+ },
+ "runtime_sec": 630.3,
+ "outputs": "cluster:/public_bme2/bme-cuizhm/maxquan/Projects/medical_data_t2_to_flair/runs/2026-11-24-trunk-bridge-fm/model ; samples cluster:/public_bme2/bme-cuizhm/maxquan/Projects/medical_data_t2_to_flair/runs/_cache/samples/e5ee92275d18 ; s_eval_robust cluster:/public_bme2/bme-cuizhm/maxquan/Projects/medical_data_t2_to_flair/runs/2026-11-24-trunk-bridge-fm/s_eval_robust",
+ "comparisons": {
+  "old_unet_vs_f1_50k": {
+   "a": "experiments/2026-11-26-baseline-unet-l1/result.json",
+   "b": "paper/data/f1_step50k_main_val.json",
+   "a_key": "model",
+   "b_key": "model",
+   "eval_set": "main_val",
+   "primary": {
+    "metric": "dice",
+    "direction": "higher",
+    "p": 0.28936620615422726,
+    "better": true
+   },
+   "metrics": {
+    "dice": {
+     "n": 30,
+     "mean_a": 0.8251623878416783,
+     "mean_b": 0.8192453477638444,
+     "diff": 0.005917040077834057,
+     "median_diff": 0.003921714384851949,
+     "ci95": [
+      -0.00973076615089484,
+      0.021599232106004215
+     ],
+     "p": 0.28936620615422726
+    },
+    "miss_rate": {
+     "n": 30,
+     "mean_a": 0.20458780383153846,
+     "mean_b": 0.21376701735002984,
+     "diff": -0.009179213518491413,
+     "median_diff": -0.004821537790487607,
+     "ci95": [
+      -0.029256533233686925,
+      0.012367507157348311
+     ],
+     "p": 0.25343610532581806
+    },
+    "fp_volume": {
+     "n": 30,
+     "mean_a": 1255.1333333333334,
+     "mean_b": 1229.8,
+     "diff": 25.333333333333332,
+     "median_diff": 0.0,
+     "ci95": [
+      -755.7566666666667,
+      687.8774999999998
+     ],
+     "p": 0.969606695965892
+    },
+    "fp_lesions": {
+     "n": 30,
+     "mean_a": 1.0666666666666667,
+     "mean_b": 1.8333333333333333,
+     "diff": -0.7666666666666667,
+     "median_diff": 0.0,
+     "ci95": [
+      -2.1,
+      0.16666666666666666
+     ],
+     "p": 0.25874269730007626
+    },
+    "missed_lesions": {
+     "n": 30,
+     "mean_a": 0.3,
+     "mean_b": 0.23333333333333334,
+     "diff": 0.06666666666666667,
+     "median_diff": 0.0,
+     "ci95": [
+      0.0,
+      0.16666666666666666
+     ],
+     "p": 0.15729920705028502
+    }
+   },
+   "noninferiority": {}
+  },
+  "new_unet_vs_f1_50k": {
+   "a": "scratch/eval/sens_unet.json",
+   "b": "experiments/2026-11-30-evaluator-sensitivity/result.json",
+   "a_key": "model",
+   "b_key": "model",
+   "eval_set": "main_val",
+   "primary": {
+    "metric": "dice",
+    "direction": "higher",
+    "p": 0.8393927440047264,
+    "better": false
+   },
+   "metrics": {
+    "dice": {
+     "n": 30,
+     "mean_a": 0.8377706588630782,
+     "mean_b": 0.8386786660442344,
+     "diff": -0.0009080071811561045,
+     "median_diff": 3.582113373040707e-05,
+     "ci95": [
+      -0.011952119452471198,
+      0.007822430772488035
+     ],
+     "p": 0.8393927440047264
+    },
+    "miss_rate": {
+     "n": 30,
+     "mean_a": 0.20592950861313292,
+     "mean_b": 0.20566940627006464,
+     "diff": 0.00026010234306827286,
+     "median_diff": 0.0018295056935465626,
+     "ci95": [
+      -0.015632899245154295,
+      0.01627489831618866
+     ],
+     "p": 0.7456546742469072
+    },
+    "fp_volume": {
+     "n": 30,
+     "mean_a": 1150.6333333333334,
+     "mean_b": 1269.8666666666666,
+     "diff": -119.23333333333333,
+     "median_diff": -11.5,
+     "ci95": [
+      -716.8341666666666,
+      296.4366666666666
+     ],
+     "p": 0.8101364618244391
+    },
+    "fp_lesions": {
+     "n": 30,
+     "mean_a": 0.8666666666666667,
+     "mean_b": 1.4333333333333333,
+     "diff": -0.5666666666666667,
+     "median_diff": 0.0,
+     "ci95": [
+      -1.3333333333333333,
+      0.03333333333333333
+     ],
+     "p": 0.1291557892522327
+    },
+    "missed_lesions": {
+     "n": 30,
+     "mean_a": 0.3,
+     "mean_b": 0.3,
+     "diff": 0.0,
+     "median_diff": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "p": 1.0
+    }
+   },
+   "noninferiority": {}
+  },
+  "old_unet_vs_f0": {
+   "a": "experiments/2026-11-26-baseline-unet-l1/result.json",
+   "b": "experiments/2026-11-28-f0-noise-start/result.json",
+   "a_key": "model",
+   "b_key": "model",
+   "eval_set": "main_val",
+   "primary": {
+    "metric": "dice",
+    "direction": "higher",
+    "p": 0.46454504504799843,
+    "better": false
+   },
+   "metrics": {
+    "dice": {
+     "n": 30,
+     "mean_a": 0.8251623878416783,
+     "mean_b": 0.8284232958023428,
+     "diff": -0.0032609079606641315,
+     "median_diff": -0.0002756424725317008,
+     "ci95": [
+      -0.014045270553981672,
+      0.009511563521368827
+     ],
+     "p": 0.46454504504799843
+    },
+    "miss_rate": {
+     "n": 30,
+     "mean_a": 0.20458780383153846,
+     "mean_b": 0.21119960287312742,
+     "diff": -0.006611799041588954,
+     "median_diff": -0.00047774294873831336,
+     "ci95": [
+      -0.029636976590618657,
+      0.01309501387947543
+     ],
+     "p": 0.7456546742469072
+    },
+    "fp_volume": {
+     "n": 30,
+     "mean_a": 1255.1333333333334,
+     "mean_b": 914.0,
+     "diff": 341.1333333333333,
+     "median_diff": 10.0,
+     "ci95": [
+      57.63333333333333,
+      658.7666666666667
+     ],
+     "p": 0.07099064452396864
+    },
+    "fp_lesions": {
+     "n": 30,
+     "mean_a": 1.0666666666666667,
+     "mean_b": 1.1333333333333333,
+     "diff": -0.06666666666666667,
+     "median_diff": 0.0,
+     "ci95": [
+      -0.6,
+      0.4
+     ],
+     "p": 0.869197911071798
+    },
+    "missed_lesions": {
+     "n": 30,
+     "mean_a": 0.3,
+     "mean_b": 0.3333333333333333,
+     "diff": -0.03333333333333333,
+     "median_diff": 0.0,
+     "ci95": [
+      -0.26666666666666666,
+      0.13333333333333333
+     ],
+     "p": 1.0
+    }
+   },
+   "noninferiority": {}
+  },
+  "new_unet_vs_f0": {
+   "a": "scratch/eval/sens_unet.json",
+   "b": "scratch/eval/sens_f0.json",
+   "a_key": "model",
+   "b_key": "model",
+   "eval_set": "main_val",
+   "primary": {
+    "metric": "dice",
+    "direction": "higher",
+    "p": 0.024786051362752914,
+    "better": false
+   },
+   "metrics": {
+    "dice": {
+     "n": 30,
+     "mean_a": 0.8377706588630782,
+     "mean_b": 0.8474659330402415,
+     "diff": -0.009695274177163545,
+     "median_diff": -0.005679644800193784,
+     "ci95": [
+      -0.021482698693520735,
+      0.0022626324976237106
+     ],
+     "p": 0.024786051362752914
+    },
+    "miss_rate": {
+     "n": 30,
+     "mean_a": 0.20592950861313292,
+     "mean_b": 0.19820612667273832,
+     "diff": 0.007723381940394592,
+     "median_diff": 0.006681812849658186,
+     "ci95": [
+      -0.011013983969548075,
+      0.025745360777924605
+     ],
+     "p": 0.31839608028531075
+    },
+    "fp_volume": {
+     "n": 30,
+     "mean_a": 1150.6333333333334,
+     "mean_b": 910.0,
+     "diff": 240.63333333333333,
+     "median_diff": -0.5,
+     "ci95": [
+      -18.97166666666666,
+      583.7691666666666
+     ],
+     "p": 0.5537867153813705
+    },
+    "fp_lesions": {
+     "n": 30,
+     "mean_a": 0.8666666666666667,
+     "mean_b": 0.9333333333333333,
+     "diff": -0.06666666666666667,
+     "median_diff": 0.0,
+     "ci95": [
+      -0.4666666666666667,
+      0.36666666666666664
+     ],
+     "p": 0.7798204148567849
+    },
+    "missed_lesions": {
+     "n": 30,
+     "mean_a": 0.3,
+     "mean_b": 0.3333333333333333,
+     "diff": -0.03333333333333333,
+     "median_diff": 0.0,
+     "ci95": [
+      -0.1,
+      0.0
+     ],
+     "p": 0.31731050786291415
+    }
+   },
+   "noninferiority": {}
+  },
+  "old_f1_50k_vs_f0": {
+   "a": "paper/data/f1_step50k_main_val.json",
+   "b": "experiments/2026-11-28-f0-noise-start/result.json",
+   "a_key": "model",
+   "b_key": "model",
+   "eval_set": "main_val",
+   "primary": {
+    "metric": "dice",
+    "direction": "higher",
+    "p": 0.10039735585451126,
+    "better": false
+   },
+   "metrics": {
+    "dice": {
+     "n": 30,
+     "mean_a": 0.8192453477638444,
+     "mean_b": 0.8284232958023428,
+     "diff": -0.009177948038498189,
+     "median_diff": -0.0033667246754229274,
+     "ci95": [
+      -0.027226904101474055,
+      0.006593632937138464
+     ],
+     "p": 0.10039735585451126
+    },
+    "miss_rate": {
+     "n": 30,
+     "mean_a": 0.21376701735002984,
+     "mean_b": 0.21119960287312742,
+     "diff": 0.0025674144769024594,
+     "median_diff": -0.003962892897344639,
+     "ci95": [
+      -0.017790107015667515,
+      0.0233955675086519
+     ],
+     "p": 0.5425279382616282
+    },
+    "fp_volume": {
+     "n": 30,
+     "mean_a": 1229.8,
+     "mean_b": 914.0,
+     "diff": 315.8,
+     "median_diff": 37.0,
+     "ci95": [
+      -330.74,
+      1079.5016666666666
+     ],
+     "p": 0.045484489171984846
+    },
+    "fp_lesions": {
+     "n": 30,
+     "mean_a": 1.8333333333333333,
+     "mean_b": 1.1333333333333333,
+     "diff": 0.7,
+     "median_diff": 0.0,
+     "ci95": [
+      -0.3,
+      2.2333333333333334
+     ],
+     "p": 0.5598059947131293
+    },
+    "missed_lesions": {
+     "n": 30,
+     "mean_a": 0.23333333333333334,
+     "mean_b": 0.3333333333333333,
+     "diff": -0.1,
+     "median_diff": 0.0,
+     "ci95": [
+      -0.3,
+      0.0
+     ],
+     "p": 0.31731050786291415
+    }
+   },
+   "noninferiority": {}
+  },
+  "new_f1_50k_vs_f0": {
+   "a": "experiments/2026-11-30-evaluator-sensitivity/result.json",
+   "b": "scratch/eval/sens_f0.json",
+   "a_key": "model",
+   "b_key": "model",
+   "eval_set": "main_val",
+   "primary": {
+    "metric": "dice",
+    "direction": "higher",
+    "p": 0.10483990423381329,
+    "better": false
+   },
+   "metrics": {
+    "dice": {
+     "n": 30,
+     "mean_a": 0.8386786660442344,
+     "mean_b": 0.8474659330402415,
+     "diff": -0.00878726699600744,
+     "median_diff": -0.0035042306194227324,
+     "ci95": [
+      -0.02085396491164383,
+      0.0018912373018569282
+     ],
+     "p": 0.10483990423381329
+    },
+    "miss_rate": {
+     "n": 30,
+     "mean_a": 0.20566940627006464,
+     "mean_b": 0.19820612667273832,
+     "diff": 0.007463279597326318,
+     "median_diff": 5.7155610062809004e-05,
+     "ci95": [
+      -0.007391712760149537,
+      0.02376725195395419
+     ],
+     "p": 0.7921590935438871
+    },
+    "fp_volume": {
+     "n": 30,
+     "mean_a": 1269.8666666666666,
+     "mean_b": 910.0,
+     "diff": 359.8666666666667,
+     "median_diff": 11.0,
+     "ci95": [
+      -202.73416666666665,
+      1234.9691666666668
+     ],
+     "p": 0.17184940048457142
+    },
+    "fp_lesions": {
+     "n": 30,
+     "mean_a": 1.4333333333333333,
+     "mean_b": 0.9333333333333333,
+     "diff": 0.5,
+     "median_diff": 0.0,
+     "ci95": [
+      -0.2,
+      1.3333333333333333
+     ],
+     "p": 0.24967527297899406
+    },
+    "missed_lesions": {
+     "n": 30,
+     "mean_a": 0.3,
+     "mean_b": 0.3333333333333333,
+     "diff": -0.03333333333333333,
+     "median_diff": 0.0,
+     "ci95": [
+      -0.1,
+      0.0
+     ],
+     "p": 0.31731050786291415
+    }
+   },
+   "noninferiority": {}
+  },
+  "old_f1_50k_vs_pix2pix": {
+   "a": "paper/data/f1_step50k_main_val.json",
+   "b": "experiments/2026-11-26-baseline-pix2pix/result.json",
+   "a_key": "model",
+   "b_key": "model",
+   "eval_set": "main_val",
+   "primary": {
+    "metric": "dice",
+    "direction": "higher",
+    "p": 9.220093488693237e-06,
+    "better": true
+   },
+   "metrics": {
+    "dice": {
+     "n": 30,
+     "mean_a": 0.8192453477638444,
+     "mean_b": 0.7806596994337685,
+     "diff": 0.03858564833007598,
+     "median_diff": 0.018348859003438134,
+     "ci95": [
+      0.006981988177651696,
+      0.07602201339626902
+     ],
+     "p": 9.220093488693237e-06
+    },
+    "miss_rate": {
+     "n": 30,
+     "mean_a": 0.21376701735002984,
+     "mean_b": 0.2510150650535753,
+     "diff": -0.037248047703545395,
+     "median_diff": -0.028122771009746084,
+     "ci95": [
+      -0.08276339058381675,
+      0.0036340168848141177
+     ],
+     "p": 0.047259049490094185
+    },
+    "fp_volume": {
+     "n": 30,
+     "mean_a": 1229.8,
+     "mean_b": 1301.5,
+     "diff": -71.7,
+     "median_diff": -81.5,
+     "ci95": [
+      -850.3366666666667,
+      842.0749999999989
+     ],
+     "p": 0.03326423839289795
+    },
+    "fp_lesions": {
+     "n": 30,
+     "mean_a": 1.8333333333333333,
+     "mean_b": 1.5666666666666667,
+     "diff": 0.26666666666666666,
+     "median_diff": 0.0,
+     "ci95": [
+      -0.9333333333333333,
+      1.8
+     ],
+     "p": 0.9504005953380793
+    },
+    "missed_lesions": {
+     "n": 30,
+     "mean_a": 0.23333333333333334,
+     "mean_b": 0.3333333333333333,
+     "diff": -0.1,
+     "median_diff": 0.0,
+     "ci95": [
+      -0.2,
+      0.0
+     ],
+     "p": 0.0832645166635504
+    }
+   },
+   "noninferiority": {}
+  },
+  "new_f1_50k_vs_pix2pix": {
+   "a": "experiments/2026-11-30-evaluator-sensitivity/result.json",
+   "b": "scratch/eval/sens_pix2pix.json",
+   "a_key": "model",
+   "b_key": "model",
+   "eval_set": "main_val",
+   "primary": {
+    "metric": "dice",
+    "direction": "higher",
+    "p": 2.348795533180237e-06,
+    "better": true
+   },
+   "metrics": {
+    "dice": {
+     "n": 30,
+     "mean_a": 0.8386786660442344,
+     "mean_b": 0.7935368017461203,
+     "diff": 0.04514186429811375,
+     "median_diff": 0.025430088058933598,
+     "ci95": [
+      0.02245405638551649,
+      0.07466125346350193
+     ],
+     "p": 2.348795533180237e-06
+    },
+    "miss_rate": {
+     "n": 30,
+     "mean_a": 0.20566940627006464,
+     "mean_b": 0.2558703531175907,
+     "diff": -0.050200946847526066,
+     "median_diff": -0.04499829564444402,
+     "ci95": [
+      -0.08656003742142937,
+      -0.01760570804342181
+     ],
+     "p": 0.0003449581563472748
+    },
+    "fp_volume": {
+     "n": 30,
+     "mean_a": 1269.8666666666666,
+     "mean_b": 1677.0666666666666,
+     "diff": -407.2,
+     "median_diff": -291.0,
+     "ci95": [
+      -1360.8249999999998,
+      748.5166666666654
+     ],
+     "p": 0.0020201820880174637
+    },
+    "fp_lesions": {
+     "n": 30,
+     "mean_a": 1.4333333333333333,
+     "mean_b": 1.5,
+     "diff": -0.06666666666666667,
+     "median_diff": 0.0,
+     "ci95": [
+      -1.2,
+      1.1
+     ],
+     "p": 0.9020647749863616
+    },
+    "missed_lesions": {
+     "n": 30,
+     "mean_a": 0.3,
+     "mean_b": 0.3333333333333333,
+     "diff": -0.03333333333333333,
+     "median_diff": 0.0,
+     "ci95": [
+      -0.1,
+      0.0
+     ],
+     "p": 0.31731050786291415
+    }
+   },
+   "noninferiority": {}
+  },
+  "old_f1_50k_vs_selfrdb": {
+   "a": "paper/data/f1_step50k_main_val.json",
+   "b": "experiments/2026-11-27-baseline-selfrdb/result.json",
+   "a_key": "model",
+   "b_key": "model",
+   "eval_set": "main_val",
+   "primary": {
+    "metric": "dice",
+    "direction": "higher",
+    "p": 7.056817412376404e-05,
+    "better": true
+   },
+   "metrics": {
+    "dice": {
+     "n": 30,
+     "mean_a": 0.8192453477638444,
+     "mean_b": 0.7815202494398439,
+     "diff": 0.037725098324000596,
+     "median_diff": 0.03231014512559338,
+     "ci95": [
+      0.009056493370235664,
+      0.06352765146694307
+     ],
+     "p": 7.056817412376404e-05
+    },
+    "miss_rate": {
+     "n": 30,
+     "mean_a": 0.21376701735002984,
+     "mean_b": 0.23556831737788972,
+     "diff": -0.021801300027859866,
+     "median_diff": -0.03484827017141073,
+     "ci95": [
+      -0.056853463330528306,
+      0.018968735967705767
+     ],
+     "p": 0.05768792890012264
+    },
+    "fp_volume": {
+     "n": 30,
+     "mean_a": 1229.8,
+     "mean_b": 3203.733333333333,
+     "diff": -1973.9333333333334,
+     "median_diff": -1471.5,
+     "ci95": [
+      -3862.9225,
+      -680.4025000000004
+     ],
+     "p": 0.00012333691120147705
+    },
+    "fp_lesions": {
+     "n": 30,
+     "mean_a": 1.8333333333333333,
+     "mean_b": 4.7,
+     "diff": -2.8666666666666667,
+     "median_diff": -3.0,
+     "ci95": [
+      -4.233333333333333,
+      -1.3666666666666667
+     ],
+     "p": 0.0002647433324719719
+    },
+    "missed_lesions": {
+     "n": 30,
+     "mean_a": 0.23333333333333334,
+     "mean_b": 0.26666666666666666,
+     "diff": -0.03333333333333333,
+     "median_diff": 0.0,
+     "ci95": [
+      -0.1,
+      0.0
+     ],
+     "p": 0.31731050786291415
+    }
+   },
+   "noninferiority": {}
+  },
+  "new_f1_50k_vs_selfrdb": {
+   "a": "experiments/2026-11-30-evaluator-sensitivity/result.json",
+   "b": "scratch/eval/sens_selfrdb.json",
+   "a_key": "model",
+   "b_key": "model",
+   "eval_set": "main_val",
+   "primary": {
+    "metric": "dice",
+    "direction": "higher",
+    "p": 2.7623027563095093e-06,
+    "better": true
+   },
+   "metrics": {
+    "dice": {
+     "n": 30,
+     "mean_a": 0.8386786660442344,
+     "mean_b": 0.7833826478697467,
+     "diff": 0.05529601817448778,
+     "median_diff": 0.040043704047830475,
+     "ci95": [
+      0.03297731103084039,
+      0.08027992833965564
+     ],
+     "p": 2.7623027563095093e-06
+    },
+    "miss_rate": {
+     "n": 30,
+     "mean_a": 0.20566940627006464,
+     "mean_b": 0.25356009995594875,
+     "diff": -0.0478906936858841,
+     "median_diff": -0.047470573787580295,
+     "ci95": [
+      -0.08022880203003205,
+      -0.01320587857934364
+     ],
+     "p": 0.0029870010912418365
+    },
+    "fp_volume": {
+     "n": 30,
+     "mean_a": 1269.8666666666666,
+     "mean_b": 3093.8,
+     "diff": -1823.9333333333334,
+     "median_diff": -1623.0,
+     "ci95": [
+      -3338.3458333333333,
+      -662.1225000000002
+     ],
+     "p": 9.220093488693237e-06
+    },
+    "fp_lesions": {
+     "n": 30,
+     "mean_a": 1.4333333333333333,
+     "mean_b": 5.266666666666667,
+     "diff": -3.8333333333333335,
+     "median_diff": -3.0,
+     "ci95": [
+      -4.966666666666667,
+      -2.7666666666666666
+     ],
+     "p": 1.6044595271728927e-05
+    },
+    "missed_lesions": {
+     "n": 30,
+     "mean_a": 0.3,
+     "mean_b": 0.26666666666666666,
+     "diff": 0.03333333333333333,
+     "median_diff": 0.0,
+     "ci95": [
+      -0.06666666666666667,
+      0.13333333333333333
+     ],
+     "p": 0.5637028616507731
+    }
+   },
+   "noninferiority": {}
+  }
+ },
+ "evaluator_sensitivity": {
+  "comparisons": {
+   "unet_vs_f1_50k": {
+    "dice": {
+     "old": {
+      "diff": 0.005917040077834057,
+      "ci95": [
+       -0.00973076615089484,
+       0.021599232106004215
+      ],
+      "sign": "+",
+      "significant": false
+     },
+     "new": {
+      "diff": -0.0009080071811561045,
+      "ci95": [
+       -0.011952119452471198,
+       0.007822430772488035
+      ],
+      "sign": "-",
+      "significant": false
+     },
+     "direction_reversal": false,
+     "significance_change": false
+    },
+    "miss_rate": {
+     "old": {
+      "diff": -0.009179213518491413,
+      "ci95": [
+       -0.029256533233686925,
+       0.012367507157348311
+      ],
+      "sign": "-",
+      "significant": false
+     },
+     "new": {
+      "diff": 0.00026010234306827286,
+      "ci95": [
+       -0.015632899245154295,
+       0.01627489831618866
+      ],
+      "sign": "+",
+      "significant": false
+     },
+     "direction_reversal": false,
+     "significance_change": false
+    },
+    "fp_volume": {
+     "old": {
+      "diff": 25.333333333333332,
+      "ci95": [
+       -755.7566666666667,
+       687.8774999999998
+      ],
+      "sign": "+",
+      "significant": false
+     },
+     "new": {
+      "diff": -119.23333333333333,
+      "ci95": [
+       -716.8341666666666,
+       296.4366666666666
+      ],
+      "sign": "-",
+      "significant": false
+     },
+     "direction_reversal": false,
+     "significance_change": false
+    }
+   },
+   "unet_vs_f0": {
+    "dice": {
+     "old": {
+      "diff": -0.0032609079606641315,
+      "ci95": [
+       -0.014045270553981672,
+       0.009511563521368827
+      ],
+      "sign": "-",
+      "significant": false
+     },
+     "new": {
+      "diff": -0.009695274177163545,
+      "ci95": [
+       -0.021482698693520735,
+       0.0022626324976237106
+      ],
+      "sign": "-",
+      "significant": false
+     },
+     "direction_reversal": false,
+     "significance_change": false
+    },
+    "miss_rate": {
+     "old": {
+      "diff": -0.006611799041588954,
+      "ci95": [
+       -0.029636976590618657,
+       0.01309501387947543
+      ],
+      "sign": "-",
+      "significant": false
+     },
+     "new": {
+      "diff": 0.007723381940394592,
+      "ci95": [
+       -0.011013983969548075,
+       0.025745360777924605
+      ],
+      "sign": "+",
+      "significant": false
+     },
+     "direction_reversal": false,
+     "significance_change": false
+    },
+    "fp_volume": {
+     "old": {
+      "diff": 341.1333333333333,
+      "ci95": [
+       57.63333333333333,
+       658.7666666666667
+      ],
+      "sign": "+",
+      "significant": true
+     },
+     "new": {
+      "diff": 240.63333333333333,
+      "ci95": [
+       -18.97166666666666,
+       583.7691666666666
+      ],
+      "sign": "+",
+      "significant": false
+     },
+     "direction_reversal": false,
+     "significance_change": true
+    }
+   },
+   "f1_50k_vs_f0": {
+    "dice": {
+     "old": {
+      "diff": -0.009177948038498189,
+      "ci95": [
+       -0.027226904101474055,
+       0.006593632937138464
+      ],
+      "sign": "-",
+      "significant": false
+     },
+     "new": {
+      "diff": -0.00878726699600744,
+      "ci95": [
+       -0.02085396491164383,
+       0.0018912373018569282
+      ],
+      "sign": "-",
+      "significant": false
+     },
+     "direction_reversal": false,
+     "significance_change": false
+    },
+    "miss_rate": {
+     "old": {
+      "diff": 0.0025674144769024594,
+      "ci95": [
+       -0.017790107015667515,
+       0.0233955675086519
+      ],
+      "sign": "+",
+      "significant": false
+     },
+     "new": {
+      "diff": 0.007463279597326318,
+      "ci95": [
+       -0.007391712760149537,
+       0.02376725195395419
+      ],
+      "sign": "+",
+      "significant": false
+     },
+     "direction_reversal": false,
+     "significance_change": false
+    },
+    "fp_volume": {
+     "old": {
+      "diff": 315.8,
+      "ci95": [
+       -330.74,
+       1079.5016666666666
+      ],
+      "sign": "+",
+      "significant": false
+     },
+     "new": {
+      "diff": 359.8666666666667,
+      "ci95": [
+       -202.73416666666665,
+       1234.9691666666668
+      ],
+      "sign": "+",
+      "significant": false
+     },
+     "direction_reversal": false,
+     "significance_change": false
+    }
+   },
+   "f1_50k_vs_pix2pix": {
+    "dice": {
+     "old": {
+      "diff": 0.03858564833007598,
+      "ci95": [
+       0.006981988177651696,
+       0.07602201339626902
+      ],
+      "sign": "+",
+      "significant": true
+     },
+     "new": {
+      "diff": 0.04514186429811375,
+      "ci95": [
+       0.02245405638551649,
+       0.07466125346350193
+      ],
+      "sign": "+",
+      "significant": true
+     },
+     "direction_reversal": false,
+     "significance_change": false
+    },
+    "miss_rate": {
+     "old": {
+      "diff": -0.037248047703545395,
+      "ci95": [
+       -0.08276339058381675,
+       0.0036340168848141177
+      ],
+      "sign": "-",
+      "significant": false
+     },
+     "new": {
+      "diff": -0.050200946847526066,
+      "ci95": [
+       -0.08656003742142937,
+       -0.01760570804342181
+      ],
+      "sign": "-",
+      "significant": true
+     },
+     "direction_reversal": false,
+     "significance_change": true
+    },
+    "fp_volume": {
+     "old": {
+      "diff": -71.7,
+      "ci95": [
+       -850.3366666666667,
+       842.0749999999989
+      ],
+      "sign": "-",
+      "significant": false
+     },
+     "new": {
+      "diff": -407.2,
+      "ci95": [
+       -1360.8249999999998,
+       748.5166666666654
+      ],
+      "sign": "-",
+      "significant": false
+     },
+     "direction_reversal": false,
+     "significance_change": false
+    }
+   },
+   "f1_50k_vs_selfrdb": {
+    "dice": {
+     "old": {
+      "diff": 0.037725098324000596,
+      "ci95": [
+       0.009056493370235664,
+       0.06352765146694307
+      ],
+      "sign": "+",
+      "significant": true
+     },
+     "new": {
+      "diff": 0.05529601817448778,
+      "ci95": [
+       0.03297731103084039,
+       0.08027992833965564
+      ],
+      "sign": "+",
+      "significant": true
+     },
+     "direction_reversal": false,
+     "significance_change": false
+    },
+    "miss_rate": {
+     "old": {
+      "diff": -0.021801300027859866,
+      "ci95": [
+       -0.056853463330528306,
+       0.018968735967705767
+      ],
+      "sign": "-",
+      "significant": false
+     },
+     "new": {
+      "diff": -0.0478906936858841,
+      "ci95": [
+       -0.08022880203003205,
+       -0.01320587857934364
+      ],
+      "sign": "-",
+      "significant": true
+     },
+     "direction_reversal": false,
+     "significance_change": true
+    },
+    "fp_volume": {
+     "old": {
+      "diff": -1973.9333333333334,
+      "ci95": [
+       -3862.9225,
+       -680.4025000000004
+      ],
+      "sign": "-",
+      "significant": true
+     },
+     "new": {
+      "diff": -1823.9333333333334,
+      "ci95": [
+       -3338.3458333333333,
+       -662.1225000000002
+      ],
+      "sign": "-",
+      "significant": true
+     },
+     "direction_reversal": false,
+     "significance_change": false
+    }
+   }
+  },
+  "n_cells": 15,
+  "direction_reversals": 0,
+  "significance_changes": 3,
+  "unet_vs_f1_50k_miss_rate_shift": 0.009439315861559687,
+  "evaluator_dependent": true,
+  "prediction_falsified": false,
+  "method_means": {
+   "f1_50k": {
+    "old": {
+     "dice": 0.8192453477638444,
+     "miss_rate": 0.21376701735002984,
+     "fp_volume": 1229.8,
+     "fp_lesions": 1.8333333333333333,
+     "missed_lesions": 0.23333333333333334
+    },
+    "new": {
+     "dice": 0.8386786660442344,
+     "miss_rate": 0.20566940627006464,
+     "fp_volume": 1269.8666666666666,
+     "fp_lesions": 1.4333333333333333,
+     "missed_lesions": 0.3
+    }
+   },
+   "unet": {
+    "old": {
+     "dice": 0.8251623878416783,
+     "miss_rate": 0.20458780383153846,
+     "fp_volume": 1255.1333333333334,
+     "fp_lesions": 1.0666666666666667,
+     "missed_lesions": 0.3
+    },
+    "new": {
+     "dice": 0.8377706588630782,
+     "miss_rate": 0.20592950861313292,
+     "fp_volume": 1150.6333333333334,
+     "fp_lesions": 0.8666666666666667,
+     "missed_lesions": 0.3
+    }
+   },
+   "f0": {
+    "old": {
+     "dice": 0.8284232958023428,
+     "miss_rate": 0.21119960287312742,
+     "fp_volume": 914.0,
+     "fp_lesions": 1.1333333333333333,
+     "missed_lesions": 0.3333333333333333
+    },
+    "new": {
+     "dice": 0.8474659330402415,
+     "miss_rate": 0.19820612667273832,
+     "fp_volume": 910.0,
+     "fp_lesions": 0.9333333333333333,
+     "missed_lesions": 0.3333333333333333
+    }
+   },
+   "f1_80k": {
+    "old": {
+     "dice": 0.8287789545902712,
+     "miss_rate": 0.20168577518043104,
+     "fp_volume": 1130.0333333333333,
+     "fp_lesions": 1.6,
+     "missed_lesions": 0.23333333333333334
+    },
+    "new": {
+     "dice": 0.8472641273697629,
+     "miss_rate": 0.19192666578278514,
+     "fp_volume": 1266.4,
+     "fp_lesions": 0.9333333333333333,
+     "missed_lesions": 0.3
+    }
+   },
+   "pix2pix": {
+    "old": {
+     "dice": 0.7806596994337685,
+     "miss_rate": 0.2510150650535753,
+     "fp_volume": 1301.5,
+     "fp_lesions": 1.5666666666666667,
+     "missed_lesions": 0.3333333333333333
+    },
+    "new": {
+     "dice": 0.7935368017461203,
+     "miss_rate": 0.2558703531175907,
+     "fp_volume": 1677.0666666666666,
+     "fp_lesions": 1.5,
+     "missed_lesions": 0.3333333333333333
+    }
+   },
+   "selfrdb": {
+    "old": {
+     "dice": 0.7815202494398439,
+     "miss_rate": 0.23556831737788972,
+     "fp_volume": 3203.733333333333,
+     "fp_lesions": 4.7,
+     "missed_lesions": 0.26666666666666666
+    },
+    "new": {
+     "dice": 0.7833826478697467,
+     "miss_rate": 0.25356009995594875,
+     "fp_volume": 3093.8,
+     "fp_lesions": 5.266666666666667,
+     "missed_lesions": 0.26666666666666666
+    }
+   }
+  }
+ }
+}

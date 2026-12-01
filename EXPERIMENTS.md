@@ -20,4 +20,4 @@
 | 2026-11-30-f1-100k | ablation | 同配置 F1 从 80k 续到 100k 能否提高 main_val 配对 PSNR | 配对 CI 下界 >0 则保留 100k 长预算结果，否则停在 80k | done | 4381890，PSNR −0.011 dB，保留 80k | [卡片](experiments/2026-11-30-f1-100k/CARD.md) |
 | 2026-11-30-robust-evaluator | ablation | 加画质扰动增强的 S_eval_robust 能否准确、不受画质影响且认出病灶增减；重评后病灶比较是否改变 | 全部通过则按 D-008 作主评测器并重评所有方法；否则保留旧 S_eval，写明偏差 | done | 4382919：A、C过，σ=2未过，保留旧评测器 | [卡片](experiments/2026-11-30-robust-evaluator/CARD.md) |
 | 2026-11-30-reader-study | analysis | 非专家盲评：F1 对 F0 的偏好率，生成模型对 UNet-L1 的清晰度差，人工缺失/多出与 S_eval 的一致性 | 偏好率 CI 下界 >0.5 则论文写桥被偏好；否则删去"桥更好看"的说法 | queued | 试用页已生成，待正式导出 | [卡片](experiments/2026-11-30-reader-study/CARD.md) |
-| 2026-11-30-evaluator-sensitivity | analysis | 换用 S_eval_robust 后，五组方法比较 × Dice/漏检率/假阳性体积共 15 格的病灶结论是否改变 | 无方向反转且显著性变化 ≤2 则写"结论在两种评测器下一致"；否则写"依赖评测器"、主线 1 弱化 | queued | 待运行 | [卡片](experiments/2026-11-30-evaluator-sensitivity/CARD.md) |
+| 2026-11-30-evaluator-sensitivity | analysis | 换用 S_eval_robust 后，五组方法比较 × Dice/漏检率/假阳性体积共 15 格的病灶结论是否改变 | 无方向反转且显著性变化 ≤2 则写"结论在两种评测器下一致"；否则写"依赖评测器"、主线 1 弱化 | done | 0 格方向反转，3 格显著性变化，保留原主评测器 | [卡片](experiments/2026-11-30-evaluator-sensitivity/CARD.md) |
