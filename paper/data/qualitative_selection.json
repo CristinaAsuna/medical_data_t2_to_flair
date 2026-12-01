@@ -1,0 +1,134 @@
+[
+ {
+  "tag": "a",
+  "name": "Representative",
+  "rule": "median F1@50k dice",
+  "subject": "BraTS2021_01125",
+  "z": 74,
+  "metrics": {
+   "UNet-$\\ell_1$": {
+    "dice": 0.8686352438824109,
+    "fp_volume": 21,
+    "miss_rate": 0.18330893661175862,
+    "fp_lesions": 0,
+    "psnr": 21.35629647070571
+   },
+   "pix2pix": {
+    "dice": 0.8331751604404064,
+    "fp_volume": 301,
+    "miss_rate": 0.2246042481177466,
+    "fp_lesions": 0,
+    "psnr": 19.459352046830258
+   },
+   "SelfRDB": {
+    "dice": 0.7757345470800991,
+    "fp_volume": 1137,
+    "miss_rate": 0.29261242565176304,
+    "fp_lesions": 4,
+    "psnr": 17.95310560621951
+   },
+   "F0": {
+    "dice": 0.8440673250799833,
+    "fp_volume": 1,
+    "miss_rate": 0.2316947383374406,
+    "fp_lesions": 0,
+    "psnr": 20.44091334243714
+   },
+   "F1 (ours)": {
+    "dice": 0.8526071339069418,
+    "fp_volume": 19,
+    "miss_rate": 0.2120044222918095,
+    "fp_lesions": 0,
+    "psnr": 20.603570525916325
+   }
+  }
+ },
+ {
+  "tag": "b",
+  "name": "Invented structure",
+  "rule": "max F1@50k fp_volume",
+  "subject": "BraTS2021_00676",
+  "z": 74,
+  "metrics": {
+   "UNet-$\\ell_1$": {
+    "dice": 0.608383160741827,
+    "fp_volume": 14114,
+    "miss_rate": 0.4551244539404744,
+    "fp_lesions": 8,
+    "psnr": 19.62503105971829
+   },
+   "pix2pix": {
+    "dice": 0.22865324540090246,
+    "fp_volume": 7752,
+    "miss_rate": 0.8565615601311903,
+    "fp_lesions": 7,
+    "psnr": 18.26611336855027
+   },
+   "SelfRDB": {
+    "dice": 0.3629213401469829,
+    "fp_volume": 35281,
+    "miss_rate": 0.6602795280412623,
+    "fp_lesions": 20,
+    "psnr": 16.02873479145251
+   },
+   "F0": {
+    "dice": 0.6585020328946436,
+    "fp_volume": 15669,
+    "miss_rate": 0.3674147058423266,
+    "fp_lesions": 14,
+    "psnr": 18.6832713195232
+   },
+   "F1 (ours)": {
+    "dice": 0.6143810137690557,
+    "fp_volume": 10858,
+    "miss_rate": 0.46168397272764383,
+    "fp_lesions": 11,
+    "psnr": 18.977836291489346
+   }
+  }
+ },
+ {
+  "tag": "c",
+  "name": "Lost structure",
+  "rule": "max F1@50k miss_rate",
+  "subject": "BraTS2021_00735",
+  "z": 56,
+  "metrics": {
+   "UNet-$\\ell_1$": {
+    "dice": 0.5419910162037581,
+    "fp_volume": 6,
+    "miss_rate": 0.6128024193548387,
+    "fp_lesions": 0,
+    "psnr": 21.570315960359604
+   },
+   "pix2pix": {
+    "dice": 0.5884134122990604,
+    "fp_volume": 33,
+    "miss_rate": 0.5559811827956989,
+    "fp_lesions": 0,
+    "psnr": 18.3226373861208
+   },
+   "SelfRDB": {
+    "dice": 0.6499198103340074,
+    "fp_volume": 3259,
+    "miss_rate": 0.373622311827957,
+    "fp_lesions": 9,
+    "psnr": 17.66936291446719
+   },
+   "F0": {
+    "dice": 0.5810689758136757,
+    "fp_volume": 19,
+    "miss_rate": 0.5749663978494624,
+    "fp_lesions": 0,
+    "psnr": 20.896393272579807
+   },
+   "F1 (ours)": {
+    "dice": 0.39538688905309827,
+    "fp_volume": 3,
+    "miss_rate": 0.7482862903225806,
+    "fp_lesions": 0,
+    "psnr": 21.049017403731078
+   }
+  }
+ }
+]
