@@ -1,0 +1,8 @@
+# 分析（卡片 experiments/2026-11-29-sharpness-matched）：清晰度匹配，不训练、不生成新样本。
+# 不改 exp，读主干 F1@50k 已有推理缓存；F0、pix2pix 用各自的 --exp 加
+# --set eval.sharpness_match.reference=configs/exp/2026-11-26-baseline-unet-l1.yaml（见卡片）。
+infer:
+  ckpt: step50k
+eval:
+  sharpness_match:
+    reference: configs/exp/2026-11-26-baseline-unet-l1.yaml   # 每例把模型输出和真实 FLAIR 模糊到 UNet-L1 同例输出的清晰度

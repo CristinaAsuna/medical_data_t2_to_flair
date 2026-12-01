@@ -1,0 +1,949 @@
+{
+  "exp": "2026-11-24-trunk-bridge-fm",
+  "commit": "fbd95bc",
+  "run_id": "2026-11-30-robust-evaluator-20261130-232802-cluster",
+  "config": "configs/exp/2026-11-30-robust-evaluator.yaml",
+  "overrides": [],
+  "eval_set": "main_val",
+  "steps": 50,
+  "seed": 0,
+  "checkpoints": {
+    "model": null,
+    "s_eval": "last",
+    "segmenter": "s_eval_robust"
+  },
+  "metrics": {},
+  "baseline": {
+    "identity_t2": {
+      "psnr": {
+        "mean": 11.901289868260143,
+        "std": 2.4104649088676617,
+        "n": 30
+      },
+      "ssim": {
+        "mean": 0.2502041089600289,
+        "std": 0.171315819729987,
+        "n": 30
+      },
+      "mae": {
+        "mean": 0.21819036682812692,
+        "std": 0.08543940158749432,
+        "n": 30
+      },
+      "lpips": {
+        "mean": 0.16531774128476778,
+        "std": 0.024972322897875977,
+        "n": 30
+      },
+      "sharpness": {
+        "mean": 0.09368127981821696,
+        "std": 0.016017392191958597,
+        "n": 30
+      },
+      "hf_energy": {
+        "mean": 0.15830887208382288,
+        "std": 0.037197723365563755,
+        "n": 30
+      },
+      "dice": {
+        "mean": 0.44511625414533584,
+        "std": 0.3164532391877975,
+        "n": 30
+      },
+      "hd95": {
+        "mean": 46.123813663265175,
+        "std": 13.697047380977379,
+        "n": 30
+      },
+      "fp_volume": {
+        "mean": 46659.76666666667,
+        "std": 24313.318578980296,
+        "n": 30
+      },
+      "miss_rate": {
+        "mean": 0.5124306486161642,
+        "std": 0.33567827190790533,
+        "n": 30
+      },
+      "fp_lesions": {
+        "mean": 10.2,
+        "std": 6.138628398973964,
+        "n": 30
+      },
+      "missed_lesions": {
+        "mean": 0.3,
+        "std": 0.651258728182957,
+        "n": 30
+      },
+      "lesion_detection": {
+        "mean": 0.8855555555555555,
+        "std": 0.21400815205107668,
+        "n": 30
+      },
+      "empty_predictions": 0,
+      "small_lesion_recall": {
+        "pooled": 0.28,
+        "n_lesions": 50
+      },
+      "empty_slice_false_alarm": {
+        "pooled": 0.5521102497846684,
+        "n_slices": 1161
+      }
+    },
+    "upper_bound_real_flair": {
+      "sharpness": {
+        "mean": 0.0980829822520415,
+        "std": 0.0247704631298055,
+        "n": 30
+      },
+      "hf_energy": {
+        "mean": 0.1852873019874096,
+        "std": 0.06208198291550223,
+        "n": 30
+      },
+      "dice": {
+        "mean": 0.8594173694736705,
+        "std": 0.10615544114425379,
+        "n": 30
+      },
+      "hd95": {
+        "mean": 17.70858092875381,
+        "std": 20.92060664441784,
+        "n": 30
+      },
+      "fp_volume": {
+        "mean": 1561.9666666666667,
+        "std": 2648.878012100313,
+        "n": 30
+      },
+      "miss_rate": {
+        "mean": 0.14741296157790987,
+        "std": 0.14974155012983875,
+        "n": 30
+      },
+      "fp_lesions": {
+        "mean": 1.5,
+        "std": 2.725992384941422,
+        "n": 30
+      },
+      "missed_lesions": {
+        "mean": 0.3,
+        "std": 0.7943767889097848,
+        "n": 30
+      },
+      "lesion_detection": {
+        "mean": 0.9011111111111112,
+        "std": 0.21325489458358735,
+        "n": 30
+      },
+      "empty_predictions": 0,
+      "small_lesion_recall": {
+        "pooled": 0.3,
+        "n_lesions": 50
+      },
+      "empty_slice_false_alarm": {
+        "pooled": 0.053402239448751075,
+        "n_slices": 1161
+      }
+    }
+  },
+  "runtime_sec": 2435.4,
+  "outputs": "<archived path>",
+  "perturbations": {
+    "specs": [
+      {
+        "name": "r_erase",
+        "kind": "erase",
+        "param": 50,
+        "base": "real"
+      },
+      {
+        "name": "r_insert_ball",
+        "kind": "insert_ball",
+        "param": 6,
+        "base": "real"
+      },
+      {
+        "name": "r_blur1",
+        "kind": "blur",
+        "param": 1,
+        "base": "real"
+      },
+      {
+        "name": "r_blur2",
+        "kind": "blur",
+        "param": 2,
+        "base": "real"
+      },
+      {
+        "name": "r_noise005",
+        "kind": "noise",
+        "param": 0.05,
+        "base": "real"
+      },
+      {
+        "name": "r_noise010",
+        "kind": "noise",
+        "param": 0.1,
+        "base": "real"
+      }
+    ],
+    "metrics": {
+      "r_erase": {
+        "psnr": {
+          "mean": 27.792966803092643,
+          "std": 12.237677054616373,
+          "n": 30
+        },
+        "ssim": {
+          "mean": 0.9299549619330005,
+          "std": 0.06784527891036722,
+          "n": 30
+        },
+        "mae": {
+          "mean": 0.020799525619271727,
+          "std": 0.021553419008027846,
+          "n": 30
+        },
+        "lpips": {
+          "mean": 0.023150709425378106,
+          "std": 0.02079995174001996,
+          "n": 30
+        },
+        "sharpness": {
+          "mean": 0.10071349715193113,
+          "std": 0.025260195827071032,
+          "n": 30
+        },
+        "hf_energy": {
+          "mean": 0.18760352383057277,
+          "std": 0.060933068004702065,
+          "n": 30
+        },
+        "dice": {
+          "mean": 0.23179455607450128,
+          "std": 0.36517363193979835,
+          "n": 30
+        },
+        "hd95": {
+          "mean": 175.2016505253761,
+          "std": 165.82244464680838,
+          "n": 30
+        },
+        "fp_volume": {
+          "mean": 2566.233333333333,
+          "std": 5130.751290575984,
+          "n": 30
+        },
+        "miss_rate": {
+          "mean": 0.7760399308349852,
+          "std": 0.3569210874363086,
+          "n": 30
+        },
+        "fp_lesions": {
+          "mean": 1.6666666666666667,
+          "std": 2.795727446304984,
+          "n": 30
+        },
+        "missed_lesions": {
+          "mean": 1.0333333333333334,
+          "std": 0.6149478998583782,
+          "n": 30
+        },
+        "lesion_detection": {
+          "mean": 0.21222222222222223,
+          "std": 0.3359076836021133,
+          "n": 30
+        },
+        "empty_predictions": 12,
+        "small_lesion_recall": {
+          "pooled": 0.12,
+          "n_lesions": 50
+        },
+        "empty_slice_false_alarm": {
+          "pooled": 0.053402239448751075,
+          "n_slices": 1161
+        }
+      },
+      "r_insert_ball": {
+        "psnr": {
+          "mean": 40.78043486722582,
+          "std": 3.316802152740442,
+          "n": 30
+        },
+        "ssim": {
+          "mean": 0.9988149722853628,
+          "std": 0.00036838200069877654,
+          "n": 30
+        },
+        "mae": {
+          "mean": 0.00023652954349297065,
+          "std": 9.518365987264829e-05,
+          "n": 30
+        },
+        "lpips": {
+          "mean": 0.0010633177177320856,
+          "std": 0.0009020164302299324,
+          "n": 30
+        },
+        "sharpness": {
+          "mean": 0.09821834949155649,
+          "std": 0.024706327155454406,
+          "n": 30
+        },
+        "hf_energy": {
+          "mean": 0.18548684145013491,
+          "std": 0.061960248863162475,
+          "n": 30
+        },
+        "dice": {
+          "mean": 0.8577282241328172,
+          "std": 0.10575624533562167,
+          "n": 30
+        },
+        "hd95": {
+          "mean": 19.074438669047662,
+          "std": 21.93890750065327,
+          "n": 30
+        },
+        "fp_volume": {
+          "mean": 1745.4333333333334,
+          "std": 2591.418486324501,
+          "n": 30
+        },
+        "miss_rate": {
+          "mean": 0.14870248396273694,
+          "std": 0.15041080492675607,
+          "n": 30
+        },
+        "fp_lesions": {
+          "mean": 2.033333333333333,
+          "std": 2.6585364567660195,
+          "n": 30
+        },
+        "missed_lesions": {
+          "mean": 0.3,
+          "std": 0.7943767889097848,
+          "n": 30
+        },
+        "lesion_detection": {
+          "mean": 0.9011111111111112,
+          "std": 0.21325489458358735,
+          "n": 30
+        },
+        "empty_predictions": 0,
+        "small_lesion_recall": {
+          "pooled": 0.3,
+          "n_lesions": 50
+        },
+        "empty_slice_false_alarm": {
+          "pooled": 0.07321274763135228,
+          "n_slices": 1161
+        }
+      },
+      "r_blur1": {
+        "psnr": {
+          "mean": 27.054281994473875,
+          "std": 1.8170150526412558,
+          "n": 30
+        },
+        "ssim": {
+          "mean": 0.8342078062587742,
+          "std": 0.050989132622205224,
+          "n": 30
+        },
+        "mae": {
+          "mean": 0.029964440382876257,
+          "std": 0.007694624919241315,
+          "n": 30
+        },
+        "lpips": {
+          "mean": 0.12728063973287743,
+          "std": 0.027606304077325148,
+          "n": 30
+        },
+        "sharpness": {
+          "mean": 0.05662243155141671,
+          "std": 0.013660660426563295,
+          "n": 30
+        },
+        "hf_energy": {
+          "mean": 0.04793963475773732,
+          "std": 0.012873311472694828,
+          "n": 30
+        },
+        "dice": {
+          "mean": 0.8575758083507932,
+          "std": 0.10158504375313301,
+          "n": 30
+        },
+        "hd95": {
+          "mean": 19.811671944225456,
+          "std": 22.612117830070588,
+          "n": 30
+        },
+        "fp_volume": {
+          "mean": 1970.9333333333334,
+          "std": 3077.870288469557,
+          "n": 30
+        },
+        "miss_rate": {
+          "mean": 0.14040765949455394,
+          "std": 0.14060301226244656,
+          "n": 30
+        },
+        "fp_lesions": {
+          "mean": 1.6,
+          "std": 2.3576727274274463,
+          "n": 30
+        },
+        "missed_lesions": {
+          "mean": 0.26666666666666666,
+          "std": 0.7849152527649012,
+          "n": 30
+        },
+        "lesion_detection": {
+          "mean": 0.9122222222222223,
+          "std": 0.20926496675045178,
+          "n": 30
+        },
+        "empty_predictions": 0,
+        "small_lesion_recall": {
+          "pooled": 0.34,
+          "n_lesions": 50
+        },
+        "empty_slice_false_alarm": {
+          "pooled": 0.059431524547803614,
+          "n_slices": 1161
+        }
+      },
+      "r_blur2": {
+        "psnr": {
+          "mean": 22.947361315466377,
+          "std": 1.7199864555668483,
+          "n": 30
+        },
+        "ssim": {
+          "mean": 0.6200557441813832,
+          "std": 0.07667089720309511,
+          "n": 30
+        },
+        "mae": {
+          "mean": 0.04947334456348199,
+          "std": 0.01151433432060522,
+          "n": 30
+        },
+        "lpips": {
+          "mean": 0.22989298750956852,
+          "std": 0.036693431692788776,
+          "n": 30
+        },
+        "sharpness": {
+          "mean": 0.03478252614537875,
+          "std": 0.008625498558751821,
+          "n": 30
+        },
+        "hf_energy": {
+          "mean": 0.016626996050278346,
+          "std": 0.004486924702345309,
+          "n": 30
+        },
+        "dice": {
+          "mean": 0.8308852327132962,
+          "std": 0.11500506280818609,
+          "n": 30
+        },
+        "hd95": {
+          "mean": 25.599213934853655,
+          "std": 25.952447539387553,
+          "n": 30
+        },
+        "fp_volume": {
+          "mean": 4917.233333333334,
+          "std": 6690.589787328084,
+          "n": 30
+        },
+        "miss_rate": {
+          "mean": 0.11134003582679992,
+          "std": 0.12062559018134744,
+          "n": 30
+        },
+        "fp_lesions": {
+          "mean": 2.8333333333333335,
+          "std": 3.869271813638335,
+          "n": 30
+        },
+        "missed_lesions": {
+          "mean": 0.23333333333333334,
+          "std": 0.7738543627276671,
+          "n": 30
+        },
+        "lesion_detection": {
+          "mean": 0.9288888888888889,
+          "std": 0.1947064463633083,
+          "n": 30
+        },
+        "empty_predictions": 0,
+        "small_lesion_recall": {
+          "pooled": 0.36,
+          "n_lesions": 50
+        },
+        "empty_slice_false_alarm": {
+          "pooled": 0.12144702842377261,
+          "n_slices": 1161
+        }
+      },
+      "r_noise005": {
+        "psnr": {
+          "mean": 32.06257444655025,
+          "std": 0.008473726152777541,
+          "n": 30
+        },
+        "ssim": {
+          "mean": 0.8973710855609308,
+          "std": 0.03007101442569384,
+          "n": 30
+        },
+        "mae": {
+          "mean": 0.01987041836718073,
+          "std": 1.956640012572223e-05,
+          "n": 30
+        },
+        "lpips": {
+          "mean": 0.021449607284739613,
+          "std": 0.010738442704667821,
+          "n": 30
+        },
+        "sharpness": {
+          "mean": 0.11081739117701848,
+          "std": 0.022314053627586677,
+          "n": 30
+        },
+        "hf_energy": {
+          "mean": 0.26806812634070715,
+          "std": 0.046245090119855885,
+          "n": 30
+        },
+        "dice": {
+          "mean": 0.8587894167192691,
+          "std": 0.10596527056381226,
+          "n": 30
+        },
+        "hd95": {
+          "mean": 17.784599664290887,
+          "std": 20.80781439868731,
+          "n": 30
+        },
+        "fp_volume": {
+          "mean": 1625.5666666666666,
+          "std": 2686.4259256534488,
+          "n": 30
+        },
+        "miss_rate": {
+          "mean": 0.14586784579089687,
+          "std": 0.149082503088916,
+          "n": 30
+        },
+        "fp_lesions": {
+          "mean": 1.5333333333333334,
+          "std": 2.2702473408212045,
+          "n": 30
+        },
+        "missed_lesions": {
+          "mean": 0.3,
+          "std": 0.7943767889097848,
+          "n": 30
+        },
+        "lesion_detection": {
+          "mean": 0.9011111111111112,
+          "std": 0.21325489458358735,
+          "n": 30
+        },
+        "empty_predictions": 0,
+        "small_lesion_recall": {
+          "pooled": 0.3,
+          "n_lesions": 50
+        },
+        "empty_slice_false_alarm": {
+          "pooled": 0.05512489233419466,
+          "n_slices": 1161
+        }
+      },
+      "r_noise010": {
+        "psnr": {
+          "mean": 26.068512651410728,
+          "std": 0.016305074500841902,
+          "n": 30
+        },
+        "ssim": {
+          "mean": 0.7242466848442504,
+          "std": 0.06283216945662408,
+          "n": 30
+        },
+        "mae": {
+          "mean": 0.0396244910461121,
+          "std": 7.835355250590598e-05,
+          "n": 30
+        },
+        "lpips": {
+          "mean": 0.0841646134853363,
+          "std": 0.029950163024159707,
+          "n": 30
+        },
+        "sharpness": {
+          "mean": 0.13829385613401732,
+          "std": 0.018968049633319682,
+          "n": 30
+        },
+        "hf_energy": {
+          "mean": 0.41286542316277824,
+          "std": 0.03336875360882469,
+          "n": 30
+        },
+        "dice": {
+          "mean": 0.8580152678102273,
+          "std": 0.10324383584820973,
+          "n": 30
+        },
+        "hd95": {
+          "mean": 19.94396448539738,
+          "std": 22.6627777354667,
+          "n": 30
+        },
+        "fp_volume": {
+          "mean": 1960.3,
+          "std": 3064.1064417227576,
+          "n": 30
+        },
+        "miss_rate": {
+          "mean": 0.14037413428606155,
+          "std": 0.14210475991067992,
+          "n": 30
+        },
+        "fp_lesions": {
+          "mean": 1.7333333333333334,
+          "std": 2.4765567494675613,
+          "n": 30
+        },
+        "missed_lesions": {
+          "mean": 0.3,
+          "std": 0.7943767889097848,
+          "n": 30
+        },
+        "lesion_detection": {
+          "mean": 0.9011111111111112,
+          "std": 0.21325489458358735,
+          "n": 30
+        },
+        "empty_predictions": 0,
+        "small_lesion_recall": {
+          "pooled": 0.28,
+          "n_lesions": 50
+        },
+        "empty_slice_false_alarm": {
+          "pooled": 0.06201550387596899,
+          "n_slices": 1161
+        }
+      }
+    }
+  },
+  "comparisons": {
+    "robust_r_blur1_vs_real_flair": {
+      "a": "experiments/2026-11-30-robust-evaluator/result.json",
+      "b": "experiments/2026-11-30-robust-evaluator/result.json",
+      "a_key": "perturb_r_blur1",
+      "b_key": "real_flair",
+      "eval_set": "main_val",
+      "primary": {
+        "metric": "miss_rate",
+        "direction": "lower",
+        "p": 0.00466480478644371,
+        "better": true
+      },
+      "metrics": {
+        "miss_rate": {
+          "n": 30,
+          "mean_a": 0.14040765949455394,
+          "mean_b": 0.14741296157790987,
+          "diff": -0.007005302083355939,
+          "median_diff": -0.0023644555742572404,
+          "ci95": [
+            -0.012632945294484516,
+            -0.0023770083304736245
+          ],
+          "p": 0.00466480478644371
+        },
+        "fp_lesions": {
+          "n": 30,
+          "mean_a": 1.6,
+          "mean_b": 1.5,
+          "diff": 0.1,
+          "median_diff": 0.0,
+          "ci95": [
+            -0.23333333333333334,
+            0.4
+          ],
+          "p": 0.4297434448434866
+        }
+      },
+      "noninferiority": {}
+    },
+    "robust_r_blur2_vs_real_flair": {
+      "a": "experiments/2026-11-30-robust-evaluator/result.json",
+      "b": "experiments/2026-11-30-robust-evaluator/result.json",
+      "a_key": "perturb_r_blur2",
+      "b_key": "real_flair",
+      "eval_set": "main_val",
+      "primary": {
+        "metric": "miss_rate",
+        "direction": "lower",
+        "p": 3.5390257835388184e-08,
+        "better": true
+      },
+      "metrics": {
+        "miss_rate": {
+          "n": 30,
+          "mean_a": 0.11134003582679992,
+          "mean_b": 0.14741296157790987,
+          "diff": -0.03607292575110996,
+          "median_diff": -0.019873788330100894,
+          "ci95": [
+            -0.05612912863048118,
+            -0.020847062215935727
+          ],
+          "p": 3.5390257835388184e-08
+        },
+        "fp_lesions": {
+          "n": 30,
+          "mean_a": 2.8333333333333335,
+          "mean_b": 1.5,
+          "diff": 1.3333333333333333,
+          "median_diff": 0.0,
+          "ci95": [
+            0.6,
+            2.1333333333333333
+          ],
+          "p": 0.0016694113518406313
+        }
+      },
+      "noninferiority": {}
+    },
+    "robust_r_noise005_vs_real_flair": {
+      "a": "experiments/2026-11-30-robust-evaluator/result.json",
+      "b": "experiments/2026-11-30-robust-evaluator/result.json",
+      "a_key": "perturb_r_noise005",
+      "b_key": "real_flair",
+      "eval_set": "main_val",
+      "primary": {
+        "metric": "miss_rate",
+        "direction": "lower",
+        "p": 8.686999312548624e-05,
+        "better": true
+      },
+      "metrics": {
+        "miss_rate": {
+          "n": 30,
+          "mean_a": 0.14586784579089687,
+          "mean_b": 0.14741296157790987,
+          "diff": -0.0015451157870130072,
+          "median_diff": -0.0008842555707204158,
+          "ci95": [
+            -0.0023451041204847222,
+            -0.0008460128511168856
+          ],
+          "p": 8.686999312548624e-05
+        },
+        "fp_lesions": {
+          "n": 30,
+          "mean_a": 1.5333333333333334,
+          "mean_b": 1.5,
+          "diff": 0.03333333333333333,
+          "median_diff": 0.0,
+          "ci95": [
+            -0.4,
+            0.4
+          ],
+          "p": 0.4828996977801915
+        }
+      },
+      "noninferiority": {}
+    },
+    "robust_r_noise010_vs_real_flair": {
+      "a": "experiments/2026-11-30-robust-evaluator/result.json",
+      "b": "experiments/2026-11-30-robust-evaluator/result.json",
+      "a_key": "perturb_r_noise010",
+      "b_key": "real_flair",
+      "eval_set": "main_val",
+      "primary": {
+        "metric": "miss_rate",
+        "direction": "lower",
+        "p": 3.7904828786849976e-06,
+        "better": true
+      },
+      "metrics": {
+        "miss_rate": {
+          "n": 30,
+          "mean_a": 0.14037413428606155,
+          "mean_b": 0.14741296157790987,
+          "diff": -0.007038827291848345,
+          "median_diff": -0.0027288536118975637,
+          "ci95": [
+            -0.012994425311036801,
+            -0.0027199201317325574
+          ],
+          "p": 3.7904828786849976e-06
+        },
+        "fp_lesions": {
+          "n": 30,
+          "mean_a": 1.7333333333333334,
+          "mean_b": 1.5,
+          "diff": 0.23333333333333334,
+          "median_diff": 0.0,
+          "ci95": [
+            -0.06666666666666667,
+            0.5333333333333333
+          ],
+          "p": 0.15404694742178657
+        }
+      },
+      "noninferiority": {}
+    },
+    "robust_r_erase_vs_real_flair": {
+      "a": "experiments/2026-11-30-robust-evaluator/result.json",
+      "b": "experiments/2026-11-30-robust-evaluator/result.json",
+      "a_key": "perturb_r_erase",
+      "b_key": "real_flair",
+      "eval_set": "main_val",
+      "primary": {
+        "metric": "missed_lesions",
+        "direction": "higher",
+        "p": 2.7265046561554873e-06,
+        "better": true
+      },
+      "metrics": {
+        "missed_lesions": {
+          "n": 30,
+          "mean_a": 1.0333333333333334,
+          "mean_b": 0.3,
+          "diff": 0.7333333333333333,
+          "median_diff": 1.0,
+          "ci95": [
+            0.5666666666666667,
+            0.8666666666666667
+          ],
+          "p": 2.7265046561554873e-06
+        }
+      },
+      "noninferiority": {}
+    },
+    "robust_r_insert_ball_vs_real_flair": {
+      "a": "experiments/2026-11-30-robust-evaluator/result.json",
+      "b": "experiments/2026-11-30-robust-evaluator/result.json",
+      "a_key": "perturb_r_insert_ball",
+      "b_key": "real_flair",
+      "eval_set": "main_val",
+      "primary": {
+        "metric": "fp_lesions",
+        "direction": "higher",
+        "p": 0.00016244084518680075,
+        "better": true
+      },
+      "metrics": {
+        "fp_lesions": {
+          "n": 30,
+          "mean_a": 2.033333333333333,
+          "mean_b": 1.5,
+          "diff": 0.5333333333333333,
+          "median_diff": 0.5,
+          "ci95": [
+            0.3333333333333333,
+            0.7333333333333333
+          ],
+          "p": 0.00016244084518680075
+        }
+      },
+      "noninferiority": {}
+    }
+  },
+  "robustness_validation": {
+    "A": {
+      "dice": 0.8594173694736705,
+      "old_dice": 0.8382509575867891,
+      "minimum": 0.82,
+      "passes": true
+    },
+    "B": {
+      "r_blur1": {
+        "miss_rate": -0.007005302083355939,
+        "fp_lesions": 0.1,
+        "old_miss_rate": -0.03524249358304872,
+        "old_fp_lesions": 1.5333333333333334,
+        "passes": true
+      },
+      "r_blur2": {
+        "miss_rate": -0.03607292575110996,
+        "fp_lesions": 1.3333333333333333,
+        "old_miss_rate": -0.0796563231962897,
+        "old_fp_lesions": 4.2,
+        "passes": false
+      },
+      "r_noise005": {
+        "miss_rate": -0.0015451157870130072,
+        "fp_lesions": 0.03333333333333333,
+        "old_miss_rate": 0.0033654833410295217,
+        "old_fp_lesions": 0.16666666666666666,
+        "passes": true
+      },
+      "r_noise010": {
+        "miss_rate": -0.007038827291848345,
+        "fp_lesions": 0.23333333333333334,
+        "old_miss_rate": 0.013247356163976376,
+        "old_fp_lesions": -0.03333333333333333,
+        "passes": true
+      }
+    },
+    "C": {
+      "r_erase": {
+        "metric": "missed_lesions",
+        "n": 30,
+        "mean_a": 1.0333333333333334,
+        "mean_b": 0.3,
+        "diff": 0.7333333333333333,
+        "median_diff": 1.0,
+        "ci95": [
+          0.5666666666666667,
+          0.8666666666666667
+        ],
+        "p": 2.7265046561554873e-06,
+        "changed_subjects": 30,
+        "old_diff": 0.7,
+        "passes": true
+      },
+      "r_insert_ball": {
+        "metric": "fp_lesions",
+        "n": 30,
+        "mean_a": 2.033333333333333,
+        "mean_b": 1.5,
+        "diff": 0.5333333333333333,
+        "median_diff": 0.5,
+        "ci95": [
+          0.3333333333333333,
+          0.7333333333333333
+        ],
+        "p": 0.00016244084518680075,
+        "changed_subjects": 30,
+        "old_diff": 0.23333333333333334,
+        "passes": true
+      }
+    },
+    "B_limits": {
+      "miss_rate": 0.02,
+      "fp_lesions": 0.5
+    },
+    "passes": false
+  },
+  "source": {
+    "commit": "f2f3a02ca5e5a8906dfde133dd5eef34f78ae910",
+    "path": "experiments/2026-11-30-robust-evaluator/result.json"
+  }
+}
