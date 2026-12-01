@@ -1,0 +1,17 @@
+{
+  "run_id": "2026-11-30-evaluator-sensitivity-20261201-101127-cluster",
+  "exp": "2026-11-30-evaluator-sensitivity",
+  "repo": "medical_data_t2_to_flair",
+  "project": ".",
+  "machine": "cluster",
+  "host": "bme_login1",
+  "run_dir": "/public_bme2/bme-cuizhm/maxquan/Projects/medical_data_t2_to_flair/runs/2026-11-30-evaluator-sensitivity/2026-11-30-evaluator-sensitivity-20261201-101127-cluster",
+  "code_dir": "/public_bme2/bme-cuizhm/maxquan/Projects/medical_data_t2_to_flair/runs/2026-11-30-evaluator-sensitivity/2026-11-30-evaluator-sensitivity-20261201-101127-cluster/code",
+  "command": "sbatch --hold -p bme_a10080g --gres=gpu:NVIDIAA10080GBPCIe:1 -N 1 -n 8 --mem=32G -t 03:00:00 -J t2f-eval-sens; serial t2flair.evaluate --config configs/trunk.yaml --split val --seed 0 --set eval.segmenter=s_eval_robust eval.lpips=false: F1@50k --steps 50 --set infer.ckpt=step50k --out experiments/2026-11-30-evaluator-sensitivity/result.json --run-id <this run> UNet-L1 --exp configs/exp/2026-11-26-baseline-unet-l1.yaml --steps 1 --out scratch/eval/sens_unet.json F0 --exp configs/exp/2026-11-28-f0-noise-start.yaml --steps 50 --out scratch/eval/sens_f0.json F1@80k --steps 50 --out scratch/eval/sens_f1_80k.json pix2pix --exp configs/exp/2026-11-26-baseline-pix2pix.yaml --steps 1 --out scratch/eval/sens_pix2pix.json SelfRDB --exp configs/exp/2026-11-27-baseline-selfrdb.yaml --steps 10 --out scratch/eval/sens_selfrdb.json",
+  "commit": "efd172d928f07e7f5329d8b9f475d520774568c4",
+  "started": "2026-12-01T10:11:33",
+  "ended": null,
+  "status": "running",
+  "job": "4383428",
+  "note": "One free A100, cached main_val only; D-008 keeps old S_eval primary; held until lab ID recorded"
+}
