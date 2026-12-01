@@ -2,11 +2,11 @@
 
     PYTHONPATH=src uv run --offline --with numpy --with matplotlib --with scipy python3 paper/figures/make_figures.py
 
-Writes paper/figures/*.pdf and paper/tables/*.tex. Numbers come from:
-  experiments/<id>/result.json     model, identity and real-FLAIR metrics and paired comparisons on main_val
-  data/f1_step50k_main_val.json    F1@50k evaluation (trunk step50k.pt; equal-update reference)
-  data/convergence_curves.json     validation-subset EMA PSNR trajectories from cluster runs/*/model/log.jsonl
-  data/literature.json             published T2->FLAIR results with their protocols (verified against primary sources)
+Writes paper/figures/*.pdf and paper/tables/*.tex. Numbers trace directly to:
+  experiments/<id>/result.json     model, identity, and real-FLAIR metrics and paired comparisons on the validation cohort
+  data/f1_step50k_main_val.json    BBFM 50k-iteration evaluation (equal-budget control)
+  data/convergence_curves.json     monitoring validation PSNR trajectories from training logs
+  data/literature.json             published T2->FLAIR results and protocols (verified against primary sources)
 """
 import json
 import sys
@@ -43,7 +43,7 @@ VALIDITY = {
 
 
 def load_results():
-    """Model metrics on main_val from each experiment's result.json (F1@50k from the trunk's step50k evaluation)."""
+    """Load validation metrics from archived experiment result.json files."""
     res = {key: json.loads((ROOT / "experiments" / exp / "result.json").read_text()) for key, exp in EXPS.items()}
     res["f1_50k"] = json.loads((DATA / "f1_step50k_main_val.json").read_text())
     res.update({key: json.loads((ROOT / "experiments" / exp / "result.json").read_text()) for key, exp in VALIDITY.items()})
@@ -80,15 +80,15 @@ def pair_stats(a_res, b_res, metrics, seed=0, fallback_comp=None):
 
 # --------------------------------------------------------------------------------------------- Fig.: convergence curves
 def convergence_figure():
-    """Validation-subset EMA PSNR trajectories demonstrating why F1 converges at 80k while UNet-L1 and F0 plateau by 50k."""
+    """Validation-subset EMA PSNR trajectories showing convergence lag of BBFM vs U-Net (L1) and CFM-Noise."""
     data = json.loads((DATA / "convergence_curves.json").read_text())["curves"]
     fig, ax = plt.subplots(figsize=(style.COL_W, 1.85))
 
     series = [
-        ("unet_l1", "UNet-$\\ell_1$", style.METHOD_COLORS["UNet-L1"], "-", "s"),
-        ("f0", "F0 (noise)", style.METHOD_COLORS["F0"], "-", "^"),
+        ("unet_l1", "U-Net ($\\ell_1$)", style.METHOD_COLORS["U-Net"], "-", "s"),
+        ("f0", "CFM-Noise", style.METHOD_COLORS["CFM-Noise"], "-", "^"),
         ("pix2pix", "pix2pix", style.METHOD_COLORS["pix2pix"], "-", "D"),
-        ("f1_80k", "F1 (bridge)", style.METHOD_COLORS["F1"], "-", "o"),
+        ("f1_80k", "BBFM (ours)", style.METHOD_COLORS["BBFM"], "-", "o"),
     ]
     for key, label, col, ls, mk in series:
         pts = data[key]
@@ -96,28 +96,27 @@ def convergence_figure():
         ys = [p["val_psnr"] for p in pts]
         ax.plot(xs, ys, color=col, ls=ls, marker=mk, markersize=2.6, lw=1.1, label=label, zorder=3)
 
-    # Dashed extension of F1 from 80k to 100k showing saturation
     f1_ext = [data["f1_80k"][-1]] + data["f1_100k"]
     ax.plot(
         [p["step"] / 1000.0 for p in f1_ext],
         [p["val_psnr"] for p in f1_ext],
-        color=style.METHOD_COLORS["F1"],
+        color=style.METHOD_COLORS["BBFM"],
         ls="--",
         marker="o",
         markersize=2.3,
         markerfacecolor="white",
         lw=0.95,
-        label="F1 (80k$\\to$100k)",
+        label="BBFM (80k$\\to$100k)",
         zorder=2,
     )
 
     ax.axvline(50, color=style.MUTED, lw=0.6, ls=":", zorder=1)
-    ax.axvline(80, color=style.METHOD_COLORS["F1"], lw=0.6, ls=":", alpha=0.75, zorder=1)
-    ax.text(48.8, 15.65, "50k\n(UNet/F0 flat)", fontsize=6.2, color=style.MUTED, ha="right", va="bottom")
-    ax.text(81.5, 19.85, "80k\n(F1 peak:\n21.09 dB)", fontsize=6.2, color=style.METHOD_COLORS["F1"], ha="left", va="top")
+    ax.axvline(80, color=style.METHOD_COLORS["BBFM"], lw=0.6, ls=":", alpha=0.75, zorder=1)
+    ax.text(48.8, 15.65, "50k\n(U-Net/CFM\nplateau)", fontsize=6.0, color=style.MUTED, ha="right", va="bottom")
+    ax.text(81.5, 19.85, "80k\n(BBFM peak:\n21.09 dB)", fontsize=6.0, color=style.METHOD_COLORS["BBFM"], ha="left", va="top")
 
-    ax.set_xlabel("Training updates ($\\times 10^3$)")
-    ax.set_ylabel("Monitoring val PSNR (dB) $\\uparrow$")
+    ax.set_xlabel("Training iterations ($\\times 10^3$)")
+    ax.set_ylabel("Validation PSNR (dB) $\\uparrow$")
     ax.set_xlim(3, 103)
     ax.set_ylim(15.2, 21.55)
     ax.set_xticks([10, 20, 30, 40, 50, 60, 70, 80, 90, 100])
@@ -125,7 +124,7 @@ def convergence_figure():
         loc="lower right",
         bbox_to_anchor=(1.0, 0.02),
         ncol=1,
-        fontsize=6.2,
+        fontsize=6.1,
         handlelength=1.6,
         borderpad=0.2,
         labelspacing=0.28,
@@ -135,7 +134,6 @@ def convergence_figure():
 
 
 # --------------------------------------------------------------------------------------------- Table II
-# (key, format, scale, higher is better, show s.d.)
 COLS = [
     ("psnr", "%.2f", 1.0, True, True),
     ("ssim", "%.3f", 1.0, True, False),
@@ -149,16 +147,16 @@ COLS = [
     ("missed_lesions", "%.2f", 1.0, False, False),
 ]
 PRIMARY = [
-    ("unet_l1", "UNet-$\\ell_1$", "50k", "1"),
+    ("unet_l1", "U-Net ($\\ell_1$)", "50k", "1"),
     ("pix2pix", "pix2pix~\\cite{isola2017pix2pix}", "50k", "1"),
     ("selfrdb", "SelfRDB~\\cite{arslan2025selfrdb}$^{\\ast}$", "50k", "20"),
-    ("f0", "F0 (noise-start)", "50k", "50"),
-    ("f1_80k", "F1 (bridge, ours)", "80k", "50"),
+    ("f0", "CFM-Noise", "50k", "50"),
+    ("f1_80k", "BBFM (ours)", "80k", "50"),
 ]
 
 
 def ours_table(res):
-    """Table II: reference points, converged primary comparison (including F0 and F1@80k), and equal-update F1@50k."""
+    """Table II: reference anchors, converged primary comparison, and equal-budget BBFM-50k control."""
     trunk = res["f1_80k"]
     idt, up = trunk["baseline"]["identity_t2"], trunk["baseline"]["upper_bound_real_flair"]
     ranked = {k: res[k]["metrics"]["model"] for k, _, _, _ in PRIMARY}
@@ -189,14 +187,14 @@ def ours_table(res):
         "\\resizebox{\\textwidth}{!}{%",
         "\\begin{tabular}{@{}lcc" + "c" * len(COLS) + "@{}}",
         "\\toprule",
-        "& & & \\multicolumn{4}{c}{Image quality} & \\multicolumn{6}{c}{Lesion level ($\\Seval$)} \\\\",
+        "& & & \\multicolumn{4}{c}{Image Fidelity \\& Perceptual Quality} & \\multicolumn{6}{c}{Lesion-Level Fidelity ($\\Seval$)} \\\\",
         "\\cmidrule(lr){4-7}\\cmidrule(l){8-13}",
-        "Method & Steps & NFE & PSNR\\,(dB)\\,$\\uparrow$ & SSIM\\,$\\uparrow$ & MAE\\,$\\downarrow$ & LPIPS\\,$\\downarrow$ & "
+        "Method & Iter. & NFE & PSNR\\,(dB)\\,$\\uparrow$ & SSIM\\,$\\uparrow$ & MAE\\,$\\downarrow$ & LPIPS\\,$\\downarrow$ & "
         "Dice\\,$\\uparrow$ & HD95\\,$\\downarrow$ & FP vol.\\,($10^3$)\\,$\\downarrow$ & Inv.\\,$\\downarrow$ & "
         "Miss\\,$\\downarrow$ & Missed\\,$\\downarrow$ \\\\",
         "\\midrule",
-        "\\multicolumn{%d}{@{}l}{\\emph{Reference points}} \\\\" % ncols,
-        "\\quad Identity (T2 as FLAIR) & -- & 0 & " + " & ".join(cells(idt, False)) + " \\\\",
+        "\\multicolumn{%d}{@{}l}{\\emph{Pipeline reference anchors}} \\\\" % ncols,
+        "\\quad Identity (source T2) & -- & 0 & " + " & ".join(cells(idt, False)) + " \\\\",
         "\\quad Real FLAIR & -- & -- & " + " & ".join(cells(up, False)) + " \\\\",
         "\\midrule",
         "\\multicolumn{%d}{@{}l}{\\emph{Primary comparison at convergence (bold: best, underlined: second best)}} \\\\" % ncols,
@@ -205,8 +203,8 @@ def ours_table(res):
         lines.append("\\quad %s & %s & %s & " % (name, steps, nfe) + " & ".join(cells(ranked[key], True)) + " \\\\")
     lines += [
         "\\midrule",
-        "\\multicolumn{%d}{@{}l}{\\emph{Equal-update control (under-converged bridge)}} \\\\" % ncols,
-        "\\quad F1 (bridge, ours) & 50k & 50 & " + " & ".join(cells(res["f1_50k"]["metrics"]["model"], False)) + " \\\\",
+        "\\multicolumn{%d}{@{}l}{\\emph{Equal-iteration reference (under-converged bridge)}} \\\\" % ncols,
+        "\\quad BBFM-50k (ours) & 50k & 50 & " + " & ".join(cells(res["f1_50k"]["metrics"]["model"], False)) + " \\\\",
         "\\bottomrule",
         "\\end{tabular}}",
     ]
@@ -240,18 +238,18 @@ def diff_cell(x, sign, fmt, scale):
 
 
 def paired_table(res):
-    """Table III: each converged competitor minus F1@80k (paired over 30 subjects, canonical compare_metric)."""
+    """Table III: each baseline minus converged BBFM (paired over 30 validation subjects)."""
     competitors = [
-        ("unet_l1", "UNet-$\\ell_1$ (50k)"),
-        ("f0", "F0 (50k)"),
-        ("pix2pix", "pix2pix (50k)"),
-        ("selfrdb", "SelfRDB (50k)"),
+        ("unet_l1", "U-Net ($\\ell_1$)"),
+        ("f0", "CFM-Noise"),
+        ("pix2pix", "pix2pix"),
+        ("selfrdb", "SelfRDB"),
     ]
     stats = {k: pair_stats(res[k], res["f1_80k"], PAIR_KEYS, seed=0) for k, _ in competitors}
     lines = [
         "\\begin{tabular}{@{}l" + "c" * len(competitors) + "@{}}",
         "\\toprule",
-        "$\\Delta$ (col.\\ $-$ F1@80k) & " + " & ".join(lbl for _, lbl in competitors) + " \\\\",
+        "$\\Delta$ (Baseline $-$ BBFM) & " + " & ".join(lbl for _, lbl in competitors) + " \\\\",
         "\\midrule",
     ]
     for m, lbl, fmt, scale in PAIR:
@@ -262,7 +260,7 @@ def paired_table(res):
 
 
 def ablation_table(res):
-    """Table VI: convergence-budget ablations (vs F1@80k) and design ablations at equal budget (vs F1@50k)."""
+    """Table VI: convergence-budget ablations (vs BBFM) and controlled design ablations at 50k iterations."""
     absfmt = {"psnr": "%.2f", "ssim": "%.3f", "lpips": "%.3f", "dice": "%.3f", "fp_volume": "%.2f", "miss_rate": "%.3f"}
     ref80 = res["f1_80k"]["metrics"]["model"]
     ref50 = res["f1_50k"]["metrics"]["model"]
@@ -277,30 +275,30 @@ def ablation_table(res):
     lines = [
         "\\begin{tabular}{@{}llc" + "c" * len(PAIR) + "@{}}",
         "\\toprule",
-        "ID & Variant & Ref. & " + " & ".join(lbl for _, lbl, _, _ in PAIR) + " \\\\",
+        "ID & Configuration & Ref. & " + " & ".join(lbl for _, lbl, _, _ in PAIR) + " \\\\",
         "\\midrule",
-        "\\multicolumn{%d}{@{}l}{\\emph{Block A: Training convergence budget (deltas relative to converged F1@80k)}} \\\\" % ncols,
-        "Ref. & F1@80k (converged trunk) & abs. & "
+        "\\multicolumn{%d}{@{}l}{\\emph{Block A: Convergence budget (paired deltas relative to converged BBFM at 80k iterations)}} \\\\" % ncols,
+        "Ref. & BBFM (converged, 80k) & abs. & "
         + " & ".join(num(ref80[m]["mean"] * sc, absfmt[m]) for m, _, _, sc in PAIR)
         + " \\\\",
-        "(a) & Under-converged budget (50k) & 80k & "
+        "(a) & Truncated training (50k) & 80k & "
         + " & ".join(diff_cell(s_50_vs_80[m], 1, fmt, sc) for m, _, fmt, sc in PAIR)
         + " \\\\",
-        "(b) & Extended budget (100k) & 80k & "
+        "(b) & Extended training (100k) & 80k & "
         + " & ".join(diff_cell(s_100_vs_80[m], 1, fmt, sc) for m, _, fmt, sc in PAIR)
         + " \\\\",
         "\\midrule",
-        "\\multicolumn{%d}{@{}l}{\\emph{Block B: Design ablations at equal 50k updates (deltas relative to F1@50k)}} \\\\" % ncols,
-        "Ref. & F1@50k (equal-update control) & abs. & "
+        "\\multicolumn{%d}{@{}l}{\\emph{Block B: Controlled design variants at equal 50k iterations (deltas relative to BBFM-50k)}} \\\\" % ncols,
+        "Ref. & BBFM-50k (equal-budget ref.) & abs. & "
         + " & ".join(num(ref50[m]["mean"] * sc, absfmt[m]) for m, _, _, sc in PAIR)
         + " \\\\",
-        "(c) & Start point: T2 $\\to$ noise (F0, H1) & 50k & "
+        "(c) & Source $\\to$ noise endpoint (CFM-Noise) & 50k & "
         + " & ".join(diff_cell(s_f0_vs_50[m], 1, fmt, sc) for m, _, fmt, sc in PAIR)
         + " \\\\",
-        "(d) & Sampler: $\\sigma{=}0.5\\to 0$ ODE (no retrain) & 50k & "
+        "(d) & Deterministic ODE sampler ($\\sigma{=}0$) & 50k & "
         + " & ".join(diff_cell(s_sig0_vs_50[m], 1, fmt, sc) for m, _, fmt, sc in PAIR)
         + " \\\\",
-        "(e) & $+$ $\\Strain$ alignment v1$^{\\ast}$ (H2) & 50k & "
+        "(e) & $+$ Auxiliary feature alignment$^{\\ast}$ & 50k & "
         + " & ".join(diff_cell(s_repa_vs_50[m], 1, fmt, sc) for m, _, fmt, sc in PAIR)
         + " \\\\",
         "\\bottomrule",
@@ -311,20 +309,20 @@ def ablation_table(res):
 
 # --------------------------------------------------------------------------------------------- Tables: evaluator validity
 def known_answer_table(res):
-    """Known-answer test of S_eval and S_eval-robust on perturbed real FLAIR (paired over 30 subjects)."""
+    """Known-answer perturbations on real FLAIR for the primary and perturbation-robust segmenters."""
     v = res["robust"]["robustness_validation"]
     lim = v["B_limits"]
     flag = lambda x, limit, fmt: ("\\textbf{%s}" if abs(x) >= limit else "%s") % signed(fmt, x)
     rows = [
-        ("Blur, $\\sigma_{\\mathrm{blur}}{=}1$", "r_blur1"),
-        ("Blur, $\\sigma_{\\mathrm{blur}}{=}2$", "r_blur2"),
-        ("Noise, s.d.\\ 0.05", "r_noise005"),
-        ("Noise, s.d.\\ 0.10", "r_noise010"),
+        ("Gaussian blur ($\\sigma_{\\mathrm{blur}}{=}1$)", "r_blur1"),
+        ("Gaussian blur ($\\sigma_{\\mathrm{blur}}{=}2$)", "r_blur2"),
+        ("Gaussian noise (s.d.\\ 0.05)", "r_noise005"),
+        ("Gaussian noise (s.d.\\ 0.10)", "r_noise010"),
     ]
     lines = [
         "\\begin{tabular}{@{}llcc@{}}",
         "\\toprule",
-        "Change to real FLAIR & Quantity (expected) & $\\Seval$ & $\\Seval^{\\mathrm{rob}}$ \\\\",
+        "Perturbation to real FLAIR & Metric (expected) & $\\Seval$ & $\\Seval^{\\mathrm{rob}}$ \\\\",
         "\\midrule",
     ]
     for label, key in rows:
@@ -344,8 +342,8 @@ def known_answer_table(res):
     )
     lines += [
         "\\midrule",
-        "Erase one lesion & $\\Delta$ missed ($>0$) & %s & %s \\\\" % (signed("%+.2f", e["old_diff"]), ci(e)),
-        "Insert one lesion & $\\Delta$ invented ($>0$) & %s & %s \\\\" % (signed("%+.2f", i["old_diff"]), ci(i)),
+        "Lesion erasure & $\\Delta$ missed ($>0$) & %s & %s \\\\" % (signed("%+.2f", e["old_diff"]), ci(e)),
+        "Lesion insertion & $\\Delta$ invented ($>0$) & %s & %s \\\\" % (signed("%+.2f", i["old_diff"]), ci(i)),
         "\\bottomrule",
         "\\end{tabular}",
     ]
@@ -353,14 +351,14 @@ def known_answer_table(res):
 
 
 def evaluator_table(res):
-    """Key paired comparisons under S_eval and S_eval-robust (A minus B, mean and 95% CI over 30 subjects)."""
+    """Sensitivity of key paired comparisons to the choice of tumor segmenter (50k equal-budget models)."""
     comps = res["sensitivity"]["evaluator_sensitivity"]["comparisons"]
     order = [
-        ("unet_vs_f1_50k", "UNet-$\\ell_1$ $-$ F1@50k"),
-        ("unet_vs_f0", "UNet-$\\ell_1$ $-$ F0"),
-        ("f1_50k_vs_f0", "F1@50k $-$ F0"),
-        ("f1_50k_vs_pix2pix", "F1@50k $-$ pix2pix"),
-        ("f1_50k_vs_selfrdb", "F1@50k $-$ SelfRDB"),
+        ("unet_vs_f1_50k", "U-Net ($\\ell_1$) $-$ BBFM-50k"),
+        ("unet_vs_f0", "U-Net ($\\ell_1$) $-$ CFM-Noise"),
+        ("f1_50k_vs_f0", "BBFM-50k $-$ CFM-Noise"),
+        ("f1_50k_vs_pix2pix", "BBFM-50k $-$ pix2pix"),
+        ("f1_50k_vs_selfrdb", "BBFM-50k $-$ SelfRDB"),
     ]
     metrics = [
         ("dice", "Dice", "%+.3f", 1.0),
@@ -383,7 +381,7 @@ def evaluator_table(res):
         "\\toprule",
         "& " + " & ".join("\\multicolumn{2}{c}{%s}" % lbl for _, lbl, _, _ in metrics) + " \\\\",
         "".join("\\cmidrule(%s){%d-%d}" % ("lr" if k < len(metrics) - 1 else "l", 2 + 2 * k, 3 + 2 * k) for k in range(len(metrics))),
-        "Comparison & " + " & ".join("$\\Seval$ & $\\Seval^{\\mathrm{rob}}$" for _ in metrics) + " \\\\",
+        "Paired comparison & " + " & ".join("$\\Seval$ & $\\Seval^{\\mathrm{rob}}$" for _ in metrics) + " \\\\",
         "\\midrule",
     ]
     for key, label in order:
@@ -395,18 +393,18 @@ def evaluator_table(res):
 
 # --------------------------------------------------------------------------------------------- Fig.: per-subject lesion metrics
 def persubject_figure(res):
-    """Per-subject Dice and false-positive volume for converged primary models, with the two reference points."""
+    """Per-subject lesion Dice and false-positive volume across converged models and reference anchors."""
     trunk = res["f1_80k"]["per_subject"]
     rows = [
         ("Identity", trunk["identity"]),
-        ("UNet-$\\ell_1$", res["unet_l1"]["per_subject"]["model"]),
+        ("U-Net ($\\ell_1$)", res["unet_l1"]["per_subject"]["model"]),
         ("pix2pix", res["pix2pix"]["per_subject"]["model"]),
         ("SelfRDB", res["selfrdb"]["per_subject"]["model"]),
-        ("F0", res["f0"]["per_subject"]["model"]),
-        ("F1 (80k)", trunk["model"]),
+        ("CFM-Noise", res["f0"]["per_subject"]["model"]),
+        ("BBFM (ours)", trunk["model"]),
         ("Real FLAIR", trunk["real_flair"]),
     ]
-    color = {"UNet-$\\ell_1$": style.METHOD_COLORS["UNet-L1"], "F1 (80k)": style.METHOD_COLORS["F1"]}
+    color = {"U-Net ($\\ell_1$)": style.METHOD_COLORS["U-Net"], "BBFM (ours)": style.METHOD_COLORS["BBFM"]}
     fig, axes = plt.subplots(1, 2, figsize=(style.COL_W, 1.95), sharey=True, gridspec_kw={"wspace": 0.18})
     rng = np.random.default_rng(0)
     for ax, key, xlabel in [
@@ -439,20 +437,21 @@ def persubject_figure(res):
 
 # --------------------------------------------------------------------------------------------- Table I and literature figure
 def literature(lit):
-    """Table I and Fig. (literature_protocols.pdf) from data/literature.json; prose stays in main.tex."""
+    """Table I and Fig. (literature_protocols.pdf) from data/literature.json; prose lives in main.tex."""
     protos = {p["paper"]: p for p in lit["protocols"]}
     lines = [
         "\\begin{table*}[t]",
         "\\centering",
-        "\\caption{Reported BraTS T2$\\to$FLAIR results. Values are copied from each paper's table; protocols differ, so "
-        "rows from different papers are \\emph{not} comparable. SSIM in \\%%. %s}" % lit.get("caption_note", ""),
+        "\\caption{Reported BraTS T2$\\to$FLAIR results copied from each source paper. Because subject splits, slice ranges, "
+        "normalizations, and aggregation units differ substantially, cross-paper rows are \\emph{not} directly comparable. "
+        "SSIM in \\%%. %s}" % lit.get("caption_note", ""),
         "\\label{tab:lit}",
         "\\footnotesize",
         "\\setlength{\\tabcolsep}{4pt}",
         "\\resizebox{\\textwidth}{!}{%",
         "\\begin{tabular}{@{}llccll@{}}",
         "\\toprule",
-        "Source & Method & PSNR (dB) & SSIM (\\%) & Source table & Protocol of the source \\\\",
+        "Source & Method & PSNR (dB) & SSIM (\\%) & Source table & Evaluation protocol \\\\",
         "\\midrule",
     ]
     for paper in lit["order"]:

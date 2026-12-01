@@ -1,13 +1,13 @@
 \begin{table*}[t]
 \centering
-\caption{Reported BraTS T2$\to$FLAIR results. Values are copied from each paper's table; protocols differ, so rows from different papers are \emph{not} comparable. SSIM in \%. Selected rows; FADM and ResViT SSIM converted from $[0,1]$. $^{\ddagger}$: digits identical (or one digit apart) to a row of the SelfRDB paper's Table~2 obtained under a different protocol, in two cases for a differently named method (WRB ``BBDM'' = SelfRDB ``I$^2$SB''; WRB ``CycleGAN'' mean and SSIM = SelfRDB ``SAGAN'').}
+\caption{Reported BraTS T2$\to$FLAIR results copied from each source paper. Because subject splits, slice ranges, normalizations, and aggregation units differ substantially, cross-paper rows are \emph{not} directly comparable. SSIM in \%. Selected rows; FADM and ResViT SSIM converted from $[0,1]$. $^{\ddagger}$: digits identical (or one digit apart) to a row of the SelfRDB paper's Table~2 obtained under a different protocol, in two cases for a differently named method (WRB ``BBDM'' = SelfRDB ``I$^2$SB''; WRB ``CycleGAN'' mean and SSIM = SelfRDB ``SAGAN'').}
 \label{tab:lit}
 \footnotesize
 \setlength{\tabcolsep}{4pt}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}llccll@{}}
 \toprule
-Source & Method & PSNR (dB) & SSIM (\%) & Source table & Protocol of the source \\
+Source & Method & PSNR (dB) & SSIM (\%) & Source table & Evaluation protocol \\
 \midrule
 WRB~\cite{yang2026wrb} & pix2pix$^{\ddagger}$ & 24.85$\pm$1.57 & 83.36$\pm$3.11 & Tab.~1 & BraTS'21, 25/5/10 subj.; slices 27--126; per-slice $[0,1]$; foreground mask; per-slice stats \\
  & CycleGAN$^{\ddagger}$ & 27.08$\pm$3.42 & 87.59$\pm$2.93 &  &  \\

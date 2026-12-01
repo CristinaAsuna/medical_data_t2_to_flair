@@ -9,7 +9,8 @@ COL_W, TEXT_W = 3.5, 7.16  # IEEEtran column and text width in inches
 
 INK, MUTED, GRID = "#1f1f1f", "#8a8a86", "#e4e4e0"
 METHOD_COLORS = {  # fixed per method, never by rank
-    "F1": "#2a78d6", "F0": "#eb6834", "UNet-L1": "#1baf7a", "pix2pix": "#eda100", "SelfRDB": "#e87ba4",
+    "F1": "#2a78d6", "BBFM": "#2a78d6", "F0": "#eb6834", "CFM-Noise": "#eb6834",
+    "UNet-L1": "#1baf7a", "U-Net": "#1baf7a", "pix2pix": "#eda100", "SelfRDB": "#e87ba4",
     "Identity": "#b0b0aa", "Real FLAIR": "#4d4d49",
 }
 GT_COLOR, SEG_COLOR = "#00d0ff", "#ffd400"  # contours on grey MR images: GT tumour, S_eval segmentation

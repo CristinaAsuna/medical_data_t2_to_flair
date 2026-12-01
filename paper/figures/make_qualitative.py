@@ -146,8 +146,15 @@ def render(path):
     trunk = json.loads((ROOT / "experiments/2026-11-24-trunk-bridge-fm/result.json").read_text())
     reference = {r["subject"]: r for r in trunk["per_subject"]["real_flair"]}  # S_eval on real FLAIR, same subjects
     labels = [l for l, _ in METHODS]
+    display_labels = {
+        "UNet-$\\ell_1$": "U-Net ($\\ell_1$)",
+        "pix2pix": "pix2pix",
+        "SelfRDB": "SelfRDB",
+        "F0": "CFM-Noise",
+        F1: "BBFM (ours)",
+    }
     f1i = labels.index(F1)
-    cols = ["T2 (input)"] + labels + ["FLAIR (reference)"]
+    cols = ["T2 (input)"] + [display_labels[l] for l in labels] + ["FLAIR (reference)"]
     roi_halves = {"a": 27, "b": 24, "c": 26}  # half-size of the magnified region per case (pixels)
 
     # Layout: per case an image row and an error row; a thin spacer between cases; a legend row at the bottom.
@@ -200,7 +207,7 @@ def render(path):
             for s in ax.spines.values():
                 s.set_visible(False)
             if row == 0:
-                ax.set_title(cols[j], fontsize=7.5, pad=2.5, fontweight="bold" if cols[j] == F1 else "normal")
+                ax.set_title(cols[j], fontsize=7.5, pad=2.5, fontweight="bold" if cols[j] == "BBFM (ours)" else "normal")
             if 1 <= j <= len(labels) + 1:
                 m = (selection[tag]["metrics"][labels[j - 1]] if j <= len(labels)
                      else reference[selection[tag]["subject"]])
@@ -223,7 +230,7 @@ def render(path):
             if sg is not None and not sg.any() and gt.any():
                 inset_right, inset_top = rx <= 0.5, ry <= 0.5
                 dx = 0.03 if (inset_right or inset_top) else 0.97
-                ax.text(dx, 0.03, "$S_{\\mathrm{eval}}$:\nno detection", transform=ax.transAxes,
+                ax.text(dx, 0.03, "$\\mathcal{S}$:\nno detection", transform=ax.transAxes,
                         ha="left" if dx < 0.5 else "right", va="bottom",
                         fontsize=5.2, color=style.SEG_COLOR, linespacing=1.05,
                         bbox=dict(boxstyle="square,pad=0.15", fc="black", ec="none", alpha=0.65))
@@ -251,7 +258,7 @@ def render(path):
                         rotation=90)
         row += 3
     handles = [Line2D([], [], color=style.GT_COLOR, lw=1.0, label="ground-truth tumor"),
-               Line2D([], [], color=style.SEG_COLOR, lw=1.0, label="$S_{\\mathrm{eval}}$ segmentation of the image"),
+               Line2D([], [], color=style.SEG_COLOR, lw=1.0, label="reference segmenter $\\mathcal{S}$"),
                Line2D([], [], color=style.INK, lw=0.7, ls=(0, (2, 1.5)), label="magnified region (inset)")]
     fig.legend(handles=handles, loc="lower center", ncol=3, bbox_to_anchor=(0.52, -0.005), handlelength=1.6,
                columnspacing=1.6, fontsize=7)

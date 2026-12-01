@@ -1,22 +1,22 @@
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}lcccccccccccc@{}}
 \toprule
-& & & \multicolumn{4}{c}{Image quality} & \multicolumn{6}{c}{Lesion level ($\Seval$)} \\
+& & & \multicolumn{4}{c}{Image Fidelity \& Perceptual Quality} & \multicolumn{6}{c}{Lesion-Level Fidelity ($\Seval$)} \\
 \cmidrule(lr){4-7}\cmidrule(l){8-13}
-Method & Steps & NFE & PSNR\,(dB)\,$\uparrow$ & SSIM\,$\uparrow$ & MAE\,$\downarrow$ & LPIPS\,$\downarrow$ & Dice\,$\uparrow$ & HD95\,$\downarrow$ & FP vol.\,($10^3$)\,$\downarrow$ & Inv.\,$\downarrow$ & Miss\,$\downarrow$ & Missed\,$\downarrow$ \\
+Method & Iter. & NFE & PSNR\,(dB)\,$\uparrow$ & SSIM\,$\uparrow$ & MAE\,$\downarrow$ & LPIPS\,$\downarrow$ & Dice\,$\uparrow$ & HD95\,$\downarrow$ & FP vol.\,($10^3$)\,$\downarrow$ & Inv.\,$\downarrow$ & Miss\,$\downarrow$ & Missed\,$\downarrow$ \\
 \midrule
-\multicolumn{13}{@{}l}{\emph{Reference points}} \\
-\quad Identity (T2 as FLAIR) & -- & 0 & 11.90{\scriptsize$\,\pm\,$2.41} & 0.250 & 0.218 & 0.165{\scriptsize$\,\pm\,$0.025} & 0.457{\scriptsize$\,\pm\,$0.332} & 39.7 & 31.23 & 5.93 & 0.531 & 0.43 \\
+\multicolumn{13}{@{}l}{\emph{Pipeline reference anchors}} \\
+\quad Identity (source T2) & -- & 0 & 11.90{\scriptsize$\,\pm\,$2.41} & 0.250 & 0.218 & 0.165{\scriptsize$\,\pm\,$0.025} & 0.457{\scriptsize$\,\pm\,$0.332} & 39.7 & 31.23 & 5.93 & 0.531 & 0.43 \\
 \quad Real FLAIR & -- & -- & -- & -- & -- & -- & 0.838{\scriptsize$\,\pm\,$0.135} & 12.7 & 1.09 & 1.40 & 0.168 & 0.30 \\
 \midrule
 \multicolumn{13}{@{}l}{\emph{Primary comparison at convergence (bold: best, underlined: second best)}} \\
-\quad UNet-$\ell_1$ & 50k & 1 & \textbf{19.40{\scriptsize$\,\pm\,$2.77}} & \textbf{0.695} & \textbf{0.092} & 0.103{\scriptsize$\,\pm\,$0.029} & 0.825{\scriptsize$\,\pm\,$0.116} & 12.9 & 1.26 & \textbf{1.07} & \underline{0.205} & 0.30 \\
+\quad U-Net ($\ell_1$) & 50k & 1 & \textbf{19.40{\scriptsize$\,\pm\,$2.77}} & \textbf{0.695} & \textbf{0.092} & 0.103{\scriptsize$\,\pm\,$0.029} & 0.825{\scriptsize$\,\pm\,$0.116} & 12.9 & 1.26 & \textbf{1.07} & \underline{0.205} & 0.30 \\
 \quad pix2pix~\cite{isola2017pix2pix} & 50k & 1 & 17.66{\scriptsize$\,\pm\,$2.35} & 0.552 & 0.109 & 0.121{\scriptsize$\,\pm\,$0.022} & 0.781{\scriptsize$\,\pm\,$0.166} & 15.8 & 1.30 & 1.57 & 0.251 & 0.33 \\
 \quad SelfRDB~\cite{arslan2025selfrdb}$^{\ast}$ & 50k & 20 & 17.27{\scriptsize$\,\pm\,$2.43} & 0.601 & 0.115 & 0.118{\scriptsize$\,\pm\,$0.028} & 0.782{\scriptsize$\,\pm\,$0.132} & 17.4 & 3.20 & 4.70 & 0.236 & \underline{0.27} \\
-\quad F0 (noise-start) & 50k & 50 & 19.06{\scriptsize$\,\pm\,$2.83} & 0.627 & \underline{0.096} & \textbf{0.074{\scriptsize$\,\pm\,$0.017}} & \underline{0.828{\scriptsize$\,\pm\,$0.108}} & \textbf{11.5} & \textbf{0.91} & \underline{1.13} & 0.211 & 0.33 \\
-\quad F1 (bridge, ours) & 80k & 50 & \underline{19.13{\scriptsize$\,\pm\,$3.14}} & \underline{0.661} & 0.098 & \underline{0.076{\scriptsize$\,\pm\,$0.019}} & \textbf{0.829{\scriptsize$\,\pm\,$0.115}} & \underline{12.3} & \underline{1.13} & 1.60 & \textbf{0.202} & \textbf{0.23} \\
+\quad CFM-Noise & 50k & 50 & 19.06{\scriptsize$\,\pm\,$2.83} & 0.627 & \underline{0.096} & \textbf{0.074{\scriptsize$\,\pm\,$0.017}} & \underline{0.828{\scriptsize$\,\pm\,$0.108}} & \textbf{11.5} & \textbf{0.91} & \underline{1.13} & 0.211 & 0.33 \\
+\quad BBFM (ours) & 80k & 50 & \underline{19.13{\scriptsize$\,\pm\,$3.14}} & \underline{0.661} & 0.098 & \underline{0.076{\scriptsize$\,\pm\,$0.019}} & \textbf{0.829{\scriptsize$\,\pm\,$0.115}} & \underline{12.3} & \underline{1.13} & 1.60 & \textbf{0.202} & \textbf{0.23} \\
 \midrule
-\multicolumn{13}{@{}l}{\emph{Equal-update control (under-converged bridge)}} \\
-\quad F1 (bridge, ours) & 50k & 50 & 18.94{\scriptsize$\,\pm\,$2.98} & 0.654 & 0.098 & 0.082{\scriptsize$\,\pm\,$0.019} & 0.819{\scriptsize$\,\pm\,$0.132} & 12.8 & 1.23 & 1.83 & 0.214 & 0.23 \\
+\multicolumn{13}{@{}l}{\emph{Equal-iteration reference (under-converged bridge)}} \\
+\quad BBFM-50k (ours) & 50k & 50 & 18.94{\scriptsize$\,\pm\,$2.98} & 0.654 & 0.098 & 0.082{\scriptsize$\,\pm\,$0.019} & 0.819{\scriptsize$\,\pm\,$0.132} & 12.8 & 1.23 & 1.83 & 0.214 & 0.23 \\
 \bottomrule
 \end{tabular}}
