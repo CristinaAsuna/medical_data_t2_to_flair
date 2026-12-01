@@ -13,7 +13,7 @@
 
 ## 当前唯一问题
 
-评测器加固（4382919）已验收，待用户核对。A、C 通过；B 的 σ=2 未达标（漏检率差 −0.0361，编造病灶 +1.333/例）。按 D-008 保留旧 S_eval，论文披露模糊偏差，转向人工盲评。见 experiments/2026-11-30-robust-evaluator/CARD.md。
+非专家盲评：桥（F1）是否比噪声起点（F0）更被偏好，生成模型比 UNet-L1 清晰多少，人眼看到的缺失和多出是否与 S_eval 一致？→ 卡片：experiments/2026-11-30-reader-study/CARD.md（queued；试用页 scratch/reader_study/pilot.html 待用户试用）。评测器加固（4382919）已核对数字：A、C 通过，B 的 σ=2 未达标，按 D-008 保留旧 S_eval。
 
 ## 排队（最多 5 项）
 

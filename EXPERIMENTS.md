@@ -19,3 +19,4 @@
 | 2026-11-29-sharpness-matched | analysis | F1、F0 输出模糊到 UNet-L1 同例清晰度后，UNet-L1 的漏检率和假阳性体积是否仍非劣 | 全部非劣则主线 1 成立、unet-start-bridge 加病灶终点开跑；否则主线 1 降级、先重训抗模糊 S_eval | done | 仅相对 F1 的漏检率通过非劣效（1/4），待核对（4381519） | [卡片](experiments/2026-11-29-sharpness-matched/CARD.md) |
 | 2026-11-30-f1-100k | ablation | 同配置 F1 从 80k 续到 100k 能否提高 main_val 配对 PSNR | 配对 CI 下界 >0 则保留 100k 长预算结果，否则停在 80k | done | 4381890，PSNR −0.011 dB，保留 80k | [卡片](experiments/2026-11-30-f1-100k/CARD.md) |
 | 2026-11-30-robust-evaluator | ablation | 加画质扰动增强的 S_eval_robust 能否准确、不受画质影响且认出病灶增减；重评后病灶比较是否改变 | 全部通过则按 D-008 作主评测器并重评所有方法；否则保留旧 S_eval，写明偏差 | done | 4382919：A、C过，σ=2未过，保留旧评测器 | [卡片](experiments/2026-11-30-robust-evaluator/CARD.md) |
+| 2026-11-30-reader-study | analysis | 非专家盲评：F1 对 F0 的偏好率，生成模型对 UNet-L1 的清晰度差，人工缺失/多出与 S_eval 的一致性 | 偏好率 CI 下界 >0.5 则论文写桥被偏好；否则删去"桥更好看"的说法 | queued | 试用页已生成，待正式导出 | [卡片](experiments/2026-11-30-reader-study/CARD.md) |
