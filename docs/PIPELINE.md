@@ -48,7 +48,7 @@ export TORCH_EXTENSIONS_DIR="${TMPDIR:-/tmp}/t2flair-selfrdb-extensions"
 
 ## 路线 A · 固定权重复评
 
-从 [GitHub Releases](https://github.com/CristinaAsuna/medical_data_t2_to_flair/releases) 下载 `reproduction-v1` 的七个 `.pt` 资产和 `SHA256SUMS` 到同一个目录。Release 说明给出每份权重的训练步数、字节数和来源。安装脚本校验 SHA-256，再将权重放到新建的运行根目录，不需要训练日志。
+固定权重暂未公开。若已持有对应的七份 `.pt` 权重和 `SHA256SUMS`，将它们放在同一目录，再用以下命令安装和复评。安装脚本校验 SHA-256，再将权重放到新建的运行根目录。如果需要自行生成权重，请从[路线 B](#路线-b--从头训练)开始。
 
 ```bash
 bash tools/install-weights.sh /path/to/downloads
