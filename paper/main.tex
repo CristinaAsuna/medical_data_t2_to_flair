@@ -1,9 +1,9 @@
-% Report v2 for the T2->FLAIR course project (IEEE TMI style).
+% Report v3 for the T2->FLAIR course project (IEEE TMI style).
 % Build: tectonic -o paper/build paper/main.tex   (sources: paper/, figures and tables: paper/figures/make_figures.py)
 % Every number must trace to experiments/<id>/result.json, the preprocessing manifest, paper/data/*.json,
 % or a verified literature source (see paper/data/literature.json).
-% Status: F1, F0, UNet-L1, pix2pix, SelfRDB, F1 sigma=0 sampling and alignment v1 evaluated on main_val;
-% centred alignment (H2) running; UNet-start bridge queued; main_test frozen.
+% Status: five generators, F1 sigma=0, alignment v1, F1@100k, evaluator known-answer tests, S_eval_robust and the
+% evaluator sensitivity analysis on main_val; centred alignment stopped; lesion weight, UNet-start bridge, reader study queued.
 \documentclass[journal]{IEEEtran}
 \usepackage{iftex}
 \ifXeTeX\usepackage{fontspec}\setmainfont{texgyretermes}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]\else\usepackage[T1]{fontenc}\usepackage{newtxtext}\fi
@@ -28,10 +28,10 @@
 \title{Lesion-Aware Bridge Flow Matching for T2-to-FLAIR Synthesis: Measuring and Suppressing Lesion-Level Hallucination}
 
 \author{Course project team, ShanghaiTech University (Medical Big Data and AI)%
-\thanks{\textbf{Report v2 (29 Nov 2026).} F1 (trunk), the F0 control, UNet-$\ell_1$, pix2pix and a retrained SelfRDB have been
-trained and evaluated with fully trained segmenters on the 30-subject validation set, together with a deterministic-sampling
-diagnostic of F1 and a first, defective version of the lesion-aware alignment. The corrected alignment (H2) is running and the
-lesion-weighted loss is queued (``pending''). No result on the held-out test set has been computed; all numbers below are validation results.}}
+\thanks{\textbf{Report v3 (30 Nov 2026).} F1 (trunk), the F0 control, UNet-$\ell_1$, pix2pix and a retrained SelfRDB have been
+trained and evaluated on the 30-subject validation set, together with known-answer tests of the lesion evaluator, a
+perturbation-robust evaluator and the sensitivity of all lesion comparisons to the choice of evaluator. The lesion-weighted
+loss (H2) and a blinded reader study are queued (``pending''). No result on the held-out test set has been computed; all numbers below are validation results.}}
 
 \maketitle
 
@@ -45,10 +45,12 @@ synthetic FLAIR with an independent segmenter, places every method relative to t
 a Brownian-bridge flow matching model that starts at the source T2 slice (F1), the same network started from noise (F0),
 $\ell_1$ regression, pix2pix and a retrained SelfRDB, all with 50k updates. F1 reaches 19.13~dB brain-mask PSNR (identity: 11.90~dB) and a lesion Dice of 0.829, close to the 0.838 that the
 evaluator reaches on real FLAIR. Image-level metrics rank the methods inconsistently: regression has the highest PSNR, the
-flow models the lowest LPIPS. Our pre-registered hypothesis that starting from T2 rather than noise reduces invented lesions
+flow models the lowest LPIPS. Known-answer tests show that the evaluator responds to erased and inserted lesions but reports
+fewer misses and more invented lesions on blurred images; this bias favours smooth outputs, and among closely matched methods
+three of fifteen lesion comparisons change significance when it is reduced, while none changes direction. Our pre-registered hypothesis that starting from T2 rather than noise reduces invented lesions
 is not supported: F1 has a larger false-positive volume than F0 ($+316$ voxels, 95\% CI $[-331, 1080]$) at non-inferior PSNR. SelfRDB, retrained on the same subjects
-under a 50k-update budget, has a lower lesion Dice than F1 ($-0.038$, CI $[-0.064, -0.009]$) and 2.6 times its false-positive volume. Sampling F1 deterministically does not help: it triples the false-positive volume.
-A first lesion-aware representation alignment to a frozen segmenter was ineffective because of an implementation defect; the corrected version is under evaluation.
+under a 50k-update budget, has a lower lesion Dice than F1 ($-0.038$, CI $[-0.064, -0.009]$) and 2.6 times its false-positive volume,
+a difference that holds under both evaluators.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -81,12 +83,14 @@ This work makes the following contributions, of which the first is the main one.
 \item A \textbf{lesion-level hallucination protocol}: an independent segmenter $\Seval$ scores synthetic FLAIR against the
 ground-truth tumor mask (Dice, HD95, false-positive volume away from the tumor, invented and missed lesion counts, miss rate, small-lesion recall, false alarms
 on tumor-free slices), with two reference points on the same pipeline (the T2 input itself and real FLAIR), per-subject
-paired statistics with pre-registered primary endpoints, and a frozen 100-subject test set.
+paired statistics with pre-registered primary endpoints, and a frozen 100-subject test set. The protocol \emph{tests its own
+evaluator}: known-answer perturbations of real FLAIR check that lesion changes are detected and image-quality changes are not,
+and every lesion comparison is repeated with a perturbation-robust evaluator.
 \item \textbf{A controlled measurement of five generators} under this protocol with equal data and update budget: regression, a conditional GAN, a
 retrained diffusion bridge (SelfRDB), and bridge flow matching started from T2 (F1) or from noise (F0). The F1/F0 pair tests
 hypothesis H1 (starting from the source reduces invented lesions at equal image quality); H1 is \emph{not} supported, and we report this as a negative result.
-\item \textbf{Lesion-aware training} (in progress): representation alignment of F1's features to a frozen tumor segmenter
-and, as a fallback, a lesion-weighted loss, testing H2: lesion-aware signals reduce missed lesions without increasing false positives.
+\item \textbf{Lesion-aware training} (in progress), testing H2: lesion-aware signals reduce missed lesions without increasing
+false positives. Representation alignment to a frozen segmenter was abandoned (Section~\ref{sec:ablation}); a lesion-weighted loss is queued.
 \end{itemize}
 
 % ---------------------------------------------------------------------------------------------
@@ -275,10 +279,17 @@ contrast. Components use 26-connectivity. Small GT components in glioma are most
 the brain mask after mapping $[-1,1]\to[0,1]$, and LPIPS~\cite{zhang2018lpips} (AlexNet) on the full slice.
 
 \emph{Validity of the evaluator.} $\Seval$ is trained on real FLAIR and applied to synthetic images, so part of a Dice gap
-can be a domain shift of the evaluator rather than a lesion error. Applied to T2, $\Seval$ is far out of distribution, so
-identity Dice measures the segmenter's response to T2 hyperintensities rather than lesion fidelity. Before interpreting
-Dice differences between generators we will (i) apply $\Seval$ to real FLAIR degraded by blur and noise matched to each
-generator's image error, and (ii) report the per-subject correlation between image error and Dice change.
+can be a response of the evaluator to image quality rather than a lesion error; applied to T2, it is far out of distribution
+and identity Dice measures its response to T2 hyperintensities. We therefore test the evaluator with \emph{known answers}: on
+real FLAIR we erase the smallest lesion of at least 50 voxels (inpainting with surrounding tissue texture), insert a ball of
+radius 6 voxels cut from the core of another subject's largest lesion at least 10 voxels away from the tumor, or change only image quality (in-plane Gaussian blur
+$\sigma\in\{1,2\}$ pixels, Gaussian noise s.d.\ $\{0.05,0.10\}$). A valid evaluator must detect the first two (95\% CI of
+the change in missed or invented lesions above zero) and ignore the others (miss rate change $<0.02$, invented lesions change
+$<0.5$ per subject). Because $\Seval$ fails the image-quality part (Section~\ref{sec:validity}), we also train
+$\Seval^{\mathrm{rob}}$: the same SegResNet with a different seed, trained on the same real FLAIR with random blur
+($\sigma\sim\mathcal U(0,2)$), noise, gamma, intensity scaling and down-sampling. A rule fixed before training made
+$\Seval^{\mathrm{rob}}$ the primary evaluator only if it passed all checks; it did not, so $\Seval$ stays primary and
+$\Seval^{\mathrm{rob}}$ is reported as a sensitivity analysis.
 
 \subsection{Implementation}
 \label{sec:impl}
@@ -302,9 +313,10 @@ wall-clock time, not at convergence.
 
 % ---------------------------------------------------------------------------------------------
 \section{Experiments}
-The experiments answer three questions in turn: how F1 compares with regression, adversarial and diffusion-bridge synthesis
-under one protocol (Section~\ref{sec:compare}); what the synthetic images and their failures look like
-(Section~\ref{sec:qual}); and which design choices of F1 change the lesion-level errors (Section~\ref{sec:ablation}).
+The experiments answer four questions in turn: how F1 compares with regression, adversarial and diffusion-bridge synthesis
+under one protocol (Section~\ref{sec:compare}); how far the lesion evaluator behind that comparison can be trusted
+(Section~\ref{sec:validity}); what the synthetic images and their failures look like (Section~\ref{sec:qual}); and which
+design choices of F1 change the lesion-level errors (Section~\ref{sec:ablation}).
 
 \subsection{Experimental setup}
 \label{sec:setup}
@@ -367,14 +379,16 @@ Table~\ref{tab:ours} gives absolute results and Table~\ref{tab:paired} the paire
 \emph{F1 is close to the evaluator's ceiling on real images.} F1 trained to 80k steps reaches 19.13~dB, 7.23~dB above
 identity, and a lesion Dice of 0.829 against 0.838 for the same evaluator on real FLAIR; its false-positive volume (1.13k
 voxels), miss rate and empty-slice false-alarm rate (1.9\% vs.\ 1.3\% of the 1161 tumor-free slices) are close to those of real FLAIR. The criterion fixed before training
-($\geq3$~dB over identity, real-FLAIR Dice $\geq0.80$) is met.
+($\geq3$~dB over identity, real-FLAIR Dice $\geq0.80$) is met. Training further to 100k updates does not change PSNR
+($-0.011$~dB, CI $[-0.080, 0.054]$), so 80k is kept as the long-budget reference.
 
 \emph{Image metrics rank the methods differently.} UNet-$\ell_1$ has the highest PSNR and SSIM: F1@50k is $0.46$~dB lower
 (CI $[-0.81,-0.08]$) and therefore not non-inferior to regression in PSNR. F1 has a clearly lower LPIPS ($-0.021$), and the
 paired differences of F1@50k to regression in Dice, false-positive volume, invented lesions and miss rate all have confidence
 intervals that include zero. Choosing a winner by PSNR, by LPIPS or by lesion Dice would give different answers; this is
 the ambiguity that the lesion-level protocol is designed to expose. We therefore do not claim a lesion-level advantage of F1
-over regression on this validation set.
+over regression on this validation set; Section~\ref{sec:validity} shows that the tie itself is partly an effect of the
+evaluator's preference for smooth images.
 
 \emph{Adversarial training costs lesion overlap, not invented lesions.} pix2pix invents 1.57 lesions per subject, against
 1.07 for UNet-$\ell_1$ ($+0.50$, CI $[-0.20, 1.23]$, Holm $p=0.38$) and 1.83 for F1@50k (Holm $p=0.95$), so its pre-registered
@@ -402,6 +416,64 @@ of false positives, 5.9 invented lesions per subject and alarms on 24.5\% of the
 and empty-slice alarms expose such a generator, which is why they are part of the protocol. The identity PSNR of
 \input{tables/identity_psnr_inline}~dB also shows how strict brain-mask PSNR on per-volume normalized intensities is; it is not
 comparable with the 19--31~dB of Table~\ref{tab:lit}.
+
+% ---------------------------------------------------------------------------------------------
+\subsection{How far can the lesion evaluator be trusted?}
+\label{sec:validity}
+\begin{table}[t]
+\centering
+\caption{Known-answer test of the lesion evaluators on main\_val real FLAIR: change caused by each perturbation, paired over
+30 subjects (mean; 95\% bootstrap CI for $\Seval^{\mathrm{rob}}$ on lesion changes). \textbf{Bold}: outside the tolerance
+fixed before testing ($|\Delta\text{miss}|<0.02$, $|\Delta\text{invented}|<0.5$).}
+\label{tab:known}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\input{tables/known_answer}
+\end{table}
+
+\begin{table*}[t]
+\centering
+\caption{Lesion comparisons under the two evaluators on main\_val (A $-$ B, mean over 30 subjects and 95\% bootstrap CI;
+$^{\ast}$CI excludes zero). Generators at 50k updates. $\Seval$ is the primary evaluator; $\Seval^{\mathrm{rob}}$ is trained
+with image-quality augmentation.}
+\label{tab:evaluator}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\input{tables/evaluator}
+\end{table*}
+
+The comparison above rests on one segmenter, so we test it with perturbations whose effect is known (Table~\ref{tab:known}).
+
+\emph{$\Seval$ detects lesion changes but rewards blur.} Erasing one lesion from real FLAIR raises the number of missed
+lesions by 0.70 per subject and inserting one raises invented lesions by 0.23, so $\Seval$ responds to lesion changes in the
+right direction (confidence intervals were computed for $\Seval^{\mathrm{rob}}$ only). Image quality
+alone, however, moves the lesion metrics: blurring real FLAIR with $\sigma=2$ pixels lowers the miss rate by 0.080 and adds 4.2
+invented lesions per subject, and even $\sigma=1$ exceeds the tolerance. Noise has no such effect. A smoother image therefore
+looks \emph{better} on miss rate and worse on invented lesions to $\Seval$, which matters because UNet-$\ell_1$ produces the
+smoothest outputs.
+
+\emph{With equal sharpness, regression's lesion parity cannot be shown.} To test whether this bias explains the tie between
+UNet-$\ell_1$ and the flow models, we blurred each F1 and F0 output, per subject, until its mean in-plane gradient magnitude in
+the brain matched that of the UNet-$\ell_1$ output for the same subject (median $\sigma$: 0.52 pixels for F1, 0.61 for F0;
+30/30 subjects matched). With sharpness equalized, UNet-$\ell_1$ is non-inferior to F1 in miss rate (difference $-0.002$,
+one-sided bound $+0.015<0.02$), but non-inferiority fails for its false-positive volume against F1 (bound $+496$ voxels
+against a margin of $+137$) and for both endpoints against F0 (miss rate bound $+0.025$; false-positive bound $+410$ against
+$+107$). One of four pre-registered checks passes, so the apparent lesion-level equivalence of regression and the flow models
+cannot be separated from the evaluator's preference for blur.
+
+\emph{A more robust evaluator reduces, but does not remove, the bias.} $\Seval^{\mathrm{rob}}$ is more accurate on real
+FLAIR (Dice 0.859 vs.\ 0.838), passes the $\sigma=1$ and noise checks and detects erased ($+0.73$, CI $[0.57, 0.87]$) and
+inserted lesions ($+0.53$, CI $[0.33, 0.73]$), but $\sigma=2$ blur still lowers its miss rate by 0.036 and adds 1.3 invented
+lesions. By the rule fixed before training it does not replace $\Seval$; we report both.
+
+\emph{Which conclusions depend on the evaluator.} Table~\ref{tab:evaluator} repeats the five key comparisons with both
+evaluators. No difference changes sign with a confidence interval excluding zero, but 3 of 15 change significance, which
+meets our pre-registered threshold for calling the lesion comparisons evaluator-dependent. The dependence is confined to
+closely matched methods: the false-positive excess of F0 over UNet-$\ell_1$ is no longer significant, and the small
+miss-rate advantage of UNet-$\ell_1$ over F1 under $\Seval$ ($-0.009$) vanishes under $\Seval^{\mathrm{rob}}$ ($+0.000$).
+The advantages of F1 over pix2pix and SelfRDB grow: Dice by $+0.045$ and $+0.055$, and the miss rate becomes significantly lower
+($-0.050$ and $-0.048$). Lesion conclusions between F1, F0 and UNet-$\ell_1$ should therefore be read as ``not distinguishable
+under either evaluator'', while the gaps to pix2pix and SelfRDB are robust to the choice of evaluator.
 
 % ---------------------------------------------------------------------------------------------
 \subsection{Qualitative results and failure cases}
@@ -484,14 +556,16 @@ brightens the output, trading missed lesions for invented ones. A bridge trained
 rate by $-0.0024$ (CI $[-0.019, 0.012]$, $p=0.53$ after Holm correction with H1) and failed false-positive non-inferiority
 (one-sided bound $+292$ voxels against a margin of $+123$), although the mean false-positive volume was lower. Both criteria are
 missed. Because the alignment loss fell near zero within 2.5k steps, this run tests a defective implementation and says
-nothing about alignment with an informative teacher; the centred version and the lesion-weighted loss are pending.
+nothing about alignment with an informative teacher. The run with the centred teacher (row d) was stopped at 38.6k of 50k
+updates and not evaluated, and the alignment route was abandoned; H2 will be tested with the lesion-weighted loss (row e).
 
 \emph{Regression and flow errors are complementary.} A last analysis, on cached predictions only, asks whether F0 moves the
 regression output $U$ (UNet-$\ell_1$) towards the truth $Y$: per subject we compute $\mathrm{mean}[(Y-U)(F-U)]$, which is positive
 when the step from $U$ to the F0 output $F$ reduces squared error to first order. It is positive in 26/30 subjects over the
 brain (mean $+0.0073$, CI $[0.0035, 0.0111]$) and in 27/30 inside the tumor ($+0.0131$, CI $[0.0060, 0.0208]$), meeting
 the pre-registered threshold. This measures a local direction only, not the metrics of any model; it motivates a bridge that
-starts from the frozen regression output, which is queued together with a one-step correction of equal budget.
+starts from the frozen regression output, tested against a one-step correction of equal budget. Both are deferred until the
+evaluator's blur bias is resolved, because their lesion endpoints would compare outputs of different sharpness.
 
 % ---------------------------------------------------------------------------------------------
 \section{Conclusion}
@@ -500,31 +574,36 @@ synthetic FLAIR for invented and lost tumor structure, against identity and real
 paired statistics and pre-registered endpoints. Applied to five generators trained on the same 300 subjects, the protocol shows
 that a bridge flow matching model started from T2 comes within 0.01 Dice of the evaluator's result on real FLAIR, that
 image-level metrics rank regression and flow models in opposite orders while their lesion errors are statistically
-indistinguishable, and that a retrained diffusion bridge at equal budget invents more lesions. It also overturned our own
+indistinguishable, and that a retrained diffusion bridge at equal budget invents more lesions. Testing the evaluator with known
+answers turned out to be essential: it responds to erased and inserted lesions but rewards blur, which is enough to make
+regression look as good as the flow models; a perturbation-robust evaluator leaves the large gaps intact and changes the
+significance of three of fifteen close comparisons. It also overturned our own
 design hypothesis: starting from T2 instead of noise does not reduce invented lesions, and neither does deterministic sampling. Failure cases show that the dominant invented structure, incomplete suppression of fluid outside the ventricles, is shared by all generators, and that a low lesion score can come from the evaluator missing a tumor even on real FLAIR, in which case generators that render it slightly brighter than it is score a higher Dice than faithful ones.
 
 \emph{Limitations.} All results are on 30 validation subjects with one training and one sampling seed; the test set has not
 been used. Only glioma data are used, the model is 2D with a 2.5D condition, and the evaluator is itself a segmenter trained on
-real FLAIR, so part of a Dice gap may be evaluator domain shift; the degraded-FLAIR check of Section~\ref{sec:eval} is still
-open. SelfRDB is compared at equal updates, not at convergence. The next steps are the centred alignment and the lesion-weighted
-loss (H2), the regression-start bridge, the evaluator validity check, and a single evaluation on \texttt{main\_test}.
+real FLAIR, whose bias towards blurred images we could reduce but not remove. SelfRDB is compared at equal updates, not at
+convergence. The next steps are the lesion-weighted loss (H2), a blinded reader study of realism and visible lesion errors to
+complement the segmenter, and a single evaluation on \texttt{main\_test} with both evaluators.
 
 \appendix[Self-review (to resolve before submission)]
 Status: pass, needs revision (rev.) or needs new experiment (exp.).
 \begin{enumerate}
 \item \emph{Contribution.} What is new? The protocol (error types, two reference points, paired tests) and a negative
 controlled result on the start point. Is there a method contribution? Not yet; it depends on H2 or the regression-start
-bridge (exp.). Is the protocol more than MPFlow-style Dice? Yes in error types and references; evaluator validity is
-unchecked (exp.).
+bridge (exp.). Is the protocol more than MPFlow-style Dice? Yes: error types, two references, and a known-answer test of
+the evaluator that exposed a blur bias (pass).
 \item \emph{Writing clarity.} Can the method be reproduced? Losses, samplers, budgets and baselines are specified; the
 qualitative selection rule is fixed in code (pass). Terminology: F1@50k vs.\ trunk (80k) is used consistently (pass).
 \item \emph{Experimental strength.} F1 does not beat regression in PSNR and is not better in lesion metrics; it beats pix2pix
 and a budget-matched SelfRDB. Gains over the strongest baseline are absent, which the text states (rev.\ of claims done). Failure cases are shown for all methods on subjects chosen by a fixed rule (pass).
 \item \emph{Evaluation completeness.} One dataset, 30 validation subjects, one seed; test set unused (exp.). Converged SelfRDB
 and published methods without code are missing (scope). Ablation of $\sigma$ in training is missing (exp., deprioritized).
+Lesion conclusions rest on a segmenter; a human reader study is queued (exp.).
 \item \emph{Method design soundness.} Re-running H2 after a defective first version could look like forking paths; the
 defect is visible in the training loss, both versions are reported and Holm-corrected together (pass). The segmenter used in
-training and the evaluator share training data (rev.: report their agreement).
+training and the evaluator share training data (rev.: report their agreement). Is the choice of primary evaluator
+outcome-driven? The adoption rule for $\Seval^{\mathrm{rob}}$ was fixed before it was trained, and both are reported (pass).
 \end{enumerate}
 
 \bibliographystyle{IEEEtran}

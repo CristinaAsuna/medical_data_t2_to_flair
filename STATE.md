@@ -32,7 +32,7 @@
 - 误差互补分析（4374018）结案：病灶 27/30 例正向、全脑 +0.00727，达到门槛。冻结 UNet-L1 两分支 CPU 验证通过（4374035）；共享初稿（4374040）train 2724adace63d（300 例）、val f76c92d8003b（30 例），val/train MSE 全脑 7.87×、病灶 12.06×（scratch/eval/unet-start-anchor-50k-diagnostic.json）。
 - 清晰度匹配（4381519）三组各 30/30 例有效，病灶非劣效四项仅通过一项。卡片 `experiments/2026-11-29-sharpness-matched/CARD.md` 已填，待用户核对；按卡片暂缓 unet-start-bridge。
 - F1@100k（4381890）已结案，SwanLab 已核对。PSNR 相对 80k −0.011 dB（95% CI [−0.080, +0.054]），保留 80k 长预算参考，见 `experiments/2026-11-30-f1-100k/CARD.md`。
-- 论文实验章节已重排为设置→系统对比→可视化与失败案例→消融，并加结论与五维自审（按 third_party/research-paper-writing）；可视化图由 cluster 作业 4379170 从缓存渲染。
+- 论文 v3（paper/main.tex）：加"评测器可信度"小节（已知答案测试、清晰度匹配、S_eval_robust、15 格敏感性），F1@100k、修正版 H2 停止已写入；病灶加权与盲评标为待做。
 
 ## 搁置的想法
 

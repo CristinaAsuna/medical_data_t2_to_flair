@@ -25,14 +25,17 @@ FIG, TAB, DATA = PAPER / "figures", PAPER / "tables", PAPER / "data"
 EXPS = {"f1_80k": "2026-11-24-trunk-bridge-fm", "unet_l1": "2026-11-26-baseline-unet-l1", "pix2pix": "2026-11-26-baseline-pix2pix",
         "selfrdb": "2026-11-27-baseline-selfrdb", "f0": "2026-11-28-f0-noise-start",
         "f1_sig0": "2026-11-28-f1-sigma0-ode", "repa_v1": "2026-11-28-h2-strain-repa"}
+VALIDITY = {"robust": "2026-11-30-robust-evaluator", "sensitivity": "2026-11-30-evaluator-sensitivity",
+            "sharpness": "2026-11-29-sharpness-matched", "f1_100k": "2026-11-30-f1-100k"}
 
 
 def load_results():
     """Model metrics on main_val from each experiment's result.json (F1@50k from the trunk's step50k evaluation)."""
     res = {key: json.loads((ROOT / "experiments" / exp / "result.json").read_text()) for key, exp in EXPS.items()}
     res["f1_50k"] = json.loads((DATA / "f1_step50k_main_val.json").read_text())
+    res.update({key: json.loads((ROOT / "experiments" / exp / "result.json").read_text()) for key, exp in VALIDITY.items()})
     for key, d in res.items():
-        assert d["eval_set"] == "main_val" and d["checkpoints"]["s_eval"] == "last", key
+        assert d["eval_set"] == "main_val", key
     return res
 
 
@@ -106,7 +109,7 @@ BASELINE_PAIRS = [("unet_l1", "f1_50k_vs_unet_l1", -1, "UNet-$\\ell_1$"), ("pix2
 ABLATIONS = [("f0", "f1_50k_vs_f0", -1, "Start point: T2 $\\rightarrow$ noise (F0)", "H1"),
              ("f1_sig0", "f1_sig0_vs_f1_sde", 1, "Sampler: $\\sigma{=}0.5\\rightarrow0$, no retraining", "--"),
              ("repa_v1", "repa_vs_f1_50k", 1, "+ $\\Strain$ alignment, v1$^{*}$", "H2"),
-             (None, None, None, "+ $\\Strain$ alignment, centred", "H2"),
+             ("stopped", None, None, "+ $\\Strain$ alignment, centred", "H2"),
              (None, None, None, "+ lesion-weighted loss ($\\alpha{=}5$)", "H2")]
 
 
@@ -138,13 +141,64 @@ def ablation_table(res):
              "F1 & -- & -- & " + " & ".join(num(ref[m]["mean"] * s, absfmt[m]) for m, _, _, s in PAIR) + " \\\\", "\\midrule"]
     for i, (key, name, sign, label, test) in enumerate(ABLATIONS):
         variant = "(%s)" % "abcde"[i]
-        if key is None:
-            lines.append("%s & %s & %s & " % (variant, label, test) + " & ".join(["\\pend"] * len(PAIR)) + " \\\\")
+        if key in (None, "stopped"):
+            filler = ("\\multicolumn{%d}{c}{\\textcolor{gray}{stopped at 38.6k of 50k updates; not evaluated}}" % len(PAIR)
+                      if key == "stopped" else " & ".join(["\\pend"] * len(PAIR)))
+            lines.append("%s & %s & %s & " % (variant, label, test) + filler + " \\\\")
             continue
         c = res[key]["comparisons"][name]
         lines.append("%s & %s & %s & " % (variant, label, test) + " & ".join(diff_cell(c, m, sign, f, s) for m, _, f, s in PAIR) + " \\\\")
     lines += ["\\bottomrule", "\\end{tabular}"]
     (TAB / "ablation.tex").write_text("\n".join(lines) + "\n")
+
+
+# --------------------------------------------------------------------------------------------- Tables: evaluator validity
+def known_answer_table(res):
+    """Known-answer test of S_eval and S_eval-robust on perturbed real FLAIR (paired over 30 subjects)."""
+    v = res["robust"]["robustness_validation"]
+    lim = v["B_limits"]
+    flag = lambda x, limit, fmt: ("\\textbf{%s}" if abs(x) >= limit else "%s") % signed(fmt, x)
+    rows = [("Blur, $\\sigma{=}1$", "r_blur1"), ("Blur, $\\sigma{=}2$", "r_blur2"),
+            ("Noise, s.d.\\ 0.05", "r_noise005"), ("Noise, s.d.\\ 0.10", "r_noise010")]
+    lines = ["\\begin{tabular}{@{}llcc@{}}", "\\toprule",
+             "Change to real FLAIR & Quantity (expected) & $\\Seval$ & $\\Seval^{\\mathrm{rob}}$ \\\\", "\\midrule"]
+    for k, (label, key) in enumerate(rows):
+        bb = v["B"][key]
+        lines.append("%s & $\\Delta$ miss rate ($\\approx0$) & %s & %s \\\\" % (
+            label, flag(bb["old_miss_rate"], lim["miss_rate"], "%+.3f"), flag(bb["miss_rate"], lim["miss_rate"], "%+.3f")))
+        lines.append(" & $\\Delta$ invented ($\\approx0$) & %s & %s \\\\" % (
+            flag(bb["old_fp_lesions"], lim["fp_lesions"], "%+.2f"), flag(bb["fp_lesions"], lim["fp_lesions"], "%+.2f")))
+        lines.append("\\addlinespace[1pt]")
+    e, i = v["C"]["r_erase"], v["C"]["r_insert_ball"]
+    ci = lambda x: "\\makecell{%s\\\\[-1pt]{\\scriptsize[%s, %s]}}" % ((signed("%+.2f", x["diff"]),) + tuple(signed("%+.2f", c) for c in x["ci95"]))
+    lines += ["\\midrule",
+              "Erase one lesion & $\\Delta$ missed ($>0$) & %s & %s \\\\" % (signed("%+.2f", e["old_diff"]), ci(e)),
+              "Insert one lesion & $\\Delta$ invented ($>0$) & %s & %s \\\\" % (signed("%+.2f", i["old_diff"]), ci(i)),
+              "\\bottomrule", "\\end{tabular}"]
+    (TAB / "known_answer.tex").write_text("\n".join(lines) + "\n")
+
+
+def evaluator_table(res):
+    """Key paired comparisons under S_eval and S_eval-robust (A minus B, mean and 95% CI over 30 subjects)."""
+    comps = res["sensitivity"]["evaluator_sensitivity"]["comparisons"]
+    order = [("unet_vs_f1_50k", "UNet-$\\ell_1$ $-$ F1"), ("unet_vs_f0", "UNet-$\\ell_1$ $-$ F0"), ("f1_50k_vs_f0", "F1 $-$ F0"),
+             ("f1_50k_vs_pix2pix", "F1 $-$ pix2pix"), ("f1_50k_vs_selfrdb", "F1 $-$ SelfRDB")]
+    metrics = [("dice", "Dice", "%+.3f", 1.0), ("miss_rate", "Miss rate", "%+.3f", 1.0), ("fp_volume", "FP vol.\\,($10^3$)", "%+.2f", 1e-3)]
+
+    def cell(x, fmt, scale):
+        lo, hi = (c * scale for c in x["ci95"])
+        mark = "$^{\\ast}$" if x["significant"] else ""
+        return "\\makecell{%s%s\\\\[-1pt]{\\scriptsize[%s, %s]}}" % (signed(fmt, x["diff"] * scale), mark, signed(fmt, lo), signed(fmt, hi))
+
+    lines = ["\\begin{tabular}{@{}l" + "cc" * len(metrics) + "@{}}", "\\toprule",
+             "& " + " & ".join("\\multicolumn{2}{c}{%s}" % lbl for _, lbl, _, _ in metrics) + " \\\\",
+             "".join("\\cmidrule(%s){%d-%d}" % ("lr" if k < len(metrics) - 1 else "l", 2 + 2 * k, 3 + 2 * k) for k in range(len(metrics))),
+             "Comparison & " + " & ".join("$\\Seval$ & $\\Seval^{\\mathrm{rob}}$" for _ in metrics) + " \\\\", "\\midrule"]
+    for key, label in order:
+        c = comps[key]
+        lines.append(label + " & " + " & ".join(cell(c[m][ev], f, sc) for m, _, f, sc in metrics for ev in ("old", "new")) + " \\\\")
+    lines += ["\\bottomrule", "\\end{tabular}"]
+    (TAB / "evaluator.tex").write_text("\n".join(lines) + "\n")
 
 
 # --------------------------------------------------------------------------------------------- Fig.: per-subject lesion metrics
@@ -243,6 +297,8 @@ def main():
     ours_table(res)
     paired_table(res, PAIR)
     ablation_table(res)
+    known_answer_table(res)
+    evaluator_table(res)
     persubject_figure(res)
     literature(json.loads((DATA / "literature.json").read_text()))
     print("wrote", sorted(p.name for p in FIG.glob("*.pdf")), sorted(p.name for p in TAB.glob("*.tex")))
