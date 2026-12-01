@@ -21,14 +21,14 @@
 2. 同预算一步 MSE 修正：experiments/2026-11-29-unet-start-one-step/CARD.md（queued）。
 3. 病灶加权（α=5）检验 H2（修正版对齐已停止，对齐路线中止）。
 4. analysis：已知答案测试：experiments/2026-11-29-metric-sensitivity/CARD.md（4379360 已跑完，结果待填；V3 模糊未通过）
+5. analysis：评测器敏感性（S_eval_robust 重评六个方法，约 1–1.5 GPU 小时，只并排报告）：experiments/2026-11-30-evaluator-sensitivity/CARD.md（queued，用户 11-30 批准）
 
 数据与环境：BraTS 2021 tar 与 LPIPS AlexNet 权重已在 cluster 共享目录登记（MACHINES.md）；`main` 预处理完成（300/30/100，最大肿瘤裁剪损失 0）；SelfRDB 独立环境在 `cluster:/public_bme2/bme-cuizhm/maxquan/envs/selfrdb`。
 
 ## 下一步
 
 - 2026-11-30 产物清理：全部已结案实验 audit 均无冗余（F0 卡片已写明保留 last.pt）；按用户确认删除 cluster scratch/smoke 下四个旧 smoke 运行（约 4.1G）。修正版 H2 检查点、临时副本和旧清单按用户选择保留。
-- F0 消融（4369469）与 F1 σ=0 诊断（4371904）均已结案。第一版 H2（4372417）已登记结果并标为 `done`，待用户核对。main_test 继续冻结。
-- 修正版 H2（4376116）约 38.6k 步取消，2026-11-30 用户决定标为 stopped（不续训、不评测），检查点保留。
+- F0（4369469）、F1 σ=0（4371904）、第一版 H2（4372417，待用户核对）已结案；修正版 H2（4376116）约 38.6k 步取消，11-30 标为 stopped，检查点保留。main_test 继续冻结。
 - 误差互补分析（4374018）结案：病灶 27/30 例正向、全脑 +0.00727，达到门槛。冻结 UNet-L1 两分支 CPU 验证通过（4374035）；共享初稿（4374040）train 2724adace63d（300 例）、val f76c92d8003b（30 例），val/train MSE 全脑 7.87×、病灶 12.06×（scratch/eval/unet-start-anchor-50k-diagnostic.json）。
 - 清晰度匹配（4381519）三组各 30/30 例有效，病灶非劣效四项仅通过一项。卡片 `experiments/2026-11-29-sharpness-matched/CARD.md` 已填，待用户核对；按卡片暂缓 unet-start-bridge。
 - F1@100k（4381890）已结案，SwanLab 已核对。PSNR 相对 80k −0.011 dB（95% CI [−0.080, +0.054]），保留 80k 长预算参考，见 `experiments/2026-11-30-f1-100k/CARD.md`。
