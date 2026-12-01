@@ -1,13 +1,16 @@
 \begin{tabular}{@{}llccccccc@{}}
 \toprule
-Variant & Change to F1 & Test & PSNR & LPIPS & Dice & FP vol.\,($10^3$) & Inv. & Miss \\
+ID & Variant & Ref. & PSNR\,(dB) & SSIM & LPIPS & Dice & FP vol.\,($10^3$) & Miss rate \\
 \midrule
-F1 & -- & -- & 18.94 & 0.082 & 0.819 & 1.23 & 1.83 & 0.214 \\
+\multicolumn{9}{@{}l}{\emph{Block A: Training convergence budget (deltas relative to converged F1@80k)}} \\
+Ref. & F1@80k (converged trunk) & abs. & 19.13 & 0.661 & 0.076 & 0.829 & 1.13 & 0.202 \\
+(a) & Under-converged budget (50k) & 80k & \makecell{$-$0.20\\[-1pt]{\scriptsize[$-$0.41, $-$0.00]}} & \makecell{$-$0.007$^{\dagger}$\\[-1pt]{\scriptsize[$-$0.010, $-$0.004]}} & \makecell{$+$0.006$^{\dagger}$\\[-1pt]{\scriptsize[$+$0.005, $+$0.008]}} & \makecell{$-$0.010$^{\dagger}$\\[-1pt]{\scriptsize[$-$0.023, $-$0.001]}} & \makecell{$+$0.10\\[-1pt]{\scriptsize[$-$0.19, $+$0.44]}} & \makecell{$+$0.012$^{\dagger}$\\[-1pt]{\scriptsize[$+$0.001, $+$0.025]}} \\
+(b) & Extended budget (100k) & 80k & \makecell{$-$0.01\\[-1pt]{\scriptsize[$-$0.08, $+$0.05]}} & $-$0.000 & \makecell{$-$0.001$^{\dagger}$\\[-1pt]{\scriptsize[$-$0.002, $-$0.001]}} & \makecell{$-$0.000\\[-1pt]{\scriptsize[$-$0.003, $+$0.002]}} & \makecell{$+$0.00$^{\dagger}$\\[-1pt]{\scriptsize[$-$0.14, $+$0.21]}} & \makecell{$-$0.001\\[-1pt]{\scriptsize[$-$0.003, $+$0.002]}} \\
 \midrule
-(a) & Start point: T2 $\rightarrow$ noise (F0) & H1 & \makecell{$+$0.12\\[-1pt]{\scriptsize[$-$0.14, $+$0.39]}} & \makecell{$-$0.009$^{\dagger}$\\[-1pt]{\scriptsize[$-$0.011, $-$0.006]}} & \makecell{$+$0.009\\[-1pt]{\scriptsize[$-$0.007, $+$0.027]}} & \makecell{$-$0.32$^{\dagger}$\\[-1pt]{\scriptsize[$-$1.08, $+$0.33]}} & \makecell{$-$0.70\\[-1pt]{\scriptsize[$-$2.23, $+$0.30]}} & \makecell{$-$0.003\\[-1pt]{\scriptsize[$-$0.023, $+$0.018]}} \\
-(b) & Sampler: $\sigma{=}0.5\rightarrow0$, no retraining & -- & \makecell{$-$2.12$^{\dagger}$\\[-1pt]{\scriptsize[$-$3.51, $-$0.63]}} & \makecell{$+$0.027$^{\dagger}$\\[-1pt]{\scriptsize[$+$0.020, $+$0.034]}} & \makecell{$-$0.002\\[-1pt]{\scriptsize[$-$0.017, $+$0.015]}} & \makecell{$+$2.46$^{\dagger}$\\[-1pt]{\scriptsize[$+$1.26, $+$3.82]}} & \makecell{$+$0.63$^{\dagger}$\\[-1pt]{\scriptsize[$+$0.13, $+$1.17]}} & \makecell{$-$0.065$^{\dagger}$\\[-1pt]{\scriptsize[$-$0.091, $-$0.041]}} \\
-(c) & + $\Strain$ alignment, v1$^{*}$ & H2 & \makecell{$+$0.08\\[-1pt]{\scriptsize[$-$0.08, $+$0.25]}} & \makecell{$+$0.003$^{\dagger}$\\[-1pt]{\scriptsize[$+$0.002, $+$0.005]}} & \makecell{$+$0.006\\[-1pt]{\scriptsize[$-$0.006, $+$0.020]}} & \makecell{$-$0.29\\[-1pt]{\scriptsize[$-$1.06, $+$0.38]}} & \makecell{$-$0.37\\[-1pt]{\scriptsize[$-$1.67, $+$0.60]}} & \makecell{$-$0.002\\[-1pt]{\scriptsize[$-$0.019, $+$0.012]}} \\
-(d) & + $\Strain$ alignment, centred & H2 & \pend & \pend & \pend & \pend & \pend & \pend \\
-(e) & + lesion-weighted loss ($\alpha{=}5$) & H2 & \pend & \pend & \pend & \pend & \pend & \pend \\
+\multicolumn{9}{@{}l}{\emph{Block B: Design ablations at equal 50k updates (deltas relative to F1@50k)}} \\
+Ref. & F1@50k (equal-update control) & abs. & 18.94 & 0.654 & 0.082 & 0.819 & 1.23 & 0.214 \\
+(c) & Start point: T2 $\to$ noise (F0, H1) & 50k & \makecell{$+$0.12\\[-1pt]{\scriptsize[$-$0.14, $+$0.39]}} & \makecell{$-$0.027$^{\dagger}$\\[-1pt]{\scriptsize[$-$0.032, $-$0.021]}} & \makecell{$-$0.009$^{\dagger}$\\[-1pt]{\scriptsize[$-$0.011, $-$0.006]}} & \makecell{$+$0.009\\[-1pt]{\scriptsize[$-$0.007, $+$0.027]}} & \makecell{$-$0.32$^{\dagger}$\\[-1pt]{\scriptsize[$-$1.08, $+$0.33]}} & \makecell{$-$0.003\\[-1pt]{\scriptsize[$-$0.023, $+$0.018]}} \\
+(d) & Sampler: $\sigma{=}0.5\to 0$ ODE (no retrain) & 50k & \makecell{$-$2.12$^{\dagger}$\\[-1pt]{\scriptsize[$-$3.51, $-$0.63]}} & \makecell{$+$0.037$^{\dagger}$\\[-1pt]{\scriptsize[$+$0.018, $+$0.055]}} & \makecell{$+$0.027$^{\dagger}$\\[-1pt]{\scriptsize[$+$0.020, $+$0.034]}} & \makecell{$-$0.002\\[-1pt]{\scriptsize[$-$0.017, $+$0.015]}} & \makecell{$+$2.46$^{\dagger}$\\[-1pt]{\scriptsize[$+$1.26, $+$3.82]}} & \makecell{$-$0.065$^{\dagger}$\\[-1pt]{\scriptsize[$-$0.091, $-$0.041]}} \\
+(e) & $+$ $\Strain$ alignment v1$^{\ast}$ (H2) & 50k & \makecell{$+$0.08\\[-1pt]{\scriptsize[$-$0.08, $+$0.25]}} & \makecell{$+$0.005$^{\dagger}$\\[-1pt]{\scriptsize[$+$0.002, $+$0.009]}} & \makecell{$+$0.003$^{\dagger}$\\[-1pt]{\scriptsize[$+$0.002, $+$0.005]}} & \makecell{$+$0.006\\[-1pt]{\scriptsize[$-$0.006, $+$0.020]}} & \makecell{$-$0.29\\[-1pt]{\scriptsize[$-$1.06, $+$0.38]}} & \makecell{$-$0.002\\[-1pt]{\scriptsize[$-$0.019, $+$0.012]}} \\
 \bottomrule
 \end{tabular}

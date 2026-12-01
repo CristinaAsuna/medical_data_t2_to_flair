@@ -1,0 +1,67 @@
+{
+ "source": "cluster:/public_bme2/bme-cuizhm/maxquan/Projects/medical_data_t2_to_flair/runs/*/model/log.jsonl (extracted 2026-12-01)",
+ "metric": "val_psnr (EMA, 8-subject main_val monitoring subset, 10 sampling steps for flow/bridge models)",
+ "continuation_rule": "max(45k, 50k) - 40k > 0.30 dB triggers single continuation from 50k to 80k",
+ "curves": {
+  "unet_l1": [
+   {"step": 5000, "val_psnr": 15.8526},
+   {"step": 10000, "val_psnr": 19.1888},
+   {"step": 15000, "val_psnr": 20.121},
+   {"step": 20000, "val_psnr": 20.5223},
+   {"step": 25000, "val_psnr": 20.6714},
+   {"step": 30000, "val_psnr": 20.7138},
+   {"step": 35000, "val_psnr": 20.7573},
+   {"step": 40000, "val_psnr": 20.7796},
+   {"step": 45000, "val_psnr": 20.7775},
+   {"step": 50000, "val_psnr": 20.7501}
+  ],
+  "pix2pix": [
+   {"step": 5000, "val_psnr": 13.2677},
+   {"step": 10000, "val_psnr": 15.2238},
+   {"step": 15000, "val_psnr": 16.1155},
+   {"step": 20000, "val_psnr": 17.0539},
+   {"step": 25000, "val_psnr": 17.8056},
+   {"step": 30000, "val_psnr": 18.3638},
+   {"step": 35000, "val_psnr": 18.6129},
+   {"step": 40000, "val_psnr": 18.8229},
+   {"step": 45000, "val_psnr": 18.8969},
+   {"step": 50000, "val_psnr": 18.9513}
+  ],
+  "f0": [
+   {"step": 5000, "val_psnr": 14.7439},
+   {"step": 10000, "val_psnr": 18.9288},
+   {"step": 15000, "val_psnr": 19.243},
+   {"step": 20000, "val_psnr": 19.65},
+   {"step": 25000, "val_psnr": 20.2251},
+   {"step": 30000, "val_psnr": 20.4733},
+   {"step": 35000, "val_psnr": 20.516},
+   {"step": 40000, "val_psnr": 20.4893},
+   {"step": 45000, "val_psnr": 20.4929},
+   {"step": 50000, "val_psnr": 20.5062}
+  ],
+  "f1_80k": [
+   {"step": 5000, "val_psnr": 11.324},
+   {"step": 10000, "val_psnr": 17.4852},
+   {"step": 15000, "val_psnr": 18.3618},
+   {"step": 20000, "val_psnr": 18.6614},
+   {"step": 25000, "val_psnr": 19.0002},
+   {"step": 30000, "val_psnr": 19.6833},
+   {"step": 35000, "val_psnr": 20.195},
+   {"step": 40000, "val_psnr": 20.3917},
+   {"step": 45000, "val_psnr": 20.6174},
+   {"step": 50000, "val_psnr": 20.7338},
+   {"step": 55000, "val_psnr": 20.7922},
+   {"step": 60000, "val_psnr": 20.8531},
+   {"step": 65000, "val_psnr": 20.9352},
+   {"step": 70000, "val_psnr": 20.9871},
+   {"step": 75000, "val_psnr": 21.0505},
+   {"step": 80000, "val_psnr": 21.0933}
+  ],
+  "f1_100k": [
+   {"step": 85000, "val_psnr": 21.0632},
+   {"step": 90000, "val_psnr": 21.0551},
+   {"step": 95000, "val_psnr": 21.0344},
+   {"step": 100000, "val_psnr": 20.9979}
+  ]
+ }
+}

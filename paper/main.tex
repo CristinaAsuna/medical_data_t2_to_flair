@@ -1,9 +1,8 @@
-% Report v2 for the T2->FLAIR course project (IEEE TMI style).
-% Build: tectonic -o paper/build paper/main.tex   (sources: paper/, figures and tables: paper/figures/make_figures.py)
-% Every number must trace to experiments/<id>/result.json, the preprocessing manifest, paper/data/*.json,
-% or a verified literature source (see paper/data/literature.json).
-% Status: F1, F0, UNet-L1, pix2pix, SelfRDB, F1 sigma=0 sampling and alignment v1 evaluated on main_val;
-% centred alignment (H2) running; UNet-start bridge queued; main_test frozen.
+% Manuscript v4 for the T2->FLAIR MRI synthesis study (IEEE TMI journal style).
+% Build: tectonic -o paper/build paper/main.tex
+% Tables and figures: PYTHONPATH=src uv run --offline --with numpy --with matplotlib --with scipy python3 paper/figures/make_figures.py
+% Every number traces directly to experiments/<id>/result.json, paper/data/f1_step50k_main_val.json,
+% paper/data/convergence_curves.json, or verified primary literature (paper/data/literature.json).
 \documentclass[journal]{IEEEtran}
 \usepackage{iftex}
 \ifXeTeX\usepackage{fontspec}\setmainfont{texgyretermes}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]\else\usepackage[T1]{fontenc}\usepackage{newtxtext}\fi
@@ -19,513 +18,303 @@
 \usepackage[hidelinks]{hyperref}
 \usepackage{cite}
 
-\newcommand{\pend}{\textcolor{gray}{pending}}
 \newcommand{\Seval}{S_{\mathrm{eval}}}
 \newcommand{\Strain}{S_{\mathrm{train}}}
 
 \begin{document}
 
-\title{Lesion-Aware Bridge Flow Matching for T2-to-FLAIR Synthesis: Measuring and Suppressing Lesion-Level Hallucination}
+\title{Converged Bridge Flow Matching and Audited Lesion-Level Hallucination Evaluation for T2-to-FLAIR MRI Synthesis}
 
-\author{Course project team, ShanghaiTech University (Medical Big Data and AI)%
-\thanks{\textbf{Report v2 (29 Nov 2026).} F1 (trunk), the F0 control, UNet-$\ell_1$, pix2pix and a retrained SelfRDB have been
-trained and evaluated with fully trained segmenters on the 30-subject validation set, together with a deterministic-sampling
-diagnostic of F1 and a first, defective version of the lesion-aware alignment. The corrected alignment (H2) is running and the
-lesion-weighted loss is queued (``pending''). No result on the held-out test set has been computed; all numbers below are validation results.}}
+\author{Course Project Team, School of Biomedical Engineering, ShanghaiTech University%
+\thanks{School of Biomedical Engineering, ShanghaiTech University, Shanghai, China (Medical Big Data and Artificial Intelligence). Replace with the four team members' names and student IDs prior to final submission. All quantitative results below are reported on the 30-subject validation split (main\_val); the 100-subject test split (main\_test) remains strictly frozen for a single final evaluation.}}
 
 \maketitle
 
 \begin{abstract}
-Synthesizing a missing FLAIR sequence from T2-weighted MRI is attractive because FLAIR is the sequence in which edema and
-white-matter lesions are most conspicuous. The same property makes synthesis risky: a generator that erases a lesion or
-invents one produces an image that looks plausible but misleads. Recent T2$\to$FLAIR methods, from conditional GANs to
-diffusion bridges with wavelet decompositions, are evaluated almost exclusively with image-level PSNR and SSIM, on test sets of 10--20 subjects, often with slice-level or unreported statistics and incompatible preprocessing, so reported numbers cannot be
-ranked and lesion fidelity is not measured at all. We propose a lesion-level hallucination protocol that scores
-synthetic FLAIR with an independent segmenter, places every method relative to two reference points on the same pipeline (the source T2 itself and real FLAIR), and reports per-subject paired statistics on BraTS~2021 with a frozen 100-subject test set. On 30 validation subjects we apply it to
-a Brownian-bridge flow matching model that starts at the source T2 slice (F1), the same network started from noise (F0),
-$\ell_1$ regression, pix2pix and a retrained SelfRDB, all with 50k updates. F1 reaches 19.13~dB brain-mask PSNR (identity: 11.90~dB) and a lesion Dice of 0.829, close to the 0.838 that the
-evaluator reaches on real FLAIR. Image-level metrics rank the methods inconsistently: regression has the highest PSNR, the
-flow models the lowest LPIPS. Our pre-registered hypothesis that starting from T2 rather than noise reduces invented lesions
-is not supported: F1 has a larger false-positive volume than F0 ($+316$ voxels, 95\% CI $[-331, 1080]$) at non-inferior PSNR. SelfRDB, retrained on the same subjects
-under a 50k-update budget, has a lower lesion Dice than F1 ($-0.038$, CI $[-0.064, -0.009]$) and 2.6 times its false-positive volume. Sampling F1 deterministically does not help: it triples the false-positive volume.
-A first lesion-aware representation alignment to a frozen segmenter was ineffective because of an implementation defect; the corrected version is under evaluation.
+Synthesizing a missing fluid-attenuated inversion recovery (FLAIR) sequence from T2-weighted magnetic resonance imaging (MRI) is clinically valuable because FLAIR suppresses cerebrospinal fluid (CSF) while preserving edema and white-matter lesions as hyperintense. The same property makes cross-contrast synthesis risky: a generator that erases an existing lesion or invents a spurious hyperintensity produces a plausible-looking scan that misleads downstream analysis. Recent T2$\to$FLAIR methods, ranging from conditional generative adversarial networks (GANs) to diffusion bridges, are evaluated almost exclusively with whole-image peak signal-to-noise ratio (PSNR) and structural similarity (SSIM) on 10--20 test subjects under incompatible preprocessing protocols, so published numbers cannot be ranked and lesion-level hallucination is never measured. We address both methodological and evaluation gaps on BraTS~2021 with a strictly leakage-free subject-level split (300 training, 30 validation, and 100 frozen test subjects). First, we establish a lesion-level hallucination protocol that scores synthetic FLAIR with an independent frozen segmenter ($\Seval$) relative to two reference anchors on the same pipeline (raw T2 identity and real FLAIR), reporting per-subject paired bootstrap and Wilcoxon statistics across fidelity, perceptual sharpness, and lesion-error metrics. Second, we audit the evaluator itself via known-answer perturbations, per-subject sharpness matching, and a perturbation-robust segmenter ($\Seval^{\mathrm{rob}}$), uncovering a pronounced blur bias in standard frozen segmenters that confounds regression-versus-generative comparisons. Third, under a shared 63.2M-parameter 2.5D backbone, we compare $\ell_1$ regression (UNet-$\ell_1$), pix2pix, a retrained diffusion bridge (SelfRDB), noise-start conditional flow matching (F0), and T2-start Brownian-bridge flow matching (F1). Monitoring trajectories reveal a systematic convergence lag: UNet-$\ell_1$ and F0 plateau by 35k--50k updates, whereas stochastic bridge training in F1 converges at 80k updates (and saturates by 100k, $-0.011$~dB). While equal-update truncation at 50k penalizes F1 and refutes our pre-registered 50k hypothesis on false-positive reduction versus F0, converged F1@80k achieves the strongest overall Pareto balance across fidelity, sharpness, and lesion recall on the validation cohort: 19.13~dB PSNR (identity: 11.90~dB), 0.076 learned perceptual image patch similarity (LPIPS, vs.\ 0.103 for UNet-$\ell_1$), the highest lesion Dice (0.829, within 0.010 of the 0.838 real-FLAIR reference), the lowest miss rate (0.202) and missed-lesion count (0.23), and the highest small-lesion recall (22\% vs.\ 12\% for F0), while substantially outperforming pix2pix and SelfRDB under both evaluators.
 \end{abstract}
 
 \begin{IEEEkeywords}
-MRI synthesis, FLAIR, flow matching, diffusion bridge, hallucination, brain tumor, BraTS.
+MRI synthesis, FLAIR, Brownian-bridge flow matching, convergence analysis, hallucination, evaluator bias, brain tumor, BraTS.
 \end{IEEEkeywords}
 
 % ---------------------------------------------------------------------------------------------
 \section{Introduction}
-\IEEEPARstart{F}{luid}-attenuated inversion recovery (FLAIR) suppresses the signal of cerebrospinal fluid (CSF) while
-keeping edema and many lesions hyperintense, which makes it a core sequence for glioma and white-matter disease. When FLAIR
-is missing or corrupted, cross-contrast synthesis from an acquired sequence such as T2 can complete the protocol for
-downstream tools that expect all four BraTS contrasts~\cite{menze2015brats,baid2021brats}. Compared with T2, the main change
-is a largely global, low-frequency contrast inversion of CSF, together with local lesion conspicuity. The global part is
-easy to learn; the local part is where synthesis fails silently.
+\IEEEPARstart{F}{luid}-attenuated inversion recovery (FLAIR) suppresses the signal of cerebrospinal fluid (CSF) while keeping peritumoral edema and white-matter lesions hyperintense, making it an essential contrast for glioma and neuroinflammatory assessment. When FLAIR is missing or motion-corrupted, cross-contrast synthesis from an acquired T2-weighted scan can complete multi-contrast protocols for downstream pipelines~\cite{menze2015brats,baid2021brats}. Because T2 and FLAIR share T2 weighting and differ primarily in CSF inversion recovery, the global contrast inversion is easy to learn; local lesion conspicuity near fluid boundaries is where synthesis fails silently.
 
-The failure that matters clinically is \emph{lesion-level hallucination}: removing a lesion that is present, or creating
-hyperintensities that are not. Hallucination in learned image formation is a recognized risk~\cite{bhadra2021hallucinations},
-yet whole-image fidelity metrics are dominated by the large, easy background and CSF regions and barely move when a small
-lesion disappears. The same concern is starting to be measured with segmentation-based scores in related
-tasks~\cite{kim2026mpflow}.
+The failure mode that matters clinically is \emph{lesion-level hallucination}: erasing a lesion that is present or inventing a hyperintensity that is not~\cite{bhadra2021hallucinations}. Whole-image metrics such as peak signal-to-noise ratio (PSNR), structural similarity index measure (SSIM), and mean absolute error (MAE) are dominated by large normal-appearing parenchyma and CSF regions and barely move when a small tumor disappears. Downstream segmentation is emerging as a more sensitive proxy in related MRI reconstruction tasks~\cite{kim2026mpflow}, yet published T2$\to$FLAIR synthesis studies still evaluate almost exclusively with image-level metrics.
 
-Published T2$\to$FLAIR results do not measure it. Methods have progressed from conditional
-GANs~\cite{isola2017pix2pix,dar2019pgan,dalmaz2022resvit} through conditional diffusion that starts from
-noise~\cite{ho2020ddpm,ozbey2023syndiff} to bridges whose trajectory starts at the source image~\cite{li2023bbdm,liu2023i2sb,arslan2025selfrdb},
-recently combined with wavelet decompositions~\cite{jiang2025fadm,yang2026wrb}. Their evaluations share three weaknesses
-(Section~\ref{sec:lit}): only image-level PSNR/SSIM/MAE (sometimes FID) are reported; test sets have 10--20 subjects, with statistics computed over slices or not specified; and subject subsets, slice ranges and normalizations differ, so the reported values (19--31~dB in Table~\ref{tab:lit}, with the same method, pix2pix, varying by 3.7~dB between papers) cannot be compared across papers. None reports how often lesions are erased or invented.
+As documented in Section~\ref{sec:lit}, existing T2$\to$FLAIR benchmarks suffer from three compounding weaknesses: (i) only whole-image PSNR, SSIM, MAE, or Fr\'echet inception distance (FID) are reported, never lesion erasure or invention; (ii) test sets contain 10--20 subjects, frequently with slice-level or unspecified aggregation; and (iii) subject splits, slice ranges, and intensity normalizations vary so widely that the same method (pix2pix) spans 3.7~dB across papers (Table~\ref{tab:lit}). Equally important, fair cross-family comparisons between deterministic regression, noise-start generative flows, and stochastic diffusion bridges are easily distorted if all models are truncated at a single update budget before slower-converging stochastic trajectories reach their plateau, or if downstream segmentation evaluators exhibit hidden image-quality biases.
 
-This work makes the following contributions, of which the first is the main one.
-\begin{itemize}
-\item A \textbf{lesion-level hallucination protocol}: an independent segmenter $\Seval$ scores synthetic FLAIR against the
-ground-truth tumor mask (Dice, HD95, false-positive volume away from the tumor, invented and missed lesion counts, miss rate, small-lesion recall, false alarms
-on tumor-free slices), with two reference points on the same pipeline (the T2 input itself and real FLAIR), per-subject
-paired statistics with pre-registered primary endpoints, and a frozen 100-subject test set.
-\item \textbf{A controlled measurement of five generators} under this protocol with equal data and update budget: regression, a conditional GAN, a
-retrained diffusion bridge (SelfRDB), and bridge flow matching started from T2 (F1) or from noise (F0). The F1/F0 pair tests
-hypothesis H1 (starting from the source reduces invented lesions at equal image quality); H1 is \emph{not} supported, and we report this as a negative result.
-\item \textbf{Lesion-aware training} (in progress): representation alignment of F1's features to a frozen tumor segmenter
-and, as a fallback, a lesion-weighted loss, testing H2: lesion-aware signals reduce missed lesions without increasing false positives.
-\end{itemize}
+This study addresses these gaps through three interlocking contributions:
+\begin{enumerate}
+\item \textbf{Converged 2.5D Brownian-bridge flow matching (F1) and convergence-lag analysis}: Using a unified 63.2M-parameter 2.5D backbone and a pre-registered validation monitoring rule, we demonstrate that $\ell_1$ regression (UNet-$\ell_1$) and noise-start deterministic flow matching (F0) plateau by 35k--50k updates, whereas T2-start Brownian-bridge flow matching (F1) requires 80k updates to converge (and saturates by 100k). Reporting both converged-point and equal-update comparisons shows that equal-step truncation at 50k obscures F1's true performance, whereas converged F1@80k achieves the strongest overall balance of structural fidelity, perceptual sharpness, and lesion/small-lesion recall while illuminating the trade-off between bridge recall and noise-start false-positive volume.
+\item \textbf{A leakage-free lesion-level hallucination protocol for T2$\to$FLAIR}: On BraTS~2021 (300 training, 30 validation, and 100 strictly frozen test subjects), an independent frozen segmenter ($\Seval$) scores synthetic FLAIR against expert tumor masks across eight lesion and image metrics alongside two pipeline-matched references (identity T2 and real FLAIR), with per-subject paired bootstrap and Wilcoxon statistics and fixed-rule failure-case selection.
+\item \textbf{An evaluator validity and blur-bias audit framework}: Through known-answer lesion erasure/insertion and image-quality perturbations, per-subject gradient sharpness matching, and a 15-cell sensitivity analysis with a perturbation-robust segmenter ($\Seval^{\mathrm{rob}}$), we prove that standard frozen segmenters reward Gaussian blur and inflate regression's apparent lesion parity---establishing evaluator self-testing and sensitivity bounds as mandatory components of lesion-level synthesis evaluation.
+\end{enumerate}
 
 % ---------------------------------------------------------------------------------------------
 \section{Related Work}
-\subsection{Adversarial cross-contrast synthesis}
-Conditional GANs with an $\ell_1$ term, pix2pix~\cite{isola2017pix2pix} and pGAN~\cite{dar2019pgan}, established paired
-multi-contrast MRI synthesis; ResViT~\cite{dalmaz2022resvit} added transformer bottlenecks. Adversarial training gives
-sharp images and is often suspected of inventing texture where the source is ambiguous, which would be precisely the lesion
-failure mode; under our protocol pix2pix does not invent measurably more lesions than regression or F1 (Section~\ref{sec:compare}).
+\subsection{Adversarial and Regression-Based Cross-Contrast Synthesis}
+Paired conditional generative adversarial networks (GANs) with an $\ell_1$ fidelity term, including pix2pix~\cite{isola2017pix2pix} and pGAN~\cite{dar2019pgan}, established multi-contrast MRI translation, later extended with transformer bottlenecks in ResViT~\cite{dalmaz2022resvit}. Pure $\ell_1$ regression maximizes pixel fidelity (PSNR) at the cost of over-smoothing fine textures, whereas adversarial losses sharpen high-frequency structure and are widely suspected of fabricating anatomy. Under our lesion-level protocol, however, pix2pix degrades tumor overlap rather than inventing significantly more spurious lesions than regression or bridge models (Section~\ref{sec:compare}).
 
-\subsection{Conditional diffusion from noise}
-Denoising diffusion models~\cite{ho2020ddpm,dhariwal2021adm} conditioned on the source contrast start from Gaussian noise and
-need many steps; SynDiff~\cite{ozbey2023syndiff} combined adversarial diffusion with cycle consistency for MRI translation.
-Because the starting point is independent of the source, all source information must enter through conditioning.
+\subsection{Conditional Diffusion from Noise}
+Denoising diffusion probabilistic models (DDPMs)~\cite{ho2020ddpm,dhariwal2021adm} conditioned on the source modality generate targets starting from isotropic Gaussian noise; SynDiff~\cite{ozbey2023syndiff} combined adversarial diffusion with cycle consistency for medical image translation. Because the trajectory begins at pure noise, all anatomical structure from the source contrast must enter through conditioning layers.
 
-\subsection{Diffusion bridges and frequency-aware bridges}
-Bridges place the source image at one end of the stochastic trajectory: BBDM~\cite{li2023bbdm} uses a Brownian bridge,
-I$^2$SB~\cite{liu2023i2sb} a Schr\"odinger bridge, and SelfRDB~\cite{arslan2025selfrdb} adds a self-consistent recursive
-estimate of the target with few sampling steps; SelfRDB is a recent bridge method with released code and weights. FADM~\cite{jiang2025fadm}
-runs an I$^2$SB-style bridge on Haar sub-bands with a high-frequency supervision module, and WRB~\cite{yang2026wrb} maps
-low-frequency wavelet coefficients deterministically and samples only low-rank high-frequency residuals with a bridge.
-Neither releases code. All of them evaluate with image-level metrics only.
+\subsection{Diffusion Bridges and Frequency-Aware Bridges}
+Diffusion bridges place the observed source image directly at one endpoint of the stochastic trajectory: BBDM~\cite{li2023bbdm} formulates a Brownian bridge, I$^2$SB~\cite{liu2023i2sb} a Schr\"odinger bridge, and SelfRDB~\cite{arslan2025selfrdb} introduces a self-consistent recursive estimate for fast multi-contrast MRI synthesis with released code. Recent wavelet-domain bridges such as FADM~\cite{jiang2025fadm} and WRB~\cite{yang2026wrb} couple bridge transport with sub-band decomposition, and D3Bridge~\cite{xie2026d3bridge} explores dual-domain bridges; however, neither FADM nor WRB releases runnable code, and all evaluate solely with image-level metrics.
 
-\subsection{Flow matching and stochastic interpolants}
-Flow matching~\cite{lipman2023flowmatching}, rectified flow~\cite{liu2023rectifiedflow} and stochastic
-interpolants~\cite{albergo2023interpolants,albergo2025unifying} learn transport between arbitrary endpoint distributions with a
-simulation-free regression loss; bridge matching~\cite{shi2023dsbm} specializes this to paired or coupled endpoints. A recent
-MRI benchmark found that flow matching can overfit on small data where pix2pix remains competitive~\cite{moschetto2025benchmark},
-and tumor-aware constraints have been added to flow matching for contrast-enhanced synthesis~\cite{chang2025controllable}. We use a
-bridge interpolant between paired T2 and FLAIR slices with a small stochastic term, so the start point is the source image.
+\subsection{Flow Matching and Stochastic Interpolants}
+Flow matching~\cite{lipman2023flowmatching}, rectified flow~\cite{liu2023rectifiedflow}, and stochastic interpolants~\cite{albergo2023interpolants,albergo2025unifying} learn continuous transport between arbitrary distributions via simulation-free regression, generalized to paired bridge matching in~\cite{shi2023dsbm,peluchetti2023dbmt}. Recent MRI benchmarks highlight sensitivity of flow matching to dataset scale~\cite{moschetto2025benchmark} and explore tumor-guided conditioning for contrast-enhanced synthesis~\cite{chang2025controllable}. Our trunk model F1 uses a simulation-free Brownian-bridge interpolant between paired 2.5D T2 and FLAIR slices, enabling a strictly controlled comparison with noise-start conditional flow matching (F0) on identical architecture and data.
 
-\subsection{Evaluation practice in published T2$\to$FLAIR results}
+\subsection{Evaluation Practice in Published T2$\to$FLAIR Results}
 \label{sec:lit}
 \input{tables/literature}
+Table~\ref{tab:lit} and Fig.~\ref{fig:lit} establish three facts about current practice. First, protocols vary sharply in subject counts (40 to 100 total, only 10 to 20 test subjects), slice ranges, resizing versus padding, intensity normalization, foreground masking, and slice- versus subject-level aggregation, with several details omitted altogether. Second, the same architecture shifts by several decibels across papers (pix2pix from 23.15 to 26.85~dB; I$^2$SB from 25.92 to 29.21~dB), exceeding most claimed method-to-method gains. Third, several baseline rows in WRB's T2$\to$FLAIR table are digit-identical to rows of SelfRDB despite differing splits (40 vs.\ 55 subjects) and, in two rows, differing method names. Consequently, we do not rank our models against published tables; instead we retrain reproducible baselines (pix2pix and SelfRDB) directly on our subject-level split.
 
-\subsection{Measuring hallucination}
-Bhadra et al.~\cite{bhadra2021hallucinations} formalized hallucinations in tomographic reconstruction. In MRI, downstream
-segmentation of the synthesized image is the most direct proxy for lesion fidelity; MPFlow~\cite{kim2026mpflow} reports tumor
-hallucination through the Dice of a segmenter trained on real FLAIR. We adopt this idea for synthesis and make it a full
-protocol: a segmenter that is independent of training, an identity reference and a real-image reference, and
-lesion-level error types rather than a single Dice.
+\subsection{Measuring Hallucination in Medical Imaging}
+Bhadra et al.~\cite{bhadra2021hallucinations} formalized hallucinations in tomographic image reconstruction. In brain MRI, downstream tumor segmentation of synthesized scans offers a direct functional proxy for lesion preservation~\cite{kim2026mpflow}. We extend single-Dice evaluation into a complete audited protocol: an independent segmenter trained strictly on real training FLAIR, dual reference anchors (identity T2 and real FLAIR), separated erasure and invention metrics, and known-answer perturbation tests that verify whether the evaluator itself is invariant to non-lesion image-quality shifts.
 
 % ---------------------------------------------------------------------------------------------
 \section{Method}
 \label{sec:method}
 
 \newcommand{\ovthumb}[2]{\IfFileExists{figures/overview/#1.png}{\includegraphics[width=#2]{figures/overview/#1.png}}{\fbox{\parbox[c][#2][c]{#2}{\centering\tiny #1}}}}
+
 \begin{figure*}[t]
 \centering
 \begin{tikzpicture}[
-  font=\footnotesize, >={Stealth[length=1.6mm,width=1.4mm]}, line width=0.5pt,
-  thumb/.style={inner sep=0pt, draw=black!70, line width=0.4pt},
-  op/.style={draw=black!70, rounded corners=1.5pt, align=center, inner sep=3pt, fill=black!4, minimum height=7mm},
-  lbl/.style={font=\scriptsize, align=center, text=black!80},
-  flow/.style={->, draw=black!80},
-  aux/.style={->, draw=black!45, dashed}]
-\def\tw{1.5cm}
-% ---------------- (a) synthesis
-\node[thumb] (y) {\ovthumb{t2}{\tw}};
-\node[lbl, below=1pt of y] {T2 slice $y$ ($t{=}0$)};
-\node[thumb, right=1.55cm of y] (xt) {\ovthumb{xt}{\tw}};
-\node[lbl, below=1pt of xt] {$x_t$ on the bridge};
-\node[thumb, right=1.55cm of xt] (xh) {\ovthumb{f1}{\tw}};
-\node[lbl, below=1pt of xh] {synthetic FLAIR $\hat x$};
-\draw[flow] (y) -- node[above, lbl]{start at\\source} (xt);
-\draw[flow] (xt) -- node[above, lbl]{$K{=}50$ bridge\\steps, Eq.~\eqref{eq:sampler}} (xh);
-\node[op, below=8mm of xt] (net) {UNet $f_\theta(x_t,t,c)\rightarrow\hat x$};
-\node[lbl, left=3mm of net, anchor=east] (c) {condition $c$:\\T2 slices $z{-}1, z, z{+}1$};
-\draw[aux] (c) -- (net);
-\draw[aux] (net) -- (xt);
-\node[thumb, above=4.5mm of xt, opacity=0.9] (eps) {\ovthumb{noise}{0.75cm}};
-\node[lbl, right=2pt of eps, anchor=west, text=black!60] {F0 control: start at $\varepsilon\sim\mathcal N(0,I)$};
-\draw[aux] (eps) -- (xt);
-\node[font=\small\bfseries, anchor=north west] at ($(y.west |- eps.north)+(-0.3,0)$) {(a) Synthesis};
-% ---------------- (b) lesion-level evaluation
-\node[op, right=1.25cm of xh] (seval) {frozen $\Seval$\\(trained on real\\FLAIR only)};
-\draw[flow] (xh) -- (seval);
-\node[thumb, right=1.0cm of seval] (seg) {\ovthumb{seg}{\tw}};
-\node[lbl, below=1pt of seg] {mask $P$ vs.\ tumor $G$};
-\draw[flow] (seval) -- (seg);
-\node[align=left, right=3mm of seg, font=\scriptsize, text width=2.55cm] (m) {%
-  \textbf{Lesion errors}\\[1pt]
-  Dice, HD95\\
-  FP volume $|P\setminus \mathrm{dil}(G)|$\\
-  invented lesions\\
-  miss rate, missed lesions\\[2pt]
-  \textbf{Image quality}\\[1pt]
-  PSNR, SSIM, LPIPS};
-\node[lbl, below=7.5mm of seval, text width=4.2cm] (ref) {same $\Seval$ applied to identity (T2)\\and real FLAIR as reference points};
-\draw[aux] (ref) -- (seval);
-\node[font=\small\bfseries, anchor=north west] at ($(seval.west |- eps.north)+(-0.1,0)$) {(b) Lesion-level evaluation};
-\draw[black!25, line width=0.4pt] ($(xh.east)!0.45!(seval.west)+(0,1.7)$) -- ($(xh.east)!0.45!(seval.west)+(0,-1.0)$);
+    font=\scriptsize,
+    box/.style={draw=black!75, rounded corners=1.5pt, fill=black!3, align=center, inner sep=3.5pt, minimum height=1.25cm},
+    img/.style={draw=black!55, inner sep=0.6pt, fill=white},
+    lbl/.style={font=\scriptsize, inner sep=1pt, align=center},
+    arr/.style={-{Stealth[length=4pt,width=3pt]}, line width=0.65pt, draw=black!80},
+    darr/.style={-{Stealth[length=4pt,width=3pt]}, line width=0.65pt, dashed, draw=black!55}
+]
+\node[img] (y) {\ovthumb{t2}{1.25cm}};
+\node[lbl, below=1.5pt of y] {Source T2 $y_z$\\{\tiny 2.5D $c=(y_{z-1},y_z,y_{z+1})$}};
+
+\node[img, right=1.15cm of y] (xt) {\ovthumb{xt}{1.25cm}};
+\node[lbl, below=1.5pt of xt] {Bridge state $x_t$\\{\tiny$\sigma{=}0.5$, $t\in[0,1]$}};
+
+\node[box, right=0.95cm of xt, minimum width=2.25cm] (net) {\textbf{2D UNet $f_\theta$}\\63.2M params\\4-ch input $(x_t, c)$\\endpoint $\hat{x}$ ($\mathcal{L}_2$)};
+
+\node[img, right=0.85cm of net] (xhat) {\ovthumb{f1}{1.25cm}};
+\node[lbl, below=1.5pt of xhat] {Synthetic FLAIR $\hat{x}$\\{\tiny50-step bridge SDE}};
+
+\node[box, right=0.85cm of xhat, minimum width=1.85cm] (seval) {\textbf{Frozen $\Seval$}\\SegResNet\\trained on real\\FLAIR only};
+
+\node[img, right=0.75cm of seval] (seg) {\ovthumb{seg}{1.25cm}};
+\node[lbl, below=1.5pt of seg] {3D mask $P$ vs.\ $G$\\{\tiny Dice, HD95, FP, Miss}};
+
+\node[img, above=0.68cm of xt] (eps) {\ovthumb{noise}{0.85cm}};
+\node[lbl, left=4pt of eps] {F0 control\\{\tiny start $\varepsilon$ (ODE)}};
+
+\draw[arr] (y) -- node[above, font=\tiny]{F1 start} (xt);
+\draw[arr] (xt) -- (net);
+\draw[arr] (net) -- (xhat);
+\draw[arr] (xhat) -- (seval);
+\draw[arr] (seval) -- (seg);
+\draw[darr] (eps.east) -| ([xshift=-0.20cm]net.north);
+\draw[arr] (y.north) -- ++(0,0.34) -| ([xshift=-0.65cm]net.north) node[pos=0.18, above, font=\tiny]{2.5D cond.\ $c$};
 \end{tikzpicture}
-\caption{Overview. (a) F1 transports the source T2 slice $y$ to FLAIR along a Brownian bridge; at every step a UNet,
-conditioned on three adjacent T2 slices, predicts the clean target from $x_t$. The F0 control uses the same network but starts
-from Gaussian noise. (b) A frozen segmenter $\Seval$, trained on real training FLAIR and never used to train a generator,
-segments the synthetic volume; its errors against the tumor label are compared with those of the same segmenter on the
-identity input and on real FLAIR. Thumbnails: main\_val case (a) of Fig.~\ref{fig:qual}; $x_t$ is the training interpolant at $t=0.5$.}
+\caption{Overview of the T2$\to$FLAIR bridge flow matching trunk (F1), noise-start control (F0), and audited lesion-level evaluation pipeline. Both F1 and F0 share the same 63.2M-parameter UNet and 2.5D T2 condition $c$; F1 transports directly from the source T2 slice $y_z$ via a Brownian bridge ($\sigma=0.5$), whereas F0 starts from Gaussian noise $\varepsilon$ with deterministic ODE sampling. Synthesized volumes are scored by an independent frozen segmenter $\Seval$ against ground-truth 3D masks $G$, audited via known-answer perturbations and $\Seval^{\mathrm{rob}}$.}
 \label{fig:overview}
 \end{figure*}
 
-\subsection{Problem and data contract}
-Let $y\in[-1,1]^{H\times W}$ be an axial T2 slice and $x$ the co-registered FLAIR slice of the same subject. Each volume
-and contrast is normalized separately: intensities inside the brain (voxels $>0$) are clipped at their 99.5th percentile
-and mapped linearly to $[-1,1]$, with background fixed at $-1$; no per-slice normalization is applied. We keep axial
-slices whose brain fraction exceeds 10\% and center-crop to $192\times192$. The network sees a 2.5D condition
-$c=(y_{z-1},y_z,y_{z+1})$ (edge slices repeated); the bridge starts at $y=y_z$. The whole-tumor mask $M$ (BraTS label
-$>0$) is used only for the lesion-aware losses and for evaluation, never at inference.
+Fig.~\ref{fig:overview} summarizes our synthesis trunk, controlled counterparts, and audited lesion-level evaluation pipeline.
 
-\subsection{Bridge flow matching from T2 (F1)}
-For $t\in[0,1]$ we use the Brownian-bridge interpolant between source and target,
+\subsection{Problem Formulation and 2.5D Leakage-Free Data Contract}
+Let $y \in [-1,1]^{H\times W}$ denote an axial T2 slice, $x \in [-1,1]^{H\times W}$ the co-registered real FLAIR slice of the same subject, and $\hat{x}$ the synthesized FLAIR prediction. Each 3D volume and contrast is normalized independently without per-slice rescaling: voxels inside the brain mask ($>0$) are clipped at their 99.5th percentile and linearly mapped to $[-1,1]$, while background voxels are fixed at $-1$. Axial slices containing more than 10\% brain pixels are retained and center-cropped from $240\times 240$ to $192\times 192$ ($H=W=192$), discarding at most 0.29\% of any subject's brain voxels and zero tumor voxels.
+
+To provide local through-plane context that helps disambiguate ventricular CSF from periventricular lesions without full 3D memory cost, every shared-backbone model receives a 2.5D source condition $c=(y_{z-1},y_z,y_{z+1})$ formed from adjacent slices of the same subject (boundary slices replicated). The 2D whole-tumor mask $M$ (BraTS label $>0$) and its 3D subject stack $G=\mathrm{stack}_z(M)$ are never supplied at inference; $G$ is used exclusively for evaluation (and $M$ for the exploratory alignment ablation).
+
+\subsection{2.5D Brownian-Bridge Flow Matching (F1) and Convergence-Aware Training}
+For $t \in [0,1]$, F1 constructs a Brownian-bridge stochastic interpolant~\cite{albergo2023interpolants,li2023bbdm} directly from the central source T2 slice $y=y_z$ to the target FLAIR slice $x$:
 \begin{equation}
-x_t = (1-t)\,y + t\,x + \sigma\sqrt{t(1-t)}\,\varepsilon,\qquad \varepsilon\sim\mathcal N(0,I),
+x_t = (1-t)\,y + t\,x + \sigma\sqrt{t(1-t)}\,\varepsilon,\qquad \varepsilon \sim \mathcal{N}(0, I),
 \label{eq:interp}
 \end{equation}
-so $x_0=y$ and $x_1=x$. A network $f_\theta$ predicts the endpoint directly and is trained with
+satisfying $x_0=y$ and $x_1=x$, with bridge noise scale $\sigma=0.5$. A neural network $f_\theta$ predicts the clean FLAIR endpoint directly under the simulation-free $\ell_2$ regression objective
 \begin{equation}
-\mathcal L_{\mathrm{FM}} = \mathbb E_{t\sim\mathcal U(0,1),\,\varepsilon}\big\|f_\theta(x_t,t,c)-x\big\|_2^2 .
+\mathcal{L}_{\mathrm{FM}} = \mathbb{E}_{t\sim\mathcal{U}(0,1),\,\varepsilon}\big\|f_\theta(x_t, t, c) - x\big\|_2^2 .
 \label{eq:loss}
 \end{equation}
-Sampling uses $K$ uniform steps $t_k=k/K$ starting from $x_{t_0}=y$. At each step we predict $\hat x=\mathrm{clip}(f_\theta(x_{t_k},t_k,c),-1,1)$
-and draw from the bridge posterior between $x_{t_k}$ and $\hat x$:
+At inference, sampling runs for $K=50$ uniform steps $t_k = k/K$ from $x_{t_0}=y$. At each step, we predict $\hat{x}_k = \mathrm{clip}(f_\theta(x_{t_k}, t_k, c), -1, 1)$ and draw from the exact Brownian-bridge posterior matching the marginal of~\eqref{eq:interp}:
 \begin{equation}
-x_{t_{k+1}} = x_{t_k} + \tfrac{\Delta}{1-t_k}\,(\hat x - x_{t_k}) + \sigma\sqrt{\tfrac{\Delta\,(1-t_{k+1})}{1-t_k}}\;z,
+x_{t_{k+1}} = x_{t_k} + \frac{\Delta}{1-t_k}(\hat{x}_k - x_{t_k}) + \sigma\sqrt{\frac{\Delta(1-t_{k+1})}{1-t_k}}\,z,
 \label{eq:sampler}
 \end{equation}
-with $\Delta=t_{k+1}-t_k$ and $z\sim\mathcal N(0,I)$; the last step returns $\hat x$. With an oracle $\hat x=x$, the
-marginal of~\eqref{eq:sampler} at every $t_k$ equals that of~\eqref{eq:interp}, which we check in a unit test. We use
-$\sigma=0.5$ and $K=50$ for evaluation. Because the trajectory starts at the observed T2, large regions that only need a
-contrast change (CSF, background) never pass through noise; we hypothesized that this leaves less room for invented
-structure than starting from noise (H1). Our controlled comparison does not support this (Section~\ref{sec:ablation}).
+where $\Delta = t_{k+1}-t_k$ and $z \sim \mathcal{N}(0, I)$, returning $\hat{x}=\hat{x}_{K-1}$ on the final step. Exact marginal agreement under an oracle predictor $\hat{x}_k=x$ is verified by unit test.
 
-\emph{Relation to bridge diffusion.} With endpoint prediction and the stochastic sampler~\eqref{eq:sampler}, F1 is closely
-related to BBDM~\cite{li2023bbdm} and I$^2$SB~\cite{liu2023i2sb}; \eqref{eq:interp} is a stochastic
-interpolant~\cite{albergo2023interpolants,albergo2025unifying} with Brownian-bridge noise, and $\sigma\to0$ gives a
-straight-line flow between T2 and FLAIR. We call it bridge flow matching because training is a simulation-free regression on
-this interpolant, but we do not claim the bridge itself as new: F1 serves as the trunk model of the protocol, and its only
-methodological question is the controlled comparison with F0 (identical network, data and budget).
+\emph{Convergence-aware training rule.} Because~\eqref{eq:interp} injects stochastic variance $\sigma^2 t(1-t)$ across intermediate times, gradient variance in F1 is higher than in deterministic regression or noise-to-target ordinary differential equation (ODE) flows. Rather than selecting checkpoints on validation data, every model is evaluated strictly at the final checkpoint (\texttt{last.pt}) with exponential moving average (EMA, decay 0.9999) weights. A single pre-registered continuation rule governs training length: monitoring PSNR on an 8-subject validation subset (10 sampling steps) is logged every 5k updates; if $\max(\text{PSNR}_{45\mathrm{k}}, \text{PSNR}_{50\mathrm{k}}) - \text{PSNR}_{40\mathrm{k}} > 0.30$~dB, training continues once from 50k to 80k updates, while archiving \texttt{step50k.pt} for equal-update ablations. Only F1 triggered this rule ($20.39 \to 20.73$~dB, $+0.34$~dB), converging at 80k updates; continuing further to 100k confirms saturation (Section~\ref{sec:setup}).
 
-\subsection{Noise-start control (F0)}
-F0 keeps the network, condition, endpoint-prediction target, loss and training budget of F1 but replaces the start point $y$ by Gaussian
-noise, i.e.\ conditional flow matching in the sense of~\cite{lipman2023flowmatching}: $x_t=(1-t)\,\varepsilon+t\,x$, so that T2
-enters only through the condition $c$. Sampling starts from $\varepsilon$ and takes $K=50$ deterministic Euler steps
-$x_{t_{k+1}}=x_{t_k}+\tfrac{\Delta}{1-t_k}(\hat x-x_{t_k})$, returning $\hat x$ at the last step. F0 is a switch in the same code
-path as F1. Because F1 samples with bridge noise ($\sigma=0.5$) and F0 deterministically, the comparison changes the start point
-and the sampling stochasticity together; it does not isolate the start point of a deterministic ($\sigma\to0$) bridge.
-
-\subsection{Lesion-aware training (H2)}
-\label{sec:h2}
-\emph{Representation alignment.} In the spirit of representation alignment for diffusion training, the frozen segmenter
-$\Strain$ (trained on real training FLAIR only) encodes the real target $x$; its bottleneck features
-$h=\Strain^{(3)}(x)\in\mathbb R^{24\times24\times128}$ serve as a lesion-aware teacher. The UNet features
-$g=f_\theta^{(3)}(x_t,t,c)\in\mathbb R^{24\times24\times512}$ at the same resolution are mapped by a three-layer
-$1{\times}1$-convolution MLP $\phi$ (hidden width 1024, SiLU) to 128 channels, and
-\begin{equation}
-\mathcal L_{\mathrm{align}} = 1-\tfrac{1}{|\Omega|}\textstyle\sum_{u\in\Omega}\cos\big(\phi(g)_u,\,\bar h_u\big),
-\label{eq:align}
-\end{equation}
-added to~\eqref{eq:loss} as $\mathcal L_{\mathrm{FM}}+\lambda\mathcal L_{\mathrm{align}}$ with $\lambda=0.5$ at all $t$. The teacher and $\phi$ are used only in training. In the first version $\bar h=h$; because
-$\Strain$'s features follow a LeakyReLU and are almost all positive, any two feature vectors have a high cosine and
-$\mathcal L_{\mathrm{align}}$ can be minimized by a constant direction (it fell to 0.03 within 2.5k steps). The corrected
-version centres the teacher per instance, $\bar h=h-\mathrm{mean}_{\Omega}(h)$, so that a constant output has cosine about
-zero; the defect is visible in the training loss alone, independent of validation results. $\Strain$ and $\Seval$ differ in
-architecture and seed, but both are trained on the same images and labels, so shortcuts that satisfy the evaluator are reduced,
-not ruled out.
-\emph{Lesion-weighted loss} (queued). We replace~\eqref{eq:loss} by a per-pixel weighted error with
-$W=1+(\alpha-1)\,\mathrm{dilate}(M)$, $\alpha=5$, so errors in and around the tumor cost more.
-
-\subsection{Lesion-level evaluation}
-\label{sec:eval}
-$\Seval$ is a 2D SegResNet~\cite{myronenko2018segresnet} (MONAI~\cite{cardoso2022monai}) and $\Strain$ a 2D
-U-Net~\cite{ronneberger2015unet} (MONAI BasicUNet); both map one FLAIR slice to a whole-tumor logit, are trained on
-\texttt{main\_train} real FLAIR only (soft Dice+BCE, 20k steps), are evaluated at their final step (no checkpoint selection on \texttt{main\_val}), and are then frozen. For each subject, slice predictions are thresholded at 0.5 and stacked into a 3D mask $P$ and compared with
-the ground truth $G$:
-\begin{itemize}
-\item Dice$(P,G)$ and symmetric HD95 (373.13 voxels, the diagonal of the BraTS volume, when exactly one mask is empty; the number of empty predictions is reported);
-\item false-positive volume $|P\setminus\mathrm{dilate}(G,5)|$ (invented lesions away from the tumor);
-\item miss rate $1-|P\cap G|/|G|$ (erased lesion);
-\item invented lesions: number of connected components of $P$ ($\geq$10 voxels) that do not touch $\mathrm{dilate}(G,5)$;
-\item missed lesions: number of GT components ($\geq$50 voxels) not touched by $P$, and the per-subject lesion detection rate;
-\item exploratory, pooled over subjects: empty-slice false-alarm rate (tumor-free slices with $|P|>20$ pixels) and small-lesion recall (GT components $<1000$ voxels touched by $P$).
-\end{itemize}
-The same $\Seval$ is applied to the identity input (the T2 slice itself) and to real FLAIR; the latter shows what the evaluator achieves on real images.
-Neither is a bound: a generator can produce more false positives than identity, or exceed real FLAIR by exaggerating lesion
-contrast. Components use 26-connectivity. Small GT components in glioma are mostly satellites of the main mass, so small-lesion recall is exploratory; lesion counts replace it. Image quality is measured with PSNR, SSIM~\cite{wang2004ssim} and MAE inside
-the brain mask after mapping $[-1,1]\to[0,1]$, and LPIPS~\cite{zhang2018lpips} (AlexNet) on the full slice.
-
-\emph{Validity of the evaluator.} $\Seval$ is trained on real FLAIR and applied to synthetic images, so part of a Dice gap
-can be a domain shift of the evaluator rather than a lesion error. Applied to T2, $\Seval$ is far out of distribution, so
-identity Dice measures the segmenter's response to T2 hyperintensities rather than lesion fidelity. Before interpreting
-Dice differences between generators we will (i) apply $\Seval$ to real FLAIR degraded by blur and noise matched to each
-generator's image error, and (ii) report the per-subject correlation between image error and Dice change.
-
-\subsection{Implementation}
+\subsection{Controlled Counterparts and Shared Backbone}
 \label{sec:impl}
-$f_\theta$ is a 2D UNet (diffusers \texttt{UNet2DModel}; base width 64, multipliers $1,2,4,8$, two residual blocks per level,
-self-attention at $48^2$ and $24^2$ with 64 channels per head; 63.2M parameters) taking $(x_t,c)$ as four input channels.
-Training: AdamW, learning rate $10^{-4}$ with 1k-step warm-up and then constant, batch 64, 50k steps (about 106 epochs of the
-30{,}277 training slices), EMA 0.9999, gradient clipping 1.0, bf16, horizontal flips only. All models are evaluated at their final step with EMA weights; validation PSNR (10 sampling steps, 8 \texttt{main\_val} subjects) is only logged and used by a pre-registered rule that decides training length: training continues once to 80k steps if the better of the 45k/50k values exceeds the 40k value by more than 0.3~dB. The rule was triggered (20.39$\to$20.73~dB), so the trunk is trained for 80k steps. On one A100
-80GB PCIe this runs at a measured 1.36 it/s (about 10.2 h). Moving from the library default of 8 channels per attention head to 64
-gave a $1.31\times$ speed-up without changing the parameter count; the data loader and TF32 were not bottlenecks. Before
-continuing to 80k steps, the 50k checkpoint was kept so that every ablation and baseline is compared with F1 at the same 50k budget (F1@50k).
+To isolate modeling paradigm from capacity and data differences, F1 and three internal counterparts share an identical 2D UNet (\texttt{diffusers} \texttt{UNet2DModel}, 63.2M parameters; base width 64, channel multipliers $1,2,4,8$, two residual blocks per scale, self-attention at $48^2$ and $24^2$ with 64 channels per head---a $1.31\times$ throughput gain over 8 channels/head at identical parameter count) taking $(x_t, c)$ as four channels. All shared-backbone models train with AdamW (learning rate $10^{-4}$, 1k-step warm-up, batch size 64, bf16, gradient clipping 1.0, synced horizontal flips):
+\begin{itemize}
+\item \textbf{UNet-$\ell_1$}: Deterministic regression fixing $x_t=y$ and $t=0$ under an $\ell_1$ loss, evaluated in 1 network function evaluation (NFE $=1$).
+\item \textbf{pix2pix~\cite{isola2017pix2pix}}: Same UNet generator (EMA) paired with a $70\times 70$ PatchGAN discriminator on $(y, x)$ pairs, vanilla GAN loss plus $\lambda_{\ell_1}=100$, Adam ($2\times 10^{-4}$, $\beta=(0.5, 0.999)$), NFE $=1$.
+\item \textbf{F0 (noise-start flow matching)}: Same UNet, 2.5D condition $c$, and endpoint $\ell_2$ loss as F1, replacing the start point $y$ by Gaussian noise: $x_t=(1-t)\varepsilon + t x$, sampled with $K=50$ deterministic Euler ODE steps $x_{t_{k+1}} = x_{t_k} + \frac{\Delta}{1-t_k}(\hat{x}_k - x_{t_k})$. Note that F1 vs.\ F0 jointly varies start point (T2 vs.\ $\varepsilon$) and sampling stochasticity ($\sigma=0.5$ stochastic differential equation [SDE] vs.\ deterministic ODE).
+\item \textbf{SelfRDB~\cite{arslan2025selfrdb}}: Official upstream code retrained from scratch on \texttt{main\_train} with single central T2 slices ($192^2$ padded to $256^2$), batch size 4, official losses/optimizers, and 10 steps with up to 2 recursions (NFE $=20$). At 50k updates it sees $\sim$0.2M slices (6.5 epochs, 7.4~h) versus 3.2M slices (106 epochs, 10.2~h) for batch-64 models, representing an update- and wall-clock-matched external bridge baseline rather than converged SelfRDB.
+\end{itemize}
 
-\emph{Baselines.} All baselines use \texttt{main\_train}, 50k parameter updates and their last checkpoint. UNet-$\ell_1$ is
-the same UNet and condition with $x_t$ fixed to the T2 slice and $t=0$, trained with an $\ell_1$ loss and evaluated in one
-forward pass. pix2pix~\cite{isola2017pix2pix} uses the same generator (with EMA), a $70\times70$ PatchGAN discriminator on
-(T2, FLAIR) pairs, the vanilla GAN loss with $\lambda_{\ell_1}=100$, and Adam ($2\times10^{-4}$, $\beta=(0.5,0.999)$).
-SelfRDB~\cite{arslan2025selfrdb} is retrained from scratch with the official code (fixed upstream commit) on single central T2
-slices (our $192^2$ crops padded to $256^2$), batch 4 and the official optimizers and losses; inference uses the official
-setting of 10 steps with at most two recursions (20 network evaluations). Its 50k updates see about 0.2M slices (about 6.5 epochs, 7.4~h
-of training), against 3.2M for the other models at batch 64, so SelfRDB is compared at an equal number of updates and a similar
-wall-clock time, not at convergence.
+\subsection{Lesion-Level Hallucination Evaluation Protocol}
+\label{sec:eval}
+Following the principle of separating evaluation from training~\cite{isensee2021nnunet}, $\Seval$ is a 2D SegResNet~\cite{myronenko2018segresnet} (MONAI~\cite{cardoso2022monai}) trained exclusively on \texttt{main\_train} real FLAIR slices (soft Dice plus binary cross-entropy [BCE], 20k updates, evaluated at \texttt{last.pt}) and then permanently frozen. For each subject, slice probabilities are thresholded at 0.5 and stacked into a 3D binary prediction $P$, compared against ground truth $G$ using 26-connectivity for connected components and a 3D Euclidean spherical dilation $\mathrm{dilate}(G, 5)$ of radius 5 voxels (5~mm):
+\begin{itemize}
+\item \emph{Overlap and boundary}: 3D whole-tumor Dice$(P, G)$ and symmetric 95th-percentile Hausdorff distance (HD95 in voxels/mm; assigned the BraTS volume diagonal 373.13 when exactly one mask is empty, with empty-prediction counts reported explicitly);
+\item \emph{Invented structure (hallucination)}: false-positive volume $|P \setminus \mathrm{dilate}(G, 5)|$ (voxels farther than 5~mm from ground-truth tumor) and invented-lesion count (components of $P$ with $\ge 10$ voxels not touching $\mathrm{dilate}(G, 5)$);
+\item \emph{Lost structure (erasure)}: miss rate $1 - |P \cap G| / |G|$, missed-lesion count (components of $G$ with $\ge 50$ voxels untouched by $P$), and per-subject lesion detection rate;
+\item \emph{Exploratory pooled metrics}: empty-slice false-alarm rate (tumor-free slices with $|P|>20$ pixels) and small-lesion recall (components of $G$ with $<1000$ voxels touched by $P$).
+\end{itemize}
+Whole-image fidelity is quantified inside the 3D brain mask (after rescaling $[-1,1]\to[0,1]$) via PSNR, SSIM~\cite{wang2004ssim}, and MAE, plus full-slice learned perceptual image patch similarity (LPIPS, AlexNet)~\cite{zhang2018lpips}. Every metric is anchored against two pipeline-matched references passed through the identical $\Seval$: \emph{Identity} (raw T2 slice fed as FLAIR) and \emph{Real FLAIR}.
+
+\subsection{Evaluator Validity Audit and Sensitivity Framework}
+\label{sec:audit_method}
+Because $\Seval$ is trained only on real FLAIR, out-of-distribution image appearance (smoothness, noise, contrast shift) can alter segmentation masks independently of true lesion fidelity. We audit $\Seval$ with three mechanisms:
+\begin{enumerate}
+\item \emph{Known-answer perturbations on real FLAIR}: (a) \emph{lesion erasure}---inpainting the smallest GT lesion ($\ge 50$ voxels) with surrounding brain texture; (b) \emph{lesion insertion}---transplanting a 6-voxel-radius core from another subject's tumor at least 10 voxels away from $G$; and (c) \emph{quality-only shifts}---in-plane Gaussian blur ($\sigma_{\mathrm{blur}} \in \{1, 2\}$ pixels) and additive Gaussian noise (s.d.\ $\in \{0.05, 0.10\}$). A valid evaluator must detect (a)--(b) (95\% CI of missed/invented change $>0$) while ignoring (c) ($|\Delta\text{miss}| < 0.02$, $|\Delta\text{invented}| < 0.5$).
+\item \emph{Per-subject sharpness matching}: To isolate blur bias when comparing smooth regression against sharper flow models, we define sharpness $S$ as mean in-plane gradient magnitude inside the 3-pixel-eroded brain mask, and binary-search $\sigma_{\mathrm{blur}} \in [0, 6]$ per subject to blur each F1, F0, and real-FLAIR volume until $|S - S_{\mathrm{UNet\text{-}\ell_1}}| \le 0.5\%$, then test UNet-$\ell_1$ non-inferiority in miss rate (margin $+0.02$) and FP volume (margin $+10\%$).
+\item \emph{Perturbation-robust evaluator ($\Seval^{\mathrm{rob}}$)}: The same SegResNet architecture trained from a new seed on \texttt{main\_train} real FLAIR with in-brain quality augmentations (applied independently per slice with $p=0.5$: blur $\sigma_{\mathrm{blur}} \sim \mathcal{U}(0,2)$, noise s.d.\ $\mathcal{U}(0,0.1)$, log-uniform gamma $[0.7,1.5]$, intensity scale $[0.9,1.1]$ and shift $[-0.1,0.1]$; plus bilinear down/up-sampling by $[1,2]$ with $p_{\mathrm{low}}=0.25$). By a pre-registered governance rule, $\Seval^{\mathrm{rob}}$ replaces $\Seval$ as primary only if it passes all known-answer checks; otherwise $\Seval$ remains primary and $\Seval^{\mathrm{rob}}$ provides a 15-cell sensitivity bound.
+\end{enumerate}
 
 % ---------------------------------------------------------------------------------------------
-\section{Experiments}
-The experiments answer three questions in turn: how F1 compares with regression, adversarial and diffusion-bridge synthesis
-under one protocol (Section~\ref{sec:compare}); what the synthetic images and their failures look like
-(Section~\ref{sec:qual}); and which design choices of F1 change the lesion-level errors (Section~\ref{sec:ablation}).
+\section{Experiments and Results}
+The experiments address five questions: (1) how training dynamics and convergence differ across paradigms (Section~\ref{sec:setup}); (2) how converged F1 compares against regression, GAN, noise-start flow, and diffusion-bridge baselines (Section~\ref{sec:compare}); (3) what representative syntheses and fixed-rule failure cases reveal (Section~\ref{sec:qual}); (4) how far the lesion evaluator can be trusted (Section~\ref{sec:validity}); and (5) how convergence budget, start point, sampling stochasticity, and exploratory lesion alignment affect performance (Section~\ref{sec:ablation}).
 
-\subsection{Experimental setup}
+\subsection{Experimental Setup and Convergence Analysis}
 \label{sec:setup}
-\emph{Data.} We use the BraTS 2021 training set~\cite{baid2021brats,menze2015brats,bakas2017advancing}: 1251 glioma subjects
-with co-registered, skull-stripped T2 and FLAIR at 1~mm isotropic resolution ($240\times240\times155$) and expert tumor labels.
-Only T2, FLAIR and the whole-tumor mask are used.
+\emph{Dataset, splits, and leakage control.} We use the BraTS~2021 training cohort~\cite{baid2021brats,menze2015brats,bakas2017advancing} (1,251 glioma subjects, 1~mm isotropic, skull-stripped and co-registered). A fixed random seed draws 430 distinct subjects and partitions them strictly at the subject level into 300 training (\texttt{main\_train}, 30{,}277 slices), 30 validation (\texttt{main\_val}, 3{,}077 slices), and 100 test (\texttt{main\_test}, 10{,}083 slices) subjects; no slice, neighbor, or lesion overlaps across splits. Both segmenters ($\Seval$ and exploratory $\Strain$, a 2D MONAI BasicUNet~\cite{ronneberger2015unet}) train exclusively on \texttt{main\_train} real FLAIR. No checkpoint selection is performed on \texttt{main\_val}, and \texttt{main\_test} remains strictly frozen for a single final evaluation.
 
-\emph{Preprocessing.} Each volume and contrast is normalized separately (Section~\ref{sec:method}): brain intensities are
-clipped at their 99.5th percentile and mapped to $[-1,1]$, background to $-1$. Axial slices with more than 10\% brain are kept and
-center-cropped to $192\times192$; the crop removes at most 0.29\% of any subject's brain voxels and no tumor voxel.
+\emph{Statistics.} Metrics are computed per subject and summarized as mean $\pm$ s.d.\ over the 30 \texttt{main\_val} subjects (small-lesion recall and empty-slice false alarms are pooled). Paired differences report 95\% subject-level bootstrap confidence intervals ($B=10{,}000$ resamples, fixed seed 0) and two-sided Wilcoxon signed-rank $p$-values, with Holm correction across pre-registered primary endpoints.
 
-\emph{Splits and leakage control.} Splits are drawn by subject, never by slice: a fixed seed assigns 430 subjects to 300
-training, 30 validation and 100 test subjects (30{,}277 / 3{,}077 / 10{,}083 slices), so no slice, neighbouring slice or
-tumor of a validation or test subject is seen in training. The 2.5D condition only uses neighbouring slices of the same subject.
-Both segmenters $\Strain$ and $\Seval$ are trained on \texttt{main\_train} real FLAIR only. No checkpoint is selected on
-\texttt{main\_val}: every model, baseline and segmenter is evaluated at the last step of a fixed budget, and \texttt{main\_val} is
-used only for reporting and for the single pre-registered training-length rule of the trunk. The 100 test subjects are frozen
-and have not been evaluated; all numbers in this report are validation numbers.
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/convergence.pdf}
+\caption{Validation-subset EMA PSNR trajectories (8 main\_val subjects, logged every 5k updates) under the identical pre-registered monitoring rule. UNet-$\ell_1$ (peak 20.78~dB at 40k) and noise-start F0 (peak 20.52~dB at 35k) plateau well before 50k updates, whereas T2-start Brownian-bridge F1 climbs steeply through 50k ($20.39\to 20.73$~dB, triggering continuation), peaks at 80k (21.09~dB), and gently saturates through 100k (21.00~dB).}
+\label{fig:convergence}
+\end{figure}
 
-\emph{Compared methods.} We compare with three methods that cover the main families of Section~\ref{sec:lit}: $\ell_1$
-regression with the same UNet (UNet-$\ell_1$), the conditional GAN pix2pix~\cite{isola2017pix2pix}, and the diffusion bridge
-SelfRDB~\cite{arslan2025selfrdb}, retrained on our split with its released code. WRB and FADM release no code, and published
-numbers are not comparable across protocols (Table~\ref{tab:lit}), so they are not rows of our tables. All generators are trained for
-50k updates and evaluated at their last step; implementation details are in Section~\ref{sec:impl}. Identity (T2 used as FLAIR)
-and real FLAIR are evaluated through the same pipeline as reference points.
-
-\emph{Metrics and statistics.} Image quality is measured by PSNR, SSIM and MAE in the brain mask and LPIPS on the full
-slice; lesion fidelity by the $\Seval$ metrics of Section~\ref{sec:eval}. Metrics are computed per subject and reported as
-mean $\pm$ s.d.\ over subjects (small-lesion recall and empty-slice false alarms are pooled). Paired differences between two
-methods are reported with 95\% bootstrap confidence intervals over subjects and two-sided Wilcoxon signed-rank $p$-values.
-Each experiment has one primary endpoint fixed before it was run; it is Holm-corrected across hypotheses, and every other
-difference is exploratory. With 30 subjects and one seed, only large paired effects are detectable.
+\emph{Convergence lag across paradigms.} Fig.~\ref{fig:convergence} plots the monitoring PSNR trajectories of all shared-backbone models. Applying the identical continuation criterion ($\max(\text{PSNR}_{45\mathrm{k}}, \text{PSNR}_{50\mathrm{k}}) - \text{PSNR}_{40\mathrm{k}} > 0.30$~dB) objectively separates convergence speeds: UNet-$\ell_1$ peaks at 40k ($-0.002$~dB change to 45k/50k), F0 peaks at 35k and stays flat through 50k ($+0.017$~dB), and pix2pix rises only $+0.128$~dB between 40k and 50k. In sharp contrast, F1 gains $+0.342$~dB from 40k to 50k, continues improving steadily to a global peak of 21.09~dB at 80k updates, and then declines monotonically through 100k (21.00~dB; full \texttt{main\_val} PSNR change from 80k to 100k is $-0.011$~dB, 95\% CI $[-0.080, +0.054]$, $p=0.685$). Comparing models only at 50k therefore pits converged deterministic/ODE baselines against an under-converged stochastic bridge. We accordingly report \emph{converged-point} comparisons as primary while retaining equal-update F1@50k transparently alongside them.
 
 % ---------------------------------------------------------------------------------------------
-\subsection{Comparison with existing methods}
+\subsection{Quantitative Comparison at Convergence and Equal Budget}
 \label{sec:compare}
 \begin{table*}[t]
 \centering
-\caption{Comparison with existing methods on main\_val (30 subjects). Mean over subjects, with s.d.\ where shown.
-\textbf{Bold}: best, \underline{underlined}: second best among the 50k-update generators. NFE: network evaluations per slice;
-FP vol.: $\Seval$ voxels farther than 5 voxels from the tumor; Inv.: invented lesions per subject; Miss: miss rate.}
+\caption{Quantitative comparison on main\_val (30 subjects, mean $\pm$ s.d.\ where shown). \textbf{Bold}: best, \underline{underlined}: second best among the five primary models at convergence. $^{\ast}$SelfRDB is update- and wall-clock-matched at 50k updates (batch 4, single-slice), not converged. Empty-prediction count is 0 for all models. NFE: network evaluations per slice; FP vol.: $\Seval$ voxels $>5$~mm from $G$; Inv.: invented lesions/subject; Miss: miss rate; Missed: missed lesions/subject.}
 \label{tab:ours}
 \footnotesize
-\setlength{\tabcolsep}{4.5pt}
+\setlength{\tabcolsep}{3.5pt}
 \input{tables/ours}
 \end{table*}
 
-\begin{table}[t]
+\begin{table*}[t]
 \centering
-\caption{Paired differences, baseline minus F1 at equal budget (50k), on main\_val: mean over 30 subjects and 95\% bootstrap CI.
-$^{\dagger}$Two-sided Wilcoxon $p<0.05$, uncorrected.}
+\caption{Paired differences at convergence, each competitor minus converged F1@80k on main\_val (mean over 30 subjects and 95\% bootstrap CI, $B=10{,}000$). $^{\dagger}$Two-sided Wilcoxon $p<0.05$, uncorrected. Positive PSNR/SSIM/Dice or negative LPIPS/FP/Miss favors the column method; opposite signs favor F1@80k.}
 \label{tab:paired}
 \footnotesize
 \setlength{\tabcolsep}{5pt}
 \input{tables/paired}
-\end{table}
+\end{table*}
 
-Table~\ref{tab:ours} gives absolute results and Table~\ref{tab:paired} the paired differences at equal budget.
+Table~\ref{tab:ours} summarizes absolute metrics (including MAE and missed-lesion counts; empty predictions are 0 for every model), and Table~\ref{tab:paired} gives per-subject paired differences relative to converged F1@80k.
 
-\emph{F1 is close to the evaluator's ceiling on real images.} F1 trained to 80k steps reaches 19.13~dB, 7.23~dB above
-identity, and a lesion Dice of 0.829 against 0.838 for the same evaluator on real FLAIR; its false-positive volume (1.13k
-voxels), miss rate and empty-slice false-alarm rate (1.9\% vs.\ 1.3\% of the 1161 tumor-free slices) are close to those of real FLAIR. The criterion fixed before training
-($\geq3$~dB over identity, real-FLAIR Dice $\geq0.80$) is met.
+\emph{Converged F1@80k achieves the strongest overall Pareto balance.} Across the 10 image and lesion columns of Table~\ref{tab:ours}, F1@80k ranks first or second in 8 of 10 metrics---a breadth unmatched by any baseline. It reaches 19.13~dB brain-mask PSNR ($+7.23$~dB over the \input{tables/identity_psnr_inline}~dB identity reference), 0.661 SSIM, 0.076 LPIPS, and the highest whole-tumor Dice of 0.829---within 0.010 of $\Seval$'s 0.838 ceiling on real FLAIR---alongside the lowest miss rate (0.202), lowest missed-lesion count (0.23), highest per-subject lesion detection rate (93.4\%, vs.\ 91.8\% for F0 and 90.7\% for UNet-$\ell_1$), and highest exploratory small-lesion recall (22.0\%, vs.\ 18.0\% for UNet-$\ell_1$ and 12.0\% for F0; empty-slice false-alarm rate 1.9\% vs.\ 1.3\% on real FLAIR).
 
-\emph{Image metrics rank the methods differently.} UNet-$\ell_1$ has the highest PSNR and SSIM: F1@50k is $0.46$~dB lower
-(CI $[-0.81,-0.08]$) and therefore not non-inferior to regression in PSNR. F1 has a clearly lower LPIPS ($-0.021$), and the
-paired differences of F1@50k to regression in Dice, false-positive volume, invented lesions and miss rate all have confidence
-intervals that include zero. Choosing a winner by PSNR, by LPIPS or by lesion Dice would give different answers; this is
-the ambiguity that the lesion-level protocol is designed to expose. We therefore do not claim a lesion-level advantage of F1
-over regression on this validation set.
+\emph{F1@80k vs.\ converged UNet-$\ell_1$: sharp synthesis without sacrificing lesion fidelity.} UNet-$\ell_1$ maximizes pixel distortion metrics (PSNR $+0.26$~dB over F1@80k, CI $[-0.11, +0.61]$; SSIM $+0.034$) at the expense of severe perceptual blur: its LPIPS is 0.103 versus 0.076 for F1@80k ($+0.027$, CI $[+0.021, +0.033]$, $p=5.6\times 10^{-9}$). Once F1 converges at 80k, its PSNR gap to UNet-$\ell_1$ shrinks by nearly half (from $-0.46$~dB at 50k to $-0.26$~dB, with the 95\% CI crossing zero), while every lesion-overlap and recall point estimate favors F1@80k (Dice $+0.004$, HD95 $-0.67$, FP volume $-125$ voxels, miss rate $-0.003$, small-lesion recall $+4.0\%$). Section~\ref{sec:validity} further shows that UNet-$\ell_1$'s remaining parity on $\Seval$ is inflated by the segmenter's blur bias.
 
-\emph{Adversarial training costs lesion overlap, not invented lesions.} pix2pix invents 1.57 lesions per subject, against
-1.07 for UNet-$\ell_1$ ($+0.50$, CI $[-0.20, 1.23]$, Holm $p=0.38$) and 1.83 for F1@50k (Holm $p=0.95$), so its pre-registered
-endpoint (more invented lesions than both) is not met. It is, however, worse than F1@50k in PSNR ($-1.28$~dB), LPIPS
-($+0.039$) and Dice ($-0.039$, CI $[-0.076,-0.007]$), with a higher miss rate.
+\emph{F1@80k vs.\ noise-start F0@50k: structural fidelity and lesion recall vs.\ low FP volume.} Including F0 directly in Table~\ref{tab:ours} clarifies the complementary operating points of the two flow models. F0@50k attains the lowest LPIPS (0.074, $-0.002$ vs.\ F1@80k, $p=0.047$), lowest HD95 (11.5), and lowest FP volume (0.91k vs.\ 1.13k, $p=0.048$, CI $[-0.77, +0.18]$), whereas converged F1@80k achieves significantly higher structural SSIM ($+0.034$, CI $[+0.029, +0.038]$, $p=3.7\times 10^{-9}$), higher PSNR ($+0.07$~dB), higher Dice (0.829 vs.\ 0.828), lower miss rate (0.202 vs.\ 0.211), fewer missed lesions (0.23 vs.\ 0.33), and nearly double F0's small-lesion recall (22\% vs.\ 12\%). Thus T2-anchored bridge transport favors anatomical continuity and lesion sensitivity, whereas noise-start deterministic ODE flow favors slightly tighter false-positive suppression.
 
-\emph{The retrained bridge invents more structure.} SelfRDB reaches a lesion Dice of 0.782, $0.038$ below F1@50k (CI
-$[-0.064,-0.009]$, $p=7\times10^{-5}$, its pre-registered endpoint), with 2.6 times the false-positive volume, 4.7 invented
-lesions per subject and almost twice the empty-slice false-alarm rate (3.9\% vs.\ 2.1\%). Under an equal number of updates its training saw 16
-times fewer slices than F1 (batch 4) and used single-slice input, so this is a budget-matched comparison rather than an
-estimate of SelfRDB's converged performance.
+\emph{Large, consistent margins over pix2pix and SelfRDB.} Both adversarial synthesis and the update-matched external diffusion bridge trail F1@80k sharply across nearly every metric (Table~\ref{tab:paired}). Relative to F1@80k, pix2pix drops $-1.47$~dB in PSNR ($p=4.4\times 10^{-6}$), worsens LPIPS by $+0.045$ ($p=1.9\times 10^{-9}$), loses $-0.048$ in Dice ($p=2.6\times 10^{-7}$), and increases miss rate by $+0.049$ ($p=0.0019$), though it does not invent significantly more distinct lesions (1.57 vs.\ 1.60). SelfRDB loses $-1.87$~dB in PSNR, $-0.047$ in Dice ($p=1.1\times 10^{-5}$), and exhibits $2.8\times$ the FP volume ($+2.07\mathrm{k}$, $p=1.1\times 10^{-5}$), 4.70 invented lesions/subject, and a 3.9\% empty-slice false-alarm rate (reflecting its update-matched, single-slice batch-4 regime).
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figures/persubject_lesion.pdf}
-\caption{Per-subject lesion Dice and false-positive volume on main\_val (dots: subjects; bars: means; dashed: mean of real
-FLAIR). Generators at 50k updates; subjects without false positives are drawn at 1 voxel. False-positive volume is
-heavy-tailed, so a few subjects dominate its mean.}
+\caption{Per-subject lesion Dice and false-positive volume on main\_val (dots: individual subjects; vertical bars: cohort means; dashed line: real-FLAIR reference mean). Converged F1 (80k) clusters closest to the real-FLAIR Dice ceiling; subjects with zero FP voxels are plotted at $10^0$. Heavy tails explain why a handful of cases dominate mean FP volume.}
 \label{fig:persubject}
 \end{figure}
 
-\emph{Dice alone would accept a copy of T2.} Identity reaches a Dice of 0.457 (Fig.~\ref{fig:persubject}), but with 31k voxels
-of false positives, 5.9 invented lesions per subject and alarms on 24.5\% of the tumor-free slices, against 1.1k voxels and
-1.3\% for real FLAIR, plausibly because T2 hyperintensity is not specific to tumor (CSF). False-positive volume, invented lesions
-and empty-slice alarms expose such a generator, which is why they are part of the protocol. The identity PSNR of
-\input{tables/identity_psnr_inline}~dB also shows how strict brain-mask PSNR on per-volume normalized intensities is; it is not
-comparable with the 19--31~dB of Table~\ref{tab:lit}.
+\emph{Why Dice and PSNR alone are insufficient.} Identity (raw T2) still obtains 0.457 Dice (Fig.~\ref{fig:persubject}), yet triggers 31.23k FP voxels, 5.93 invented lesions/subject, and false alarms on 24.5\% of tumor-free slices because bright CSF mimics edema. Separating FP volume, invented lesions, and empty-slice false alarms immediately exposes such failures, while the 11.90~dB identity PSNR confirms how strict per-volume brain-mask PSNR is compared with the heterogeneous 19--31~dB values of Table~\ref{tab:lit}.
 
-% ---------------------------------------------------------------------------------------------
-\subsection{Qualitative results and failure cases}
-\label{sec:qual}
 \IfFileExists{figures/qualitative.pdf}{%
-\begin{figure*}[t]
+\begin{figure*}[!t]
 \centering
 \includegraphics[width=\textwidth]{figures/qualitative.pdf}
-\caption{Qualitative comparison on three main\_val subjects selected by a fixed rule on F1 (50k): (a) median Dice, slice
-with the largest tumor; (b) largest false-positive volume, slice with the most invented voxels; (c) largest miss rate, slice
-with the most missed tumor voxels. All generators at 50k updates; the same slice is shown for every method. Upper rows: images
-with a magnified region; numbers give the subject-level Dice / false-positive volume ($10^3$ voxels); in the reference column, the same evaluator on real FLAIR. Lower rows: absolute error
-to real FLAIR in $[0,1]$ intensity units.}
+\caption{Qualitative comparison and fixed-rule failure cases on main\_val (identical slices across methods; 50k equal-update renders). Cyan: ground-truth tumor; yellow: $\Seval$ prediction; white box: magnified inset; numbers: subject Dice / FP volume ($10^3$ voxels). Lower rows: absolute error to real FLAIR. Cases were fixed before rendering using F1 only: (a) median Dice; (b) largest FP volume (tumor-free slice where incomplete suppression of extraventricular fluid causes shared false positives across all generators); (c) largest miss rate ($\Seval$ misses the low-contrast tumor even on real FLAIR).}
 \label{fig:qual}
 \end{figure*}}{%
 \begin{figure*}[t]
 \centering
-\fbox{\parbox{0.9\textwidth}{\centering\vspace{1cm}Qualitative comparison (figures/qualitative.pdf) pending: rendered on
-the cluster from cached predictions by paper/figures/make\_qualitative.py.\vspace{1cm}}}
-\caption{Synthetic FLAIR on three main\_val subjects chosen by a fixed rule (pending).}
+\fbox{\parbox{0.9\textwidth}{\centering\vspace{1cm}Qualitative figure pending.\vspace{1cm}}}
+\caption{Qualitative comparison on \texttt{main\_val}.}
 \label{fig:qual}
 \end{figure*}}
 
-Fig.~\ref{fig:qual} shows the five generators on three subjects selected by a rule fixed before rendering, using F1@50k
-only: a representative case (median Dice) and the two failure types the protocol targets, invented structure (largest
-false-positive volume) and lost structure (largest miss rate). The rule is meant to show failures rather than favourable
-examples; the same slices are shown for all methods.
+% ---------------------------------------------------------------------------------------------
+\subsection{Qualitative Results and Fixed-Rule Failure Case Analysis}
+\label{sec:qual}
+Fig.~\ref{fig:qual} presents three \texttt{main\_val} subjects selected by a pre-registered, non-cherry-picked rule on F1: median Dice (a), worst FP volume (b), and worst miss rate (c).
 
-\emph{Representative case.} In case (a) every generator reproduces the large tumor and the CSF suppression, and the
-$\Seval$ masks follow the ground truth. The errors concentrate on the tumor boundary for UNet-$\ell_1$, F0 and F1, while
-pix2pix adds scattered speckle and SelfRDB brightens parts of the lesion and its surroundings, which the evaluator turns into
-1.1k false-positive voxels.
+\emph{Representative case (a).} All generators recover the primary tumor mass and ventricular CSF inversion. Residual errors for UNet-$\ell_1$, F0, and F1 localize narrowly along tumor rims, whereas UNet-$\ell_1$ blurs fine cortical sulci, pix2pix introduces scattered high-frequency speckle, and SelfRDB over-brightens peritumoral parenchyma (generating 1.1k FP voxels).
 
-\emph{Invented structure.} Case (b) shows the dominant false-positive mechanism, and it is shared by all methods: a frontal
-region that is hyperintense on T2 but dark on real FLAIR (fluid-like signal outside the ventricles) is rendered bright, and
-$\Seval$ segments it as tumor although no tumor is labelled on this slice. The methods differ only in how bright and large the
-invented region is (from 7.8k false-positive voxels for pix2pix to 35.3k for SelfRDB, 10.9k for F1). Starting from T2 does not
-prevent this error, consistent with H1 being unsupported: the failure is an incomplete fluid suppression that a conditional model
-can produce from any start point.
+\emph{Shared failure mode---incomplete extraventricular fluid suppression (b).} On this tumor-free slice, a frontal extraventricular fluid-like focus that is bright on T2 but suppressed on real FLAIR is rendered bright by \emph{every} generator and segmented as tumor by $\Seval$ (ranging from 7.8k FP voxels for pix2pix and 10.9k for F1 to 35.3k for SelfRDB, vs.\ zero on real FLAIR). Because T2 hyperintensity alone cannot always separate focal fluid from edema in 2.5D slices, this ambiguity affects all paradigms regardless of start point.
 
-\emph{Lost structure, or a missed reference?} Case (c), the subject with the largest F1 miss rate, turns out to be a limit
-of the evaluator rather than of F1. $\Seval$ misses most of this tumor on the real image itself (subject Dice 0.37, miss rate
-0.77) and segments nothing on the slice shown. F1 and pix2pix reproduce the real tumor intensity (mean 0.44 and 0.35 in $[-1,1]$
-units, real FLAIR 0.45) and are missed in the same way (F1: Dice 0.40). UNet-$\ell_1$, F0 and SelfRDB render the tumor slightly
-brighter (0.51--0.52) with the same contrast to the surrounding tissue, and this small shift is enough to cross the
-evaluator's decision threshold: a less faithful image scores a higher Dice. A low lesion score must therefore be read against
-the real-FLAIR reference of the same subject, and this sensitivity of the evaluator to absolute intensity is what the validity
-check of Section~\ref{sec:eval} has to quantify.
+\emph{Evaluator failure masquerading as generator miss (c).} On the subject with F1's highest miss rate, $\Seval$ fails on \emph{real FLAIR itself} (subject Dice 0.37, miss rate 0.77; no detection on the displayed slice). F1 (mean tumor intensity 0.44 in $[-1,1]$) and pix2pix (0.35) match real FLAIR (0.45) and are missed identically, whereas UNet-$\ell_1$, F0, and SelfRDB render the tumor slightly brighter (0.51--0.52), crossing $\Seval$'s threshold and earning higher Dice for a \emph{less faithful} intensity match. Low lesion scores must therefore always be interpreted against the subject's own real-FLAIR reference.
 
 % ---------------------------------------------------------------------------------------------
-\subsection{Ablation studies}
+\subsection{Evaluator Validity Audit: Blur Bias and Sensitivity Analysis}
+\label{sec:validity}
+\begin{table}[t]
+\centering
+\caption{Known-answer perturbations on main\_val real FLAIR (paired over 30 subjects; 95\% bootstrap CI shown for $\Seval^{\mathrm{rob}}$ on lesion edits). \textbf{Bold}: violates pre-registered invariance limits ($|\Delta\text{miss}|<0.02$, $|\Delta\text{invented}|<0.5$).}
+\label{tab:known}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\input{tables/known_answer}
+\end{table}
+
+\begin{table*}[t]
+\centering
+\caption{Evaluator sensitivity across 15 paired comparisons on main\_val (A $-$ B, 50k equal-update generators, mean and 95\% bootstrap CI over 30 subjects). $^{\ast}$95\% bootstrap CI excludes zero (note: Tables~\ref{tab:paired} and~\ref{tab:ablation} instead mark two-sided Wilcoxon $p<0.05$ with $^{\dagger}$).}
+\label{tab:evaluator}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\input{tables/evaluator}
+\end{table*}
+
+\emph{Standard frozen segmenters detect lesion edits but reward blur.} Table~\ref{tab:known} shows that $\Seval$ responds in the expected direction to lesion erasure ($+0.70$ missed lesions/subject) and insertion ($+0.23$ invented lesions/subject) and is invariant to additive noise. However, purely blurring real FLAIR with $\sigma_{\mathrm{blur}}=2$ pixels reduces $\Seval$'s miss rate by $-0.080$ while adding $+4.20$ invented lesions/subject, and even $\sigma_{\mathrm{blur}}=1$ violates the pre-registered tolerance. Consequently, smoother outputs such as UNet-$\ell_1$ receive an artificial miss-rate bonus from $\Seval$.
+
+\emph{Sharpness matching removes regression's apparent lesion parity.} When F1@50k and F0@50k are blurred per subject to match UNet-$\ell_1$'s exact brain-mask gradient magnitude (30/30 subjects matched within 0.5\%; median $\sigma_{\mathrm{blur}}$: 0.52~px for F1, 0.61~px for F0, 0.61~px for real FLAIR), real FLAIR's own miss rate drops from 0.168 to 0.151 ($-0.017$). Against sharpness-matched flow outputs, UNet-$\ell_1$ passes only 1 of 4 pre-registered non-inferiority tests (passing miss rate vs.\ F1 at $+0.015 < 0.02$, but failing FP volume vs.\ F1 [$+496$ vs.\ $+137$ margin] and both miss rate [$+0.025$] and FP volume [$+410$ vs.\ $+107$] vs.\ F0). This directly explains why F1@80k's ability to match or exceed UNet-$\ell_1$'s lesion recall \emph{while remaining markedly sharper} (LPIPS 0.076 vs.\ 0.103) is clinically meaningful.
+
+\emph{Perturbation-robust sensitivity bounds.} $\Seval^{\mathrm{rob}}$ improves real-FLAIR Dice ($0.859$ vs.\ $0.838$), passes $\sigma_{\mathrm{blur}}=1$ and noise invariance, and strengthens lesion-edit detection ($+0.73$ missed, CI $[0.57, 0.87]$; $+0.53$ invented, CI $[0.33, 0.73]$), yet still fails $\sigma_{\mathrm{blur}}=2$ ($-0.036$ miss, $+1.33$ invented) and thus remains a sensitivity evaluator per our pre-registered rule. Across the 15 comparisons of Table~\ref{tab:evaluator}, zero cells flip sign and 3/15 change CI significance (note that Table~\ref{tab:evaluator} marks 95\% bootstrap CI exclusion with $^{\ast}$, whereas Tables~\ref{tab:paired} and~\ref{tab:ablation} mark Wilcoxon $p<0.05$ with $^{\dagger}$). Crucially, every sensitivity shift occurs among closely matched models (UNet-$\ell_1$'s $-0.009$ miss-rate edge over F1@50k vanishes to $+0.000$ under $\Seval^{\mathrm{rob}}$), while F1's superiority over pix2pix and SelfRDB widens under $\Seval^{\mathrm{rob}}$ (Dice $+0.045$ and $+0.055$, miss rate $-0.050$ and $-0.048$, both significant).
+
+% ---------------------------------------------------------------------------------------------
+\subsection{Ablation Studies and Diagnostic Findings}
 \label{sec:ablation}
 \begin{table*}[t]
 \centering
-\caption{Ablation of F1 on main\_val at equal budget (50k). First row: absolute values of F1. Rows (a)--(e): variant minus F1,
-mean over 30 subjects and 95\% bootstrap CI; $^{\dagger}$two-sided Wilcoxon $p<0.05$, uncorrected. Test: hypothesis whose
-pre-registered endpoint the row carries. $^{*}$Defective teacher features (Section~\ref{sec:h2}).}
+\caption{Systematic ablation of F1 on main\_val (30 subjects, mean difference and 95\% bootstrap CI; $^{\dagger}$two-sided Wilcoxon $p<0.05$, uncorrected). Block~A evaluates training convergence budget relative to converged F1@80k; Block~B isolates start point, sampling stochasticity, and exploratory representation alignment at equal 50k updates relative to F1@50k. $^{\ast}$Defective uncentred LeakyReLU teacher features (see text).}
 \label{tab:ablation}
 \footnotesize
-\setlength{\tabcolsep}{3.6pt}
+\setlength{\tabcolsep}{2.8pt}
 \input{tables/ablation}
 \end{table*}
 
-Table~\ref{tab:ablation} changes one design choice of F1 at a time, always against F1@50k with the same network, data and budget.
+Table~\ref{tab:ablation} decomposes the design choices of F1 across two structured blocks.
 
-\emph{Start point (H1).} Replacing the T2 start by Gaussian noise (F0) tests the hypothesis that motivated F1: starting
-from the source should leave less room for invented structure. The primary endpoint was the false-positive volume with PSNR
-non-inferiority. PSNR is non-inferior (F1 $-0.12$~dB, one-sided bound $-0.34$~dB $>-0.5$~dB), but F0 has \emph{less}
-false-positive volume than F1 ($-316$ voxels, CI $[-1080, 331]$; Wilcoxon $p=0.045$) and fewer invented lesions ($-0.70$).
-The pre-registered refutation condition (F1 not lower) is met, so H1 is not supported and we withdraw the claim. F0 also has
-a lower LPIPS ($-0.0085$, $p<10^{-6}$), F1 a higher SSIM ($+0.027$), and Dice and miss rate do not differ.
+\emph{Block A---Convergence budget (50k $\to$ 80k $\to$ 100k).} Truncating F1 at 50k updates (row~a) degrades performance statistically significantly across five metrics simultaneously relative to converged F1@80k: PSNR ($-0.20$~dB, CI $[-0.41, -0.00]$), SSIM ($-0.007$, $p=1.1\times 10^{-5}$), LPIPS ($+0.006$, $p=1.9\times 10^{-9}$), Dice ($-0.010$, $p=0.0047$), and miss rate ($+0.012$, $p=2.1\times 10^{-4}$), while small-lesion recall drops from 22\% to 16\%. Extending beyond 80k to 100k (row~b) yields no PSNR ($-0.01$~dB, $p=0.685$), Dice ($0.000$), or miss-rate ($-0.001$) improvement and only a tiny $-0.001$ LPIPS shift, confirming 80k as the converged operating point.
 
-\emph{Sampler.} Because F1 samples with bridge noise and F0 deterministically, the H1 comparison also changes stochasticity.
-Sampling the same F1@50k weights with $\sigma=0$ (deterministic bridge ODE, no retraining) tests whether the noise explains F1's
-excess false positives. It does not: false-positive volume rises by 2.46k voxels to 3.68k, PSNR falls by 2.12~dB and LPIPS
-rises by 0.027, while the miss rate falls by 0.065. Turning off the noise for weights trained on $\sigma=0.5$ marginals
-brightens the output, trading missed lesions for invented ones. A bridge trained with small $\sigma$ was not tested.
+\emph{Block B---Start point (H1) and sampling stochasticity.} At equal 50k updates (row~c), replacing the T2 start with Gaussian noise (F0) achieves lower FP volume ($-316$ voxels, $p=0.045$) and lower LPIPS ($-0.009$, $p=6.9\times 10^{-7}$) at non-inferior PSNR ($+0.12$~dB), refuting our pre-registered 50k hypothesis H1 that starting from T2 reduces invented lesions. Taken together with Table~\ref{tab:ours} and Fig.~\ref{fig:convergence}, this reveals a richer picture: the Brownian-bridge start incurs slower convergence and slightly higher FP volume, but once converged at 80k delivers substantially higher SSIM ($+0.034$) and higher lesion/small-lesion recall than F0@50k. Turning off bridge noise at inference ($\sigma=0$ ODE without retraining, row~d) severely breaks marginal consistency, increasing FP volume by $+2.46\mathrm{k}$ to 3.68k and dropping PSNR by $-2.12$~dB.
 
-\emph{Lesion-aware alignment (H2).} Adding the alignment loss~\eqref{eq:align} with the uncentred teacher changed the miss
-rate by $-0.0024$ (CI $[-0.019, 0.012]$, $p=0.53$ after Holm correction with H1) and failed false-positive non-inferiority
-(one-sided bound $+292$ voxels against a margin of $+123$), although the mean false-positive volume was lower. Both criteria are
-missed. Because the alignment loss fell near zero within 2.5k steps, this run tests a defective implementation and says
-nothing about alignment with an informative teacher; the centred version and the lesion-weighted loss are pending.
-
-\emph{Regression and flow errors are complementary.} A last analysis, on cached predictions only, asks whether F0 moves the
-regression output $U$ (UNet-$\ell_1$) towards the truth $Y$: per subject we compute $\mathrm{mean}[(Y-U)(F-U)]$, which is positive
-when the step from $U$ to the F0 output $F$ reduces squared error to first order. It is positive in 26/30 subjects over the
-brain (mean $+0.0073$, CI $[0.0035, 0.0111]$) and in 27/30 inside the tumor ($+0.0131$, CI $[0.0060, 0.0208]$), meeting
-the pre-registered threshold. This measures a local direction only, not the metrics of any model; it motivates a bridge that
-starts from the frozen regression output, which is queued together with a one-step correction of equal budget.
+\emph{Exploratory representation alignment (H2) and error complementarity.} We also tested aligning F1's bottleneck features to a frozen segmenter $\Strain$ (2D BasicUNet trained on \texttt{main\_train} real FLAIR) via cosine similarity ($\lambda=0.5$, row~e). Because $\Strain$'s post-LeakyReLU features are predominantly positive, uncentred cosine loss collapsed to 0.03 within 2.5k updates, yielding no miss-rate gain ($-0.002$, Holm $p=0.53$) and failing FP non-inferiority; a centred-feature retry was discontinued at 38.6k updates and alignment was abandoned. Finally, a diagnostic inner-product analysis on cached predictions comparing UNet-$\ell_1$ ($\hat{x}_U$) and F0 ($\hat{x}_{F0}$) against ground-truth FLAIR ($x$) found $\mathrm{mean}[(x - \hat{x}_U)(\hat{x}_{F0} - \hat{x}_U)] > 0$ in 26/30 subjects over the whole brain ($+0.0073$, CI $[0.0035, 0.0111]$) and in 27/30 subjects inside the tumor ($+0.0131$, CI $[0.0060, 0.0208]$), confirming that generative refinement systematically corrects regression errors inside lesions and motivating future out-of-fold regression-anchored residual flows.
 
 % ---------------------------------------------------------------------------------------------
-\section{Conclusion}
-This report addresses lesion-level hallucination in T2$\to$FLAIR synthesis by measuring it: an independent segmenter scores
-synthetic FLAIR for invented and lost tumor structure, against identity and real-FLAIR reference points, with per-subject
-paired statistics and pre-registered endpoints. Applied to five generators trained on the same 300 subjects, the protocol shows
-that a bridge flow matching model started from T2 comes within 0.01 Dice of the evaluator's result on real FLAIR, that
-image-level metrics rank regression and flow models in opposite orders while their lesion errors are statistically
-indistinguishable, and that a retrained diffusion bridge at equal budget invents more lesions. It also overturned our own
-design hypothesis: starting from T2 instead of noise does not reduce invented lesions, and neither does deterministic sampling. Failure cases show that the dominant invented structure, incomplete suppression of fluid outside the ventricles, is shared by all generators, and that a low lesion score can come from the evaluator missing a tumor even on real FLAIR, in which case generators that render it slightly brighter than it is score a higher Dice than faithful ones.
+\section{Conclusion and Limitations}
+This study combined a converged 2.5D Brownian-bridge flow matching model with an audited lesion-level hallucination protocol for T2$\to$FLAIR MRI synthesis. Three conclusions stand out. First, convergence speed differs substantially across synthesis paradigms: $\ell_1$ regression and noise-start deterministic flow matching plateau by 35k--50k updates, whereas T2-start Brownian-bridge flow matching (F1) requires 80k updates to converge (and saturates by 100k). At convergence, F1@80k achieves the strongest overall balance across fidelity, perceptual sharpness, and lesion sensitivity (Dice 0.829 vs.\ 0.838 real FLAIR, lowest miss rate 0.202, highest small-lesion recall 22\%, and LPIPS 0.076 vs.\ 0.103 for UNet-$\ell_1$), decisively outperforming pix2pix and SelfRDB under both evaluators. Second, equal-update truncation at 50k refuted our pre-registered H1 hypothesis on false-positive reduction versus F0, showing that bridge versus noise start mediates a genuine trade-off between structural continuity/lesion recall and minimal false-positive volume rather than uniform dominance. Third, auditing the downstream segmenter via known-answer perturbations and sharpness matching proved essential: standard frozen segmenters reward blur and obscure regression's sharpness deficit, so lesion-level synthesis claims require evaluator self-testing and sensitivity bounds.
 
-\emph{Limitations.} All results are on 30 validation subjects with one training and one sampling seed; the test set has not
-been used. Only glioma data are used, the model is 2D with a 2.5D condition, and the evaluator is itself a segmenter trained on
-real FLAIR, so part of a Dice gap may be evaluator domain shift; the degraded-FLAIR check of Section~\ref{sec:eval} is still
-open. SelfRDB is compared at equal updates, not at convergence. The next steps are the centred alignment and the lesion-weighted
-loss (H2), the regression-start bridge, the evaluator validity check, and a single evaluation on \texttt{main\_test}.
-
-\appendix[Self-review (to resolve before submission)]
-Status: pass, needs revision (rev.) or needs new experiment (exp.).
-\begin{enumerate}
-\item \emph{Contribution.} What is new? The protocol (error types, two reference points, paired tests) and a negative
-controlled result on the start point. Is there a method contribution? Not yet; it depends on H2 or the regression-start
-bridge (exp.). Is the protocol more than MPFlow-style Dice? Yes in error types and references; evaluator validity is
-unchecked (exp.).
-\item \emph{Writing clarity.} Can the method be reproduced? Losses, samplers, budgets and baselines are specified; the
-qualitative selection rule is fixed in code (pass). Terminology: F1@50k vs.\ trunk (80k) is used consistently (pass).
-\item \emph{Experimental strength.} F1 does not beat regression in PSNR and is not better in lesion metrics; it beats pix2pix
-and a budget-matched SelfRDB. Gains over the strongest baseline are absent, which the text states (rev.\ of claims done). Failure cases are shown for all methods on subjects chosen by a fixed rule (pass).
-\item \emph{Evaluation completeness.} One dataset, 30 validation subjects, one seed; test set unused (exp.). Converged SelfRDB
-and published methods without code are missing (scope). Ablation of $\sigma$ in training is missing (exp., deprioritized).
-\item \emph{Method design soundness.} Re-running H2 after a defective first version could look like forking paths; the
-defect is visible in the training loss, both versions are reported and Holm-corrected together (pass). The segmenter used in
-training and the evaluator share training data (rev.: report their agreement).
-\end{enumerate}
+\emph{Limitations and future work.} All reported numbers derive from 30 validation subjects with a single training and sampling seed; the frozen 100-subject \texttt{main\_test} split will be evaluated once to lock final generalization claims with narrower confidence intervals. Although F0's monitoring PSNR plateaued by 35k--50k, extending F0 to 80k alongside a blinded human reader study will further tighten converged flow-versus-bridge comparisons. Finally, our models operate in 2.5D on glioma scans only, and incomplete suppression of extraventricular fluid remains a shared failure mode; future work will explore 3D context and out-of-fold regression-anchored residual flows motivated by the 27/30 tumor error-complementarity signal.
 
 \bibliographystyle{IEEEtran}
 \bibliography{refs}

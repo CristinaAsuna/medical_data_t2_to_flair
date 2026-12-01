@@ -1,0 +1,13 @@
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+& \multicolumn{2}{c}{Dice} & \multicolumn{2}{c}{Miss rate} & \multicolumn{2}{c}{FP vol.\,($10^3$)} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(l){6-7}
+Comparison & $\Seval$ & $\Seval^{\mathrm{rob}}$ & $\Seval$ & $\Seval^{\mathrm{rob}}$ & $\Seval$ & $\Seval^{\mathrm{rob}}$ \\
+\midrule
+UNet-$\ell_1$ $-$ F1@50k & \makecell{$+$0.006\\[-1pt]{\scriptsize[$-$0.010, $+$0.022]}} & \makecell{$-$0.001\\[-1pt]{\scriptsize[$-$0.012, $+$0.008]}} & \makecell{$-$0.009\\[-1pt]{\scriptsize[$-$0.029, $+$0.012]}} & \makecell{$+$0.000\\[-1pt]{\scriptsize[$-$0.016, $+$0.016]}} & \makecell{$+$0.03\\[-1pt]{\scriptsize[$-$0.76, $+$0.69]}} & \makecell{$-$0.12\\[-1pt]{\scriptsize[$-$0.72, $+$0.30]}} \\
+UNet-$\ell_1$ $-$ F0 & \makecell{$-$0.003\\[-1pt]{\scriptsize[$-$0.014, $+$0.010]}} & \makecell{$-$0.010\\[-1pt]{\scriptsize[$-$0.021, $+$0.002]}} & \makecell{$-$0.007\\[-1pt]{\scriptsize[$-$0.030, $+$0.013]}} & \makecell{$+$0.008\\[-1pt]{\scriptsize[$-$0.011, $+$0.026]}} & \makecell{$+$0.34$^{\ast}$\\[-1pt]{\scriptsize[$+$0.06, $+$0.66]}} & \makecell{$+$0.24\\[-1pt]{\scriptsize[$-$0.02, $+$0.58]}} \\
+F1@50k $-$ F0 & \makecell{$-$0.009\\[-1pt]{\scriptsize[$-$0.027, $+$0.007]}} & \makecell{$-$0.009\\[-1pt]{\scriptsize[$-$0.021, $+$0.002]}} & \makecell{$+$0.003\\[-1pt]{\scriptsize[$-$0.018, $+$0.023]}} & \makecell{$+$0.007\\[-1pt]{\scriptsize[$-$0.007, $+$0.024]}} & \makecell{$+$0.32\\[-1pt]{\scriptsize[$-$0.33, $+$1.08]}} & \makecell{$+$0.36\\[-1pt]{\scriptsize[$-$0.20, $+$1.23]}} \\
+F1@50k $-$ pix2pix & \makecell{$+$0.039$^{\ast}$\\[-1pt]{\scriptsize[$+$0.007, $+$0.076]}} & \makecell{$+$0.045$^{\ast}$\\[-1pt]{\scriptsize[$+$0.022, $+$0.075]}} & \makecell{$-$0.037\\[-1pt]{\scriptsize[$-$0.083, $+$0.004]}} & \makecell{$-$0.050$^{\ast}$\\[-1pt]{\scriptsize[$-$0.087, $-$0.018]}} & \makecell{$-$0.07\\[-1pt]{\scriptsize[$-$0.85, $+$0.84]}} & \makecell{$-$0.41\\[-1pt]{\scriptsize[$-$1.36, $+$0.75]}} \\
+F1@50k $-$ SelfRDB & \makecell{$+$0.038$^{\ast}$\\[-1pt]{\scriptsize[$+$0.009, $+$0.064]}} & \makecell{$+$0.055$^{\ast}$\\[-1pt]{\scriptsize[$+$0.033, $+$0.080]}} & \makecell{$-$0.022\\[-1pt]{\scriptsize[$-$0.057, $+$0.019]}} & \makecell{$-$0.048$^{\ast}$\\[-1pt]{\scriptsize[$-$0.080, $-$0.013]}} & \makecell{$-$1.97$^{\ast}$\\[-1pt]{\scriptsize[$-$3.86, $-$0.68]}} & \makecell{$-$1.82$^{\ast}$\\[-1pt]{\scriptsize[$-$3.34, $-$0.66]}} \\
+\bottomrule
+\end{tabular}

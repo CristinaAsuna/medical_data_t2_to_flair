@@ -1,0 +1,21 @@
+\begin{tabular}{@{}llcc@{}}
+\toprule
+Change to real FLAIR & Quantity (expected) & $\Seval$ & $\Seval^{\mathrm{rob}}$ \\
+\midrule
+Blur, $\sigma_{\mathrm{blur}}{=}1$ & $\Delta$ miss rate ($\approx0$) & \textbf{$-$0.035} & $-$0.007 \\
+ & $\Delta$ invented ($\approx0$) & \textbf{$+$1.53} & $+$0.10 \\
+\addlinespace[1pt]
+Blur, $\sigma_{\mathrm{blur}}{=}2$ & $\Delta$ miss rate ($\approx0$) & \textbf{$-$0.080} & \textbf{$-$0.036} \\
+ & $\Delta$ invented ($\approx0$) & \textbf{$+$4.20} & \textbf{$+$1.33} \\
+\addlinespace[1pt]
+Noise, s.d.\ 0.05 & $\Delta$ miss rate ($\approx0$) & $+$0.003 & $-$0.002 \\
+ & $\Delta$ invented ($\approx0$) & $+$0.17 & $+$0.03 \\
+\addlinespace[1pt]
+Noise, s.d.\ 0.10 & $\Delta$ miss rate ($\approx0$) & $+$0.013 & $-$0.007 \\
+ & $\Delta$ invented ($\approx0$) & $-$0.03 & $+$0.23 \\
+\addlinespace[1pt]
+\midrule
+Erase one lesion & $\Delta$ missed ($>0$) & $+$0.70 & \makecell{$+$0.73\\[-1pt]{\scriptsize[$+$0.57, $+$0.87]}} \\
+Insert one lesion & $\Delta$ invented ($>0$) & $+$0.23 & \makecell{$+$0.53\\[-1pt]{\scriptsize[$+$0.33, $+$0.73]}} \\
+\bottomrule
+\end{tabular}

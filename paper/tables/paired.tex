@@ -1,12 +1,12 @@
-\begin{tabular}{@{}lccc@{}}
+\begin{tabular}{@{}lcccc@{}}
 \toprule
-$\Delta$ to F1 & UNet-$\ell_1$ & pix2pix & SelfRDB \\
+$\Delta$ (col.\ $-$ F1@80k) & UNet-$\ell_1$ (50k) & F0 (50k) & pix2pix (50k) & SelfRDB (50k) \\
 \midrule
-PSNR & \makecell{$+$0.46$^{\dagger}$\\[-1pt]{\scriptsize[$+$0.08, $+$0.81]}} & \makecell{$-$1.28$^{\dagger}$\\[-1pt]{\scriptsize[$-$1.68, $-$0.84]}} & \makecell{$-$1.67$^{\dagger}$\\[-1pt]{\scriptsize[$-$2.24, $-$1.06]}} \\
-LPIPS & \makecell{$+$0.020$^{\dagger}$\\[-1pt]{\scriptsize[$+$0.015, $+$0.026]}} & \makecell{$+$0.039$^{\dagger}$\\[-1pt]{\scriptsize[$+$0.034, $+$0.044]}} & \makecell{$+$0.036$^{\dagger}$\\[-1pt]{\scriptsize[$+$0.029, $+$0.042]}} \\
-Dice & \makecell{$+$0.006\\[-1pt]{\scriptsize[$-$0.010, $+$0.022]}} & \makecell{$-$0.039$^{\dagger}$\\[-1pt]{\scriptsize[$-$0.076, $-$0.007]}} & \makecell{$-$0.038$^{\dagger}$\\[-1pt]{\scriptsize[$-$0.064, $-$0.009]}} \\
-FP vol.\,($10^3$) & \makecell{$+$0.03\\[-1pt]{\scriptsize[$-$0.76, $+$0.69]}} & \makecell{$+$0.07$^{\dagger}$\\[-1pt]{\scriptsize[$-$0.84, $+$0.85]}} & \makecell{$+$1.97$^{\dagger}$\\[-1pt]{\scriptsize[$+$0.68, $+$3.86]}} \\
-Inv. & \makecell{$-$0.77\\[-1pt]{\scriptsize[$-$2.10, $+$0.17]}} & \makecell{$-$0.27\\[-1pt]{\scriptsize[$-$1.80, $+$0.93]}} & \makecell{$+$2.87$^{\dagger}$\\[-1pt]{\scriptsize[$+$1.37, $+$4.23]}} \\
-Miss & \makecell{$-$0.009\\[-1pt]{\scriptsize[$-$0.029, $+$0.012]}} & \makecell{$+$0.037$^{\dagger}$\\[-1pt]{\scriptsize[$-$0.004, $+$0.083]}} & \makecell{$+$0.022\\[-1pt]{\scriptsize[$-$0.019, $+$0.057]}} \\
+PSNR\,(dB) & \makecell{$+$0.26$^{\dagger}$\\[-1pt]{\scriptsize[$-$0.11, $+$0.61]}} & \makecell{$-$0.07\\[-1pt]{\scriptsize[$-$0.30, $+$0.16]}} & \makecell{$-$1.47$^{\dagger}$\\[-1pt]{\scriptsize[$-$1.91, $-$1.00]}} & \makecell{$-$1.87$^{\dagger}$\\[-1pt]{\scriptsize[$-$2.54, $-$1.18]}} \\
+SSIM & \makecell{$+$0.034$^{\dagger}$\\[-1pt]{\scriptsize[$+$0.024, $+$0.044]}} & \makecell{$-$0.034$^{\dagger}$\\[-1pt]{\scriptsize[$-$0.038, $-$0.029]}} & \makecell{$-$0.109$^{\dagger}$\\[-1pt]{\scriptsize[$-$0.121, $-$0.097]}} & \makecell{$-$0.060$^{\dagger}$\\[-1pt]{\scriptsize[$-$0.073, $-$0.046]}} \\
+LPIPS & \makecell{$+$0.027$^{\dagger}$\\[-1pt]{\scriptsize[$+$0.021, $+$0.033]}} & \makecell{$-$0.002$^{\dagger}$\\[-1pt]{\scriptsize[$-$0.004, $-$0.000]}} & \makecell{$+$0.045$^{\dagger}$\\[-1pt]{\scriptsize[$+$0.041, $+$0.050]}} & \makecell{$+$0.042$^{\dagger}$\\[-1pt]{\scriptsize[$+$0.035, $+$0.049]}} \\
+Dice & \makecell{$-$0.004\\[-1pt]{\scriptsize[$-$0.013, $+$0.005]}} & \makecell{$-$0.000\\[-1pt]{\scriptsize[$-$0.011, $+$0.011]}} & \makecell{$-$0.048$^{\dagger}$\\[-1pt]{\scriptsize[$-$0.081, $-$0.023]}} & \makecell{$-$0.047$^{\dagger}$\\[-1pt]{\scriptsize[$-$0.068, $-$0.028]}} \\
+FP vol.\,($10^3$) & \makecell{$+$0.13\\[-1pt]{\scriptsize[$-$0.50, $+$0.64]}} & \makecell{$-$0.22$^{\dagger}$\\[-1pt]{\scriptsize[$-$0.77, $+$0.18]}} & \makecell{$+$0.17$^{\dagger}$\\[-1pt]{\scriptsize[$-$0.65, $+$0.90]}} & \makecell{$+$2.07$^{\dagger}$\\[-1pt]{\scriptsize[$+$0.95, $+$3.73]}} \\
+Miss rate & \makecell{$+$0.003\\[-1pt]{\scriptsize[$-$0.010, $+$0.017]}} & \makecell{$+$0.010\\[-1pt]{\scriptsize[$-$0.006, $+$0.026]}} & \makecell{$+$0.049$^{\dagger}$\\[-1pt]{\scriptsize[$+$0.015, $+$0.088]}} & \makecell{$+$0.034$^{\dagger}$\\[-1pt]{\scriptsize[$+$0.002, $+$0.063]}} \\
 \bottomrule
 \end{tabular}
