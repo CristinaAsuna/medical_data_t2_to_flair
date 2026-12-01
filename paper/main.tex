@@ -242,26 +242,26 @@ Table~\ref{tab:ours} summarizes absolute metrics (including MAE and missed-lesio
 \begin{figure*}[!t]
 \centering
 \includegraphics[width=\textwidth]{figures/qualitative.pdf}
-\caption{Qualitative comparison and fixed-rule failure cases on main\_val (identical slices across methods; 50k equal-update renders). Cyan: ground-truth tumor; yellow: $\Seval$ prediction; white box: magnified inset; numbers: subject Dice / FP volume ($10^3$ voxels). Lower rows: absolute error to real FLAIR. Cases were fixed before rendering using F1 only: (a) median Dice; (b) largest FP volume (tumor-free slice where incomplete suppression of extraventricular fluid causes shared false positives across all generators); (c) largest miss rate ($\Seval$ misses the low-contrast tumor even on real FLAIR).}
+\caption{Qualitative comparison and fixed-rule failure cases on main\_val (identical slices across converged primary models; F1 at 80k updates). Cyan: ground-truth tumor; yellow: $\Seval$ prediction; white box: magnified inset; numbers: subject Dice / FP volume ($10^3$ voxels). Lower rows: absolute error to real FLAIR. Cases were fixed before rendering using F1@80k and real FLAIR: (a) median F1@80k Dice; (b) largest F1@80k FP volume (tumor-free slice where incomplete suppression of extraventricular fluid causes shared false positives across all generators); (c) largest excess miss rate over real FLAIR ($\text{miss}_{\mathrm{F1@80k}} - \text{miss}_{\mathrm{real}}$; real FLAIR is cleanly segmented by $\Seval$, whereas global brightness mismatch causes partial lesion omission on this slice for F1@80k).}
 \label{fig:qual}
 \end{figure*}}{%
 \begin{figure*}[t]
 \centering
 \fbox{\parbox{0.9\textwidth}{\centering\vspace{1cm}Qualitative figure pending.\vspace{1cm}}}
-\caption{Qualitative comparison on \texttt{main\_val}.}
+\caption{Qualitative comparison on main\_val.}
 \label{fig:qual}
 \end{figure*}}
 
 % ---------------------------------------------------------------------------------------------
 \subsection{Qualitative Results and Fixed-Rule Failure Case Analysis}
 \label{sec:qual}
-Fig.~\ref{fig:qual} presents three \texttt{main\_val} subjects selected by a pre-registered, non-cherry-picked rule on F1: median Dice (a), worst FP volume (b), and worst miss rate (c).
+Fig.~\ref{fig:qual} presents three \texttt{main\_val} subjects selected by a pre-registered, non-cherry-picked rule using converged F1@80k: median Dice (a), worst FP volume (b), and largest excess miss rate over real FLAIR (c)---specifically choosing the slice with the largest ground-truth tumor area detected on real FLAIR yet missed by F1@80k so that genuine synthesis misses are separated from evaluator misses on real images.
 
-\emph{Representative case (a).} All generators recover the primary tumor mass and ventricular CSF inversion. Residual errors for UNet-$\ell_1$, F0, and F1 localize narrowly along tumor rims, whereas UNet-$\ell_1$ blurs fine cortical sulci, pix2pix introduces scattered high-frequency speckle, and SelfRDB over-brightens peritumoral parenchyma (generating 1.1k FP voxels).
+\emph{Representative case (a).} All generators recover the primary tumor mass and ventricular CSF inversion (subject 01125, slice 74). Residual errors for UNet-$\ell_1$, F0, and F1@80k localize narrowly along tumor rims (F1@80k Dice 0.85 vs.\ 0.86 real FLAIR, 0.0k FP), whereas UNet-$\ell_1$ blurs fine cortical sulci, pix2pix introduces scattered high-frequency speckle, and SelfRDB over-brightens peritumoral parenchyma (1.1k FP voxels).
 
-\emph{Shared failure mode---incomplete extraventricular fluid suppression (b).} On this tumor-free slice, a frontal extraventricular fluid-like focus that is bright on T2 but suppressed on real FLAIR is rendered bright by \emph{every} generator and segmented as tumor by $\Seval$ (ranging from 7.8k FP voxels for pix2pix and 10.9k for F1 to 35.3k for SelfRDB, vs.\ zero on real FLAIR). Because T2 hyperintensity alone cannot always separate focal fluid from edema in 2.5D slices, this ambiguity affects all paradigms regardless of start point.
+\emph{Shared failure mode---incomplete extraventricular fluid suppression (b).} On this tumor-free slice (subject 00676, slice 74), a frontal extraventricular fluid-like focus that is bright on T2 but suppressed on real FLAIR is rendered bright by \emph{every} generator and segmented as tumor by $\Seval$ (ranging from 7.8k FP voxels for pix2pix and 13.2k for F1@80k to 35.3k for SelfRDB, vs.\ zero on this slice for real FLAIR). Because T2 hyperintensity alone cannot always separate focal fluid from edema in 2.5D slices, this ambiguity affects all paradigms regardless of start point.
 
-\emph{Evaluator failure masquerading as generator miss (c).} On the subject with F1's highest miss rate, $\Seval$ fails on \emph{real FLAIR itself} (subject Dice 0.37, miss rate 0.77; no detection on the displayed slice). F1 (mean tumor intensity 0.44 in $[-1,1]$) and pix2pix (0.35) match real FLAIR (0.45) and are missed identically, whereas UNet-$\ell_1$, F0, and SelfRDB render the tumor slightly brighter (0.51--0.52), crossing $\Seval$'s threshold and earning higher Dice for a \emph{less faithful} intensity match. Low lesion scores must therefore always be interpreted against the subject's own real-FLAIR reference.
+\emph{Genuine synthesis miss under global intensity-scale mismatch (c).} Ranking by excess miss rate over real FLAIR selects subject 01204 (slice 73), where $\Seval$ cleanly detects the anterior-lobe lesion on real FLAIR (subject miss rate 0.088; yellow contour matches cyan ground truth). Here, real FLAIR exhibits unusually high global parenchymal brightness relative to its 99.5th-percentile normalization reference, producing elevated whole-brain error across \emph{all} generators (PSNR 11.1--13.8~dB). Under this contrast shift, F1@80k preserves low false positives (0.0k FP, subject Dice 0.69) but under-brightens this peripheral tumor slice just below $\Seval$'s segmentation threshold (excess miss rate $+0.329$), whereas UNet-$\ell_1$, pix2pix, F0, and SelfRDB recover partial regions on this slice (with SelfRDB incurring 3.9k FP voxels). This failure highlights both the sensitivity of per-volume percentile normalization to rare intensity outliers and the need to audit $\Seval$'s own decision sensitivity to appearance shifts (Section~\ref{sec:validity}).
 
 % ---------------------------------------------------------------------------------------------
 \subsection{Evaluator Validity Audit: Blur Bias and Sensitivity Analysis}

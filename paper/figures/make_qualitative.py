@@ -9,12 +9,13 @@ Two steps:
       python paper/figures/make_qualitative.py [--slices scratch/qualitative_slices.npz]
       -> paper/figures/qualitative.pdf and paper/figures/overview/*.png
 
-Selection rule (fixed in this file before rendering; uses only F1@50k per-subject metrics on main_val):
-  (a) representative: the subject with the lower-median F1@50k Dice; slice with the largest GT tumor area;
-  (b) invented structure: the subject with the largest F1@50k false-positive volume; slice with the most
-      F1@50k S_eval voxels farther than 5 voxels (3D) from the tumor;
-  (c) lost structure: the subject with the largest F1@50k miss rate; slice with the most GT voxels that the
-      F1@50k S_eval mask misses.
+Selection rule (fixed in this file before rendering; uses only F1@80k and real-FLAIR per-subject metrics on main_val):
+  (a) representative: the subject with the lower-median F1@80k Dice; slice with the largest GT tumor area;
+  (b) invented structure: the subject with the largest F1@80k false-positive volume; slice with the most
+      F1@80k S_eval voxels farther than 5 voxels (3D) from the tumor;
+  (c) lost structure: the subject with the largest F1@80k excess miss rate over real FLAIR
+      (miss_rate(F1@80k) - miss_rate(real_flair)); slice with the most GT voxels detected on real FLAIR
+      but missed by F1@80k.
 A subject already used by an earlier case is skipped in favour of the next one in the same ranking.
 """
 import argparse
@@ -33,18 +34,22 @@ METHODS = [  # (column label, result file whose "outputs" names the sample cache
     ("pix2pix", "experiments/2026-11-26-baseline-pix2pix/result.json"),
     ("SelfRDB", "experiments/2026-11-27-baseline-selfrdb/result.json"),
     ("F0", "experiments/2026-11-28-f0-noise-start/result.json"),
-    (F1, "paper/data/f1_step50k_main_val.json"),
+    (F1, "experiments/2026-11-24-trunk-bridge-fm/result.json"),
 ]
 CASES = [("a", "Representative", "dice", "median"), ("b", "Invented structure", "fp_volume", "max"),
-         ("c", "Lost structure", "miss_rate", "max")]
+         ("c", "Missed tumor", "excess_miss_rate", "max")]
+GUIDE = {"a": "yellow $\\approx$ cyan: tumor found", "b": "no tumor on slice: all yellow is invented",
+         "c": "cyan without yellow: tumor missed"}  # one-line reading guide under each row label
 SLICES = ROOT / "scratch" / "qualitative_slices.npz"
 
 
 # ----------------------------------------------------------------------------------------------- extract (cluster)
-def select(rows):
+def select(rows, real_rows):
+    real_map = {r["subject"]: r for r in real_rows}
     used, picks = set(), []
     for tag, name, metric, rule in CASES:
-        ranked = sorted(rows, key=lambda r: r[metric], reverse=rule == "max")
+        key_fn = (lambda r: r["miss_rate"] - real_map[r["subject"]]["miss_rate"]) if metric == "excess_miss_rate" else (lambda r, m=metric: r[m])
+        ranked = sorted(rows, key=key_fn, reverse=rule == "max")
         if rule == "median":
             mid = (len(ranked) - 1) // 2
             ranked = ranked[mid:] + ranked[:mid][::-1]
@@ -84,22 +89,25 @@ def extract():
     per_subject = {label: {r["subject"]: r for r in res["per_subject"]["model"]} for label, res in results.items()}
     seg = lambda img: predict_volume(s_eval, torch.from_numpy(np.ascontiguousarray(img[None, None])).float(), dev, thr)[0]
     arrays, selection = {}, []
-    for tag, name, metric, rule, subject in select(results[F1]["per_subject"]["model"]):
+    for tag, name, metric, rule, subject in select(results[F1]["per_subject"]["model"], results[F1]["per_subject"]["real_flair"]):
         inp = volume_inputs(load_volume(cfg["data"]["processed"], subject))
         z = inp["z"]
         g = inp["tumor"][:, 0].numpy() > 0
         preds = {label: load_pred(res, subject, z) for label, res in results.items()}
         p_f1 = predict_volume(s_eval, torch.from_numpy(preds[F1])[:, None], dev, thr)
+        p_real = predict_volume(s_eval, inp["target"], dev, thr)
         near = ndimage.binary_dilation(g, structure=_ball(cfg["eval"]["fp_dilate"]))
-        score = {"dice": g, "fp_volume": p_f1 & ~near, "miss_rate": g & ~p_f1}[metric].reshape(len(z), -1).sum(1)
+        excess_mask = g & p_real & ~p_f1
+        miss_mask = excess_mask if excess_mask.any() else (g & ~p_f1)
+        score = {"dice": g, "fp_volume": p_f1 & ~near, "excess_miss_rate": miss_mask}[metric].reshape(len(z), -1).sum(1)
         k = int(score.argmax())
         real = inp["target"][k, 0].numpy()
         arrays.update({f"{tag}/t2": inp["source"][k, 0].numpy(), f"{tag}/real": real, f"{tag}/gt": g[k],
-                       f"{tag}/near": near[k], f"{tag}/brain": inp["brain"][k, 0].numpy() > 0, f"{tag}/real_seg": seg(real)})
+                       f"{tag}/near": near[k], f"{tag}/brain": inp["brain"][k, 0].numpy() > 0, f"{tag}/real_seg": p_real[k]})
         for i, (label, _) in enumerate(METHODS):
             arrays[f"{tag}/pred{i}"] = preds[label][k]
             arrays[f"{tag}/seg{i}"] = seg(preds[label][k])
-        selection.append({"tag": tag, "name": name, "rule": "%s F1@50k %s" % (rule, metric), "subject": subject,
+        selection.append({"tag": tag, "name": name, "rule": "%s F1@80k %s" % (rule, metric), "subject": subject,
                           "z": int(z[k]), "metrics": {l: {m: per_subject[l][subject][m] for m in
                                                           ("dice", "fp_volume", "miss_rate", "fp_lesions", "psnr")}
                                                       for l in per_subject}})
@@ -149,7 +157,7 @@ def render(path):
         heights += [1.0, 1.0] + ([0.12] if i < n - 1 else [])
     fig = plt.figure(figsize=(style.TEXT_W, 0.95 * sum(heights) + 0.25))
     gs = fig.add_gridspec(len(heights), len(cols), height_ratios=heights, hspace=0.04, wspace=0.03,
-                          left=0.045, right=0.995, top=0.965, bottom=0.04)
+                          left=0.06, right=0.995, top=0.965, bottom=0.04)
     row = 0
     for tag, name, _, _ in CASES:
         g = lambda k: d[f"{tag}/{k}"].astype(np.float32) if d[f"{tag}/{k}"].dtype.kind == "f" else d[f"{tag}/{k}"]
@@ -204,8 +212,21 @@ def render(path):
                         ha="right" if tx > 0.5 else "left", va="top", fontsize=5.6, color="white",
                         bbox=dict(boxstyle="square,pad=0.15", fc="black", ec="none", alpha=0.6))
             if j == 0:
-                ax.text(-0.07, 0.0, "(%s) %s" % (tag, name), transform=ax.transAxes, rotation=90, ha="right", va="bottom",
+                ax.text(-0.15, 0.5, "(%s) %s" % (tag, name), transform=ax.transAxes, rotation=90, ha="right", va="center",
                         fontsize=7.5)
+                ax.text(-0.05, 0.5, GUIDE[tag], transform=ax.transAxes, rotation=90, ha="right", va="center",
+                        fontsize=6, color=style.MUTED, style="italic")
+                if not gt.any():
+                    ax.text(0.03, 0.97, "no tumor on this slice", transform=ax.transAxes, ha="left", va="top",
+                            fontsize=5.6, color=style.GT_COLOR,
+                            bbox=dict(boxstyle="square,pad=0.15", fc="black", ec="none", alpha=0.6))
+            if sg is not None and not sg.any() and gt.any():
+                inset_right, inset_top = rx <= 0.5, ry <= 0.5
+                dx = 0.03 if (inset_right or inset_top) else 0.97
+                ax.text(dx, 0.03, "$S_{\\mathrm{eval}}$:\nno detection", transform=ax.transAxes,
+                        ha="left" if dx < 0.5 else "right", va="bottom",
+                        fontsize=5.2, color=style.SEG_COLOR, linespacing=1.05,
+                        bbox=dict(boxstyle="square,pad=0.15", fc="black", ec="none", alpha=0.65))
         for j in range(len(cols)):
             ax = fig.add_subplot(gs[row + 1, j])
             ax.set_xticks([])

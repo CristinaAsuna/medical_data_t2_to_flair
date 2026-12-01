@@ -12,7 +12,7 @@ cd medical_data_t2_to_flair
 | 获取 BraTS 2021 并准备数据 | [数据来源、目录和预处理](docs/DATA.md) |
 | 从头训练或用已有固定权重复评 | [环境安装、权重、配置和运行命令](docs/PIPELINE.md) |
 | 了解研究创新、收敛分析、实验与消融 | [中文项目报告](docs/PROJECT.md) |
-| 查看 IEEE TMI 论文源码、图表与作图脚本 | [论文 LaTeX (v4)](paper/main.tex) · [论文图表与数据](paper/) |
+| 查看 IEEE TMI 论文 PDF、源码、图表与作图脚本 | [论文 PDF](paper/main.pdf) · [论文 LaTeX (v4)](paper/main.tex) · [论文图表与数据](paper/) |
 | 查看训练曲线与实验归档摘要 | [实验目录](experiments/)，图位于各实验的 `figures/` |
 | 查看论文写作参考 Skill | [论文写作 skill](third_party/research-paper-writing/SKILL.md) |
 

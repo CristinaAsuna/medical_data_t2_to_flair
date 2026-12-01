@@ -96,7 +96,7 @@ flowchart LR
 - **已知答案测试（[robust-evaluator](../experiments/2026-11-30-robust-evaluator/result.json)）**：`S_eval` 能有效检出病灶擦除（`+0.70` 漏检）与植入（`+0.23` 编造），但对真实 FLAIR 纯粹施加 $\sigma_{\mathrm{blur}}=2$ 模糊却使漏检率下降 `-0.080`、编造病灶增加 `+4.20`，暴露出对模糊图的隐蔽红利。
 - **逐例清晰度匹配（[sharpness-matched](../experiments/2026-11-29-sharpness-matched/result.json)）**：将 `F1`、`F0` 与真实 FLAIR 逐例模糊至与 `UNet-L1` 同等脑内平均梯度幅值（30/30 例匹配误差 ≤0.5%）后，`UNet-L1` 在四项预设病灶非劣效检验中仅通过一项，说明回归模型在 `S_eval` 上的表面持平明显受模糊偏差混淆。
 - **15 格评测器敏感性分析（[evaluator-sensitivity](../experiments/2026-11-30-evaluator-sensitivity/result.json)）**：引入画质扰动增强训练的 `S_eval_robust`（真实 FLAIR Dice `0.859`）显著缩小但未完全消除 $\sigma_{\mathrm{blur}}=2$ 偏差，按预注册规则作为敏感性边界并排汇报；15 格配对比较中 **0/15 方向反转、3/15 显著性变化**（全部落在接近方法之间，`F1` 相对 `pix2pix` 和 `SelfRDB` 的优势在双评测器下均进一步扩大）。
-- **固定规则非挑图失败案例（[qualitative.pdf](../paper/figures/qualitative.pdf)）**：① 最差假阳性例揭示全体模型共有的失败机理——脑室外 T2 高信号液体抑制不足；② 最差漏检例揭示 `S_eval` 在真实 FLAIR 上本身漏检低对比度肿瘤（Dice `0.37`），提醒所有病灶分数必须对照同例真实 FLAIR 解读。
+- **固定规则非挑图失败案例（[qualitative.pdf](../paper/figures/qualitative.pdf)）**：全部采用收敛主干 `F1@80k` 与固定规则选例——① 最差假阳性例（`BraTS2021_00676`）揭示全体模型共有的失败机理：脑室外 T2 高信号液体抑制不足；② 相对真实 FLAIR 的最大超额漏检例（`BraTS2021_01204`，真实 FLAIR 漏检率仅 `0.088`、有完整黄色分割框）揭示在罕见全脑亮度比例偏移下，`F1@80k` 在该外周切片偏暗跌破 `S_eval` 阈值导致局部漏检（同时全例保持 `0.0k` 假阳性）。
 
 ## 六、结论与适用边界
 

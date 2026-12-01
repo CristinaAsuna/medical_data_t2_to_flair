@@ -2,7 +2,7 @@
  {
   "tag": "a",
   "name": "Representative",
-  "rule": "median F1@50k dice",
+  "rule": "median F1@80k dice",
   "subject": "BraTS2021_01125",
   "z": 74,
   "metrics": {
@@ -35,18 +35,18 @@
     "psnr": 20.44091334243714
    },
    "F1 (ours)": {
-    "dice": 0.8526071339069418,
-    "fp_volume": 19,
-    "miss_rate": 0.2120044222918095,
+    "dice": 0.8526061419701292,
+    "fp_volume": 13,
+    "miss_rate": 0.21549407993477743,
     "fp_lesions": 0,
-    "psnr": 20.603570525916325
+    "psnr": 20.2936582473302
    }
   }
  },
  {
   "tag": "b",
   "name": "Invented structure",
-  "rule": "max F1@50k fp_volume",
+  "rule": "max F1@80k fp_volume",
   "subject": "BraTS2021_00676",
   "z": 74,
   "metrics": {
@@ -79,55 +79,55 @@
     "psnr": 18.6832713195232
    },
    "F1 (ours)": {
-    "dice": 0.6143810137690557,
-    "fp_volume": 10858,
-    "miss_rate": 0.46168397272764383,
-    "fp_lesions": 11,
-    "psnr": 18.977836291489346
+    "dice": 0.6063102020271353,
+    "fp_volume": 13250,
+    "miss_rate": 0.4590438344606088,
+    "fp_lesions": 13,
+    "psnr": 18.790311482800888
    }
   }
  },
  {
   "tag": "c",
-  "name": "Lost structure",
-  "rule": "max F1@50k miss_rate",
-  "subject": "BraTS2021_00735",
-  "z": 56,
+  "name": "Missed tumor",
+  "rule": "max F1@80k excess_miss_rate",
+  "subject": "BraTS2021_01204",
+  "z": 73,
   "metrics": {
    "UNet-$\\ell_1$": {
-    "dice": 0.5419910162037581,
-    "fp_volume": 6,
-    "miss_rate": 0.6128024193548387,
+    "dice": 0.7267672024894585,
+    "fp_volume": 95,
+    "miss_rate": 0.3379072030060053,
     "fp_lesions": 0,
-    "psnr": 21.570315960359604
+    "psnr": 12.989382006872695
    },
    "pix2pix": {
-    "dice": 0.5884134122990604,
-    "fp_volume": 33,
-    "miss_rate": 0.5559811827956989,
-    "fp_lesions": 0,
-    "psnr": 18.3226373861208
+    "dice": 0.6826145670741331,
+    "fp_volume": 1162,
+    "miss_rate": 0.3470996745730869,
+    "fp_lesions": 1,
+    "psnr": 11.09336657533884
    },
    "SelfRDB": {
-    "dice": 0.6499198103340074,
-    "fp_volume": 3259,
-    "miss_rate": 0.373622311827957,
-    "fp_lesions": 9,
-    "psnr": 17.66936291446719
+    "dice": 0.6495026331187829,
+    "fp_volume": 3869,
+    "miss_rate": 0.25520850806857454,
+    "fp_lesions": 4,
+    "psnr": 13.767407812756108
    },
    "F0": {
-    "dice": 0.5810689758136757,
-    "fp_volume": 19,
-    "miss_rate": 0.5749663978494624,
+    "dice": 0.7020816383227829,
+    "fp_volume": 10,
+    "miss_rate": 0.40651524809608486,
     "fp_lesions": 0,
-    "psnr": 20.896393272579807
+    "psnr": 12.433208290530889
    },
    "F1 (ours)": {
-    "dice": 0.39538688905309827,
-    "fp_volume": 3,
-    "miss_rate": 0.7482862903225806,
+    "dice": 0.6869594474241495,
+    "fp_volume": 25,
+    "miss_rate": 0.4177542188076626,
     "fp_lesions": 0,
-    "psnr": 21.049017403731078
+    "psnr": 11.987415205372113
    }
   }
  }
