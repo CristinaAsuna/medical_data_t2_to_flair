@@ -314,9 +314,9 @@ wall-clock time, not at convergence.
 % ---------------------------------------------------------------------------------------------
 \section{Experiments}
 The experiments answer four questions in turn: how F1 compares with regression, adversarial and diffusion-bridge synthesis
-under one protocol (Section~\ref{sec:compare}); how far the lesion evaluator behind that comparison can be trusted
-(Section~\ref{sec:validity}); what the synthetic images and their failures look like (Section~\ref{sec:qual}); and which
-design choices of F1 change the lesion-level errors (Section~\ref{sec:ablation}).
+under one protocol (Section~\ref{sec:compare}); what the synthetic images and their failures look like
+(Section~\ref{sec:qual}); how far the lesion evaluator behind the comparison can be trusted (Section~\ref{sec:validity}); and
+which design choices of F1 change the lesion-level errors (Section~\ref{sec:ablation}).
 
 \subsection{Experimental setup}
 \label{sec:setup}
@@ -417,6 +417,59 @@ and empty-slice alarms expose such a generator, which is why they are part of th
 \input{tables/identity_psnr_inline}~dB also shows how strict brain-mask PSNR on per-volume normalized intensities is; it is not
 comparable with the 19--31~dB of Table~\ref{tab:lit}.
 
+\IfFileExists{figures/qualitative.pdf}{%
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figures/qualitative.pdf}
+\caption{Qualitative comparison and failure cases on main\_val, the same slice for every method (generators at 50k
+updates). Cyan: ground-truth tumor; yellow: what the lesion evaluator $\Seval$ segments in the image shown; white box:
+region magnified in the inset; numbers: subject-level Dice / false-positive volume ($10^3$ voxels). Lower rows: absolute
+error to real FLAIR. Cases are chosen by a fixed rule on F1. (a) Median Dice: all methods recover the tumor (yellow follows
+cyan). (b) Largest false-positive volume: this slice contains no tumor, so every yellow region is an invented lesion; a
+fluid-like region that is dark on real FLAIR is rendered bright by all generators. (c) Largest miss rate: the evaluator finds
+nothing on real FLAIR, F1 or pix2pix (``no detection''), i.e.\ it misses this tumor even on the real image; generators that
+render it brighter are detected.}
+\label{fig:qual}
+\end{figure*}}{%
+\begin{figure*}[t]
+\centering
+\fbox{\parbox{0.9\textwidth}{\centering\vspace{1cm}Qualitative comparison (figures/qualitative.pdf) pending: rendered on
+the cluster from cached predictions by paper/figures/make\_qualitative.py.\vspace{1cm}}}
+\caption{Synthetic FLAIR on three main\_val subjects chosen by a fixed rule (pending).}
+\label{fig:qual}
+\end{figure*}}
+
+% ---------------------------------------------------------------------------------------------
+\subsection{Qualitative results and failure cases}
+\label{sec:qual}
+
+
+Fig.~\ref{fig:qual} shows the five generators on three subjects selected by a rule fixed before rendering, using F1@50k
+only: a representative case (median Dice) and the two failure types the protocol targets, invented structure (largest
+false-positive volume) and lost structure (largest miss rate). The rule is meant to show failures rather than favourable
+examples; the same slices are shown for all methods.
+
+\emph{Representative case.} In case (a) every generator reproduces the large tumor and the CSF suppression, and the
+$\Seval$ masks follow the ground truth. The errors concentrate on the tumor boundary for UNet-$\ell_1$, F0 and F1, while
+pix2pix adds scattered speckle and SelfRDB brightens parts of the lesion and its surroundings, which the evaluator turns into
+1.1k false-positive voxels.
+
+\emph{Invented structure.} Case (b) shows the dominant false-positive mechanism, and it is shared by all methods. The slice
+contains no labelled tumor, so everything $\Seval$ segments is invented: a frontal region that is hyperintense on T2 but dark
+on real FLAIR (fluid-like signal outside the ventricles) is rendered bright by every generator and segmented as tumor, while
+nothing is segmented on real FLAIR. The methods differ only in how bright and large the
+invented region is (from 7.8k false-positive voxels for pix2pix to 35.3k for SelfRDB, 10.9k for F1). Starting from T2 does not
+prevent this error, consistent with H1 being unsupported: the failure is an incomplete fluid suppression that a conditional model
+can produce from any start point.
+
+\emph{Missed tumor, or a missed reference?} Case (c), the subject with the largest F1 miss rate, turns out to be a limit
+of the evaluator rather than of F1. $\Seval$ misses most of this tumor on the real image itself (subject Dice 0.37, miss rate
+0.77) and segments nothing on the slice shown. F1 and pix2pix reproduce the real tumor intensity (mean 0.44 and 0.35 in $[-1,1]$
+units, real FLAIR 0.45) and are missed in the same way (F1: Dice 0.40). UNet-$\ell_1$, F0 and SelfRDB render the tumor slightly
+brighter (0.51--0.52) with the same contrast to the surrounding tissue, and this small shift is enough to cross the
+evaluator's decision threshold: a less faithful image scores a higher Dice. A low lesion score must therefore be read against
+the real-FLAIR reference of the same subject, and this sensitivity of the evaluator to image appearance is examined next.
+
 % ---------------------------------------------------------------------------------------------
 \subsection{How far can the lesion evaluator be trusted?}
 \label{sec:validity}
@@ -442,7 +495,8 @@ with image-quality augmentation.}
 \input{tables/evaluator}
 \end{table*}
 
-The comparison above rests on one segmenter, so we test it with perturbations whose effect is known (Table~\ref{tab:known}).
+The comparison above rests on one segmenter, and case (c) shows that it can miss a tumor on the real image. We therefore test
+it with perturbations whose effect is known (Table~\ref{tab:known}).
 
 \emph{$\Seval$ detects lesion changes but rewards blur.} Erasing one lesion from real FLAIR raises the number of missed
 lesions by 0.70 per subject and inserting one raises invented lesions by 0.23, so $\Seval$ responds to lesion changes in the
@@ -474,54 +528,6 @@ miss-rate advantage of UNet-$\ell_1$ over F1 under $\Seval$ ($-0.009$) vanishes 
 The advantages of F1 over pix2pix and SelfRDB grow: Dice by $+0.045$ and $+0.055$, and the miss rate becomes significantly lower
 ($-0.050$ and $-0.048$). Lesion conclusions between F1, F0 and UNet-$\ell_1$ should therefore be read as ``not distinguishable
 under either evaluator'', while the gaps to pix2pix and SelfRDB are robust to the choice of evaluator.
-
-% ---------------------------------------------------------------------------------------------
-\subsection{Qualitative results and failure cases}
-\label{sec:qual}
-\IfFileExists{figures/qualitative.pdf}{%
-\begin{figure*}[t]
-\centering
-\includegraphics[width=\textwidth]{figures/qualitative.pdf}
-\caption{Qualitative comparison on three main\_val subjects selected by a fixed rule on F1 (50k): (a) median Dice, slice
-with the largest tumor; (b) largest false-positive volume, slice with the most invented voxels; (c) largest miss rate, slice
-with the most missed tumor voxels. All generators at 50k updates; the same slice is shown for every method. Upper rows: images
-with a magnified region; numbers give the subject-level Dice / false-positive volume ($10^3$ voxels); in the reference column, the same evaluator on real FLAIR. Lower rows: absolute error
-to real FLAIR in $[0,1]$ intensity units.}
-\label{fig:qual}
-\end{figure*}}{%
-\begin{figure*}[t]
-\centering
-\fbox{\parbox{0.9\textwidth}{\centering\vspace{1cm}Qualitative comparison (figures/qualitative.pdf) pending: rendered on
-the cluster from cached predictions by paper/figures/make\_qualitative.py.\vspace{1cm}}}
-\caption{Synthetic FLAIR on three main\_val subjects chosen by a fixed rule (pending).}
-\label{fig:qual}
-\end{figure*}}
-
-Fig.~\ref{fig:qual} shows the five generators on three subjects selected by a rule fixed before rendering, using F1@50k
-only: a representative case (median Dice) and the two failure types the protocol targets, invented structure (largest
-false-positive volume) and lost structure (largest miss rate). The rule is meant to show failures rather than favourable
-examples; the same slices are shown for all methods.
-
-\emph{Representative case.} In case (a) every generator reproduces the large tumor and the CSF suppression, and the
-$\Seval$ masks follow the ground truth. The errors concentrate on the tumor boundary for UNet-$\ell_1$, F0 and F1, while
-pix2pix adds scattered speckle and SelfRDB brightens parts of the lesion and its surroundings, which the evaluator turns into
-1.1k false-positive voxels.
-
-\emph{Invented structure.} Case (b) shows the dominant false-positive mechanism, and it is shared by all methods: a frontal
-region that is hyperintense on T2 but dark on real FLAIR (fluid-like signal outside the ventricles) is rendered bright, and
-$\Seval$ segments it as tumor although no tumor is labelled on this slice. The methods differ only in how bright and large the
-invented region is (from 7.8k false-positive voxels for pix2pix to 35.3k for SelfRDB, 10.9k for F1). Starting from T2 does not
-prevent this error, consistent with H1 being unsupported: the failure is an incomplete fluid suppression that a conditional model
-can produce from any start point.
-
-\emph{Lost structure, or a missed reference?} Case (c), the subject with the largest F1 miss rate, turns out to be a limit
-of the evaluator rather than of F1. $\Seval$ misses most of this tumor on the real image itself (subject Dice 0.37, miss rate
-0.77) and segments nothing on the slice shown. F1 and pix2pix reproduce the real tumor intensity (mean 0.44 and 0.35 in $[-1,1]$
-units, real FLAIR 0.45) and are missed in the same way (F1: Dice 0.40). UNet-$\ell_1$, F0 and SelfRDB render the tumor slightly
-brighter (0.51--0.52) with the same contrast to the surrounding tissue, and this small shift is enough to cross the
-evaluator's decision threshold: a less faithful image scores a higher Dice. A low lesion score must therefore be read against
-the real-FLAIR reference of the same subject, and this sensitivity of the evaluator to absolute intensity is what the validity
-check of Section~\ref{sec:eval} has to quantify.
 
 % ---------------------------------------------------------------------------------------------
 \subsection{Ablation studies}

@@ -36,7 +36,9 @@ METHODS = [  # (column label, result file whose "outputs" names the sample cache
     (F1, "paper/data/f1_step50k_main_val.json"),
 ]
 CASES = [("a", "Representative", "dice", "median"), ("b", "Invented structure", "fp_volume", "max"),
-         ("c", "Lost structure", "miss_rate", "max")]
+         ("c", "Missed tumor", "miss_rate", "max")]
+GUIDE = {"a": "yellow $\\approx$ cyan: tumor found", "b": "no tumor on slice: all yellow is invented",
+         "c": "cyan without yellow: tumor missed"}  # one-line reading guide under each row label
 SLICES = ROOT / "scratch" / "qualitative_slices.npz"
 
 
@@ -149,7 +151,7 @@ def render(path):
         heights += [1.0, 1.0] + ([0.12] if i < n - 1 else [])
     fig = plt.figure(figsize=(style.TEXT_W, 0.95 * sum(heights) + 0.25))
     gs = fig.add_gridspec(len(heights), len(cols), height_ratios=heights, hspace=0.04, wspace=0.03,
-                          left=0.045, right=0.995, top=0.965, bottom=0.04)
+                          left=0.06, right=0.995, top=0.965, bottom=0.04)
     row = 0
     for tag, name, _, _ in CASES:
         g = lambda k: d[f"{tag}/{k}"].astype(np.float32) if d[f"{tag}/{k}"].dtype.kind == "f" else d[f"{tag}/{k}"]
@@ -204,8 +206,18 @@ def render(path):
                         ha="right" if tx > 0.5 else "left", va="top", fontsize=5.6, color="white",
                         bbox=dict(boxstyle="square,pad=0.15", fc="black", ec="none", alpha=0.6))
             if j == 0:
-                ax.text(-0.07, 0.0, "(%s) %s" % (tag, name), transform=ax.transAxes, rotation=90, ha="right", va="bottom",
+                ax.text(-0.15, 0.5, "(%s) %s" % (tag, name), transform=ax.transAxes, rotation=90, ha="right", va="center",
                         fontsize=7.5)
+                ax.text(-0.05, 0.5, GUIDE[tag], transform=ax.transAxes, rotation=90, ha="right", va="center",
+                        fontsize=6, color=style.MUTED, style="italic")
+                if not gt.any():
+                    ax.text(0.03, 0.97, "no tumor on this slice", transform=ax.transAxes, ha="left", va="top",
+                            fontsize=5.6, color=style.GT_COLOR,
+                            bbox=dict(boxstyle="square,pad=0.15", fc="black", ec="none", alpha=0.6))
+            if sg is not None and not sg.any() and gt.any():
+                ax.text(0.03, 0.03, "$S_{\\mathrm{eval}}$: no detection", transform=ax.transAxes, ha="left", va="bottom",
+                        fontsize=5.6, color=style.SEG_COLOR,
+                        bbox=dict(boxstyle="square,pad=0.15", fc="black", ec="none", alpha=0.6))
         for j in range(len(cols)):
             ax = fig.add_subplot(gs[row + 1, j])
             ax.set_xticks([])
